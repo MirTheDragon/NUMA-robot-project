@@ -17,6 +17,7 @@
 
 static constexpr float EPSILON = 0.01f;             
 static constexpr int DEBOUNCE_MS = 50;              // Button debounce ms
+static constexpr int DOUBLE_TAP_MS = 400;           // Two taps of a combo within this are a double tap
 static constexpr float JOYSTICK_DEADZONE = 0.02f;   // 2% deadzone
 
 
@@ -382,6 +383,12 @@ void GamepadController::simulateRelease(const std::string& name,
             if (other != name && held == 1) {
                 std::string comboName = other + "+" + name;
                 pendingEvents.push_back({"combo", comboName});
+
+                // Tapped twice quickly: a double tap follows the second combo event
+                auto& lastTap = lastComboTime[comboName];
+                const bool isDouble = now - lastTap < std::chrono::milliseconds(DOUBLE_TAP_MS);
+                if (isDouble) pendingEvents.push_back({"double", comboName});
+                lastTap = isDouble ? std::chrono::steady_clock::time_point{} : now;
             }
         }
     }

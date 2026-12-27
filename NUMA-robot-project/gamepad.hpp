@@ -44,7 +44,7 @@ struct ComboEvent {
 };
 
 struct GamepadEvent {
-    std::string type;   // e.g. "button", "combo"
+    std::string type;   // e.g. "button", "combo", "double" (a combo tapped twice)
     std::string name;   // e.g. "A", "Left", "Sleep"
     std::string action; // e.g. "pressed", "released" (for buttons)
 };
@@ -95,6 +95,7 @@ private:
     int absState[ABS_CNT] = {0};
     std::unordered_map<std::string, std::chrono::steady_clock::time_point> pressStartTime;
     std::unordered_map<std::string, bool> invalidClick;
+    std::unordered_map<std::string, std::chrono::steady_clock::time_point> lastComboTime;
 
 
 

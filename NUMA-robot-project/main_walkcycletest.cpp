@@ -204,9 +204,13 @@ void gamepadPollingThread() {
     }
 }
 
-// How far the body turns and tilts along with a look at full stick, in degrees.
-// Tilting moves the weight onto a few legs. Standing still they can take that, while walking they
-// also miss the legs that are lifted, so the body then joins in less. The head always looks all the way.
+// Degrees the screen looks up and down from straight ahead. The Face_Tilt servo turns 180 degrees over
+// the 120 in its config, so it is asked for two thirds.
+constexpr float kFaceTiltDeg        = 30.0f;
+constexpr float kFaceTiltServoScale = 120.0f / 180.0f;
+
+// Degrees the body turns and tilts along with a look at full stick. Less while walking, because
+// tilting puts the weight on a few legs. The head always looks all the way.
 constexpr float kBodyTwistStandingDeg = 30.0f;
 constexpr float kBodyTiltStandingDeg  = 30.0f;
 constexpr float kBodyTwistWalkingDeg  = 10.0f;
@@ -242,8 +246,8 @@ void ikThread(RobotController& robot) {
 
         // Set face pan to ±60° scaled by right stick X
         robot.Face.pan.value = robot.Face.pan.restDeg - lookJoy.x_raw * 70.0f;
-        // Set face tilt to ±20° scaled by right stick Y (invert Y if natural)
-        robot.Face.tilt.value = robot.Face.tilt.restDeg + lookJoy.y_raw * 30.0f;
+        // Set face tilt scaled by right stick Y (invert Y if natural)
+        robot.Face.tilt.value = robot.Face.tilt.restDeg + lookJoy.y_raw * kFaceTiltDeg * kFaceTiltServoScale;
 
         // ——— MOVEMENT (left stick) ———
         Joystick moveJoy;
@@ -453,14 +457,25 @@ int main() {
                         robot.Body.targetPosition.z -= 3.0f;
                 }
 
+                // Hold A and double tap Up → default standing height
+                if (ev.type == "double" && ev.name == "A+Up") {
+                    robot.Body.targetPosition.z = robot.Body.standingHeight;
+                }
+
+                // Hold A and double tap Down → the crouch the robot boots in
+                if (ev.type == "double" && ev.name == "A+Down") {
+                    robot.Body.targetPosition.z = robot.Body.originStartingHeight;
+                    pathPlanner->stanceAdjustment = 0.0f;
+                }
+
                 if (ev.type == "combo" && ev.name == "A+Right") {
                     // TODO: handle Left arrow click
-                    pathPlanner->stepAreaPlacementDistance += 4.0f;
+                    pathPlanner->stanceAdjustment += 4.0f;
                 }
 
                 if (ev.type == "combo" && ev.name == "A+Left") {
                     // TODO: handle Right arrow click
-                    pathPlanner->stepAreaPlacementDistance -= 4.0f;
+                    pathPlanner->stanceAdjustment -= 4.0f;
                 }
 
                 // ── Movement lock toggle ──

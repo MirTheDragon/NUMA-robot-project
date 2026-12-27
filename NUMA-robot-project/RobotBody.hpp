@@ -93,6 +93,7 @@ public:
             
     // Hardcoded collision geometry parameters, all in cm now
     float originStartingHeight = 12.2f;      // 12.2 cm above ground (was 0.122 m)
+    float standingHeight = 18.2f;            // default standing height, 6 cm above the crouch it boots in
     float bodyBottomFromOrigin = -11.6f;     // bottom plate is 11.6 cm below origin (was -0.116 m)
     float bottomPlateRadius = 14.6f;         // 14.6 cm radius bottom plate (was 0.146 m)
     float legPlaneFromOrigin = -6.74f;     // 6.74 cm from origin to hip plane (was 0.0674 m)
@@ -110,6 +111,10 @@ public:
     float tiltPolarDeg = 0.f;
     float targetTiltAzimuthDeg = 0.f;
     float targetTiltPolarDeg   = 0.f;
+
+    // cm above the body's origin of the point it tilts around. When the front tips up, the body then
+    // also moves forward, so the back legs do not have to fold and carry more than the others.
+    float tiltPivotHeight = 10.0f;
 
     // Limits
     float maxPositionVelocityCmPerSec = 5.0f;

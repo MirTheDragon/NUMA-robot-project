@@ -49,6 +49,9 @@ Vec3 RobotBody::worldToBodyCoords(const Vec3& footWorld) const
     // Undo heading (rotate -heading around Z)
     rotateZ(-headingDeg, p);
 
+    // Tilt around the pivot, so the body shifts along with the tilt
+    p.z -= tiltPivotHeight;
+
     // Undo tilt azimuth (rotate -tiltAzimuth around Z)
     rotateZ(-tiltAzimuthDeg, p);
 
@@ -57,6 +60,8 @@ Vec3 RobotBody::worldToBodyCoords(const Vec3& footWorld) const
 
     // Reapply tilt azimuth (rotate +tiltAzimuth around Z)
     rotateZ(tiltAzimuthDeg, p);
+
+    p.z += tiltPivotHeight;
 
     return p;
 }

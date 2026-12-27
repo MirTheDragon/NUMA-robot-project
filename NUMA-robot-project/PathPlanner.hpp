@@ -50,6 +50,16 @@ inline Vec2 rotateZ(const Vec2& vec, float angleDegrees) {
     return Vec2{xNew, yNew};
 }
 
+// A turn around the body's origin followed by a shift. The slow sine and cosine are worked out once,
+// so moving all six feet costs hardly more than moving one.
+struct PlaneMotion {
+    float cosA, sinA;
+    Vec2 shift;
+    PlaneMotion(float angleDegrees, const Vec2& shiftCm)
+        : cosA(std::cos(angleDegrees * float(M_PI) / 180.f)), sinA(std::sin(angleDegrees * float(M_PI) / 180.f)), shift(shiftCm) {}
+    Vec2 apply(const Vec2& v) const { return Vec2{v.x * cosA - v.y * sinA, v.x * sinA + v.y * cosA} + shift; }
+};
+
 // Foot states simplified: either on ground or lifting (in air)
 enum class FootState {
     Grounded,
@@ -79,7 +89,13 @@ public:
     
     // Pass robot controller reference in constructor
     PathPlanner(RobotController& robot);
-    float stepAreaPlacementDistance = 32.f; // cm step center from robot body center
+    float stepAreaPlacementDistance = 32.f; // cm step center from robot body center, follows the height
+    float stanceAdjustment = 0.f;           // cm added to it by hand
+
+    // Stance that suits a body height: 36 cm in the crouch, narrowing to 32 cm from 15.2 cm up
+    static float stanceForHeight(float heightCm) {
+        return std::clamp(36.f - (heightCm - 12.2f) * 4.f / 3.f, 32.f, 36.f);
+    }
     bool returnToZeroRequested_ = false;
     float returnToZeroSpacingDistance = 1.0f;
     
@@ -97,14 +113,22 @@ public:
     float touchdownSpeed = 10.0f;        // cm/s while the foot takes on or gives up its load
     float softZone = 0.3f;              // cm above the ground where touchdownSpeed applies, because the
                                         // loaded legs and frame give a few mm
-    float maxSwingSpeed = 60.0f;        // cm/s a lifted foot may move forward, so the servos can keep up
+    float maxSwingSpeed = 48.0f;        // cm/s a lifted foot may move forward, so the servos can keep up
     float swingAcceleration = 900.0f;   // cm/s^2 when a lifted foot starts and stops moving forward
     float bodyAcceleration = 200.0f;    // cm/s^2 when the body speeds up, slows down or stops
     float turnAcceleration = 200.0f;    // deg/s^2 when the body starts or stops turning
     float landingTime = 0.10f;          // s a foot needs to come down, kept free when timing a step
+    float descentTime = 0.075f;         // s the body moves on while a foot that has arrived comes down
+    float arrivalDistance = 0.5f;       // cm from its landing point at which a lifted foot is put down
+    float liftOffTime = 0.01f;          // s the body moves on before a foot has let go of the ground
+    float stepOverheadTime = 0.13f;     // s a step takes besides the swing: lifting off and landing
+    float queueShare = 0.8f;            // part of the time for the steps before it that a waiting group
+                                        // must still have room for. Lower lifts later: longer steps
     float loadTransferTime = 0.016f;     // s with all feet down before the next group may lift
 
     float minStepRadius = 4.0f;         // cm, steps are never made shorter than this for lack of reach
+    float maxStepOutward = 6.0f;        // cm a foot may land further out than its stance: the vertical hip
+                                        // has to lift the body over that distance
     float stepRadiusRate = 20.0f;       // cm/s the step radius may change
     // Servo degrees past the end of travel that still count as reached. A hip that stops early only
     // puts the foot down a little off. A knee that stops early takes the push of the other legs.
@@ -150,6 +174,9 @@ private:
     float turnRate_ = 0.f;         // deg/s the grounded feet turn the body now
     float legSpeedFactor_ = 1.f;   // below 1 when the body must wait for the lifted legs
     float allFeetDownTime_ = 0.f;  // s since the last foot reached the ground
+    float stepAreaCentersDistance_ = -1.f; // cm stance for which the step area centers were worked out
+    size_t reachCheck_ = 0;        // place that was checked last by updateStepRadius
+    size_t reachChecksPassed_ = 0; // places in a row with room for a longer step
 
 
     // Setter to change walk cycle at runtime
@@ -172,21 +199,37 @@ private:
     // Turn the sticks into a walking speed and turn rate that no foot has to outrun
     void updateCommandedMotion(const Vec2& directionInput, float turningInput);
 
+    // Time (s) this group needs for its step at the highest swing speed, from lifting off to standing again
+    float groupStepTime(const std::vector<size_t>& group) const;
+
+    // Highest speed (cm/s) at which the walk cycle can put every group down in time. Walking at this
+    // steady speed is smoother than going faster and waiting for the legs at every step.
+    float sustainableFootSpeed() const;
+
     // Speed (cm/s) of the body over the ground at the middle of a foot's step area
     Vec2 velocityAtFoot(size_t legIndex, const Vec2& velocity, float turnDegPerSec) const;
 
-    // Where a foot must land so that the walk and the turn carry it back over the center of its step
-    // area. leadCm is how far ahead the fastest foot lands; the others land less far, in proportion.
-    Vec2 predictFootPlacement(size_t legIndex, float leadCm) const;
+    // How a step area center moves ahead along the curve. A foot must land there, so that the walk and the
+    // turn carry it back over its center. leadCm is for the fastest foot; the others land less far ahead.
+    PlaneMotion motionAhead(float leadCm) const;
 
-    // Can every leg make a step of this radius with the body as it stands now?
-    bool stepFitsReach(float radius) const;
+    // Can this leg reach the place that far ahead of its center (behind it if negative), as the body stands now?
+    bool canReachAhead(size_t legIndex, float leadCm) const;
 
     // Shorten the steps when the height, stance or tilt of the body leaves a leg too little reach
     void updateStepRadius(float dt);
 
     // Largest distance (cm) a lifted foot still has to go to its landing target
     float liftedDistanceToGo() const;
+
+    // Speed (cm/s) at which the body moves over its fastest foot now
+    float bodyFootSpeed() const;
+
+    // How much further ahead (cm) to aim, because the body moves on while the foot comes down
+    float descentLead() const;
+
+    // Distance (cm) the body may still move before the lifted group has to start coming down
+    float swingRoom() const;
     void updateFootTargets(const Vec2& joystickInput, float dt);
 
     // Update foot states and compute stepProgress and foot height smoothly:
@@ -204,7 +247,7 @@ private:
     // Bring the body speed and turn rate towards what the sticks ask for, without sudden changes
     void updateBodyMotion(float dt);
 
-    // Carry the grounded feet, and lifted feet that still touch the ground, along with the body motion, within their step areas
+    // Carry all feet that touch the ground along with the body motion, within their step areas
     void moveGroundedFeet(float dt);
 
     // Keep the horizontal move of lifted feet within maxSwingSpeed and swingAcceleration
@@ -218,6 +261,7 @@ private:
     void computeDistanceToBackEdgePerGroup(WalkCycle& walkCycle);
 
     void selectNextGroupToLift();
+    bool isTimeToLift() const;  // must the next group lift now, for every group to keep enough room?
     int pickNextResetGroup() const;
     bool needsReset(size_t legIndex) const;
 
