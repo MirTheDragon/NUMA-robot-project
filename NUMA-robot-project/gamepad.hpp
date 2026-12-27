@@ -85,7 +85,8 @@ private:
     std::string devicePath;
 
     std::map<int, std::string> buttonMap;
-    std::map<std::string, bool> buttonStates;
+    std::map<std::string, bool> buttonStates;     // debounced
+    std::map<std::string, bool> rawButtonStates;  // latest value reported by the pad
     std::map<std::string, bool> previousButtonStates;
 
     std::deque<TimedEvent> eventHistory;
@@ -117,6 +118,8 @@ private:
     void simulateRelease(const std::string& name, const std::chrono::steady_clock::time_point& now,
     std::unordered_map<std::string, std::chrono::steady_clock::time_point>& lastEventTimes);
     void handleEvent(const input_event& ev);
+    void applyButton(const std::string& name, bool down);
+    void updateDpad();
     void updateJoysticks();
     static void squareToCircle(float x_in, float y_in, float &x_out, float &y_out);
 

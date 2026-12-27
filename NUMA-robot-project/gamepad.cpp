@@ -136,7 +136,6 @@ bool GamepadController::initialize(const std::vector<ComboEvent>& combos) {
 
 void GamepadController::update(GamepadState &state) {
     static auto lastReconnectAttempt = std::chrono::steady_clock::now();
-    static std::unordered_map<std::string, std::chrono::steady_clock::time_point> lastEventTimes;
 
     if (fd == -1) {
         auto now = std::chrono::steady_clock::now();
@@ -157,50 +156,10 @@ void GamepadController::update(GamepadState &state) {
         if (ev.type == EV_KEY) {
             auto it = buttonMap.find(ev.code);
             if (it != buttonMap.end()) {
-                std::string name = it->second;
-                int val = ev.value;
-                int prevVal = buttonStates[name];
-                auto now = std::chrono::steady_clock::now();
-                auto &lastTime = lastEventTimes[name];
-
-                if (val != prevVal && (now - lastTime) >= std::chrono::milliseconds(DEBOUNCE_MS)) {
-                    buttonStates[name] = val;
-                    lastTime = now;
-
-                    if (val == 1) {
-                        // Pressed
-                        pressStartTime[name] = now;
-                        invalidClick[name] = false;
-
-                        // Invalidate other clicks in progress
-                        for (auto& [other, state] : buttonStates) {
-                            if (other != name && state == 1) {
-                                invalidClick[name] = true;
-                                invalidClick[other] = true;
-                            }
-                        }
-
-                        // Queue normal press event
-                        pendingEvents.push_back({"button", name, "pressed"});
-                        recentInputs.push_back(name);
-                        if (recentInputs.size() > 10) recentInputs.erase(recentInputs.begin());
-
-                    } else if (val == 0) {
-                        bool wasCleanClick = !invalidClick[name];
-                        if (wasCleanClick) {
-                            pendingEvents.push_back({"click", name});
-                        }
-
-                        // Combo detection: was any other button held at this moment?
-                        for (const auto& [other, held] : buttonStates) {
-                            if (other != name && held == 1) {
-                                std::string comboName = other + "+" + name;
-                                pendingEvents.push_back({"combo", comboName});
-                            }
-                        }
-
-                    }
-                }
+                // Remember the newest value, so a change that comes too soon after the last one
+                // is applied later instead of being lost.
+                rawButtonStates[it->second] = ev.value != 0;
+                applyButton(it->second, ev.value != 0);
             }
         } else {
             handleEvent(ev);  // ABS events (D-pad, joystick, triggers)
@@ -213,6 +172,10 @@ void GamepadController::update(GamepadState &state) {
         fd = -1;
         return;
     }
+
+    // Apply changes that were held back by the debounce time
+    for (const auto& [name, down] : rawButtonStates) applyButton(name, down);
+    updateDpad();
 
     updateJoysticks();
     //detectCombos();  // This uses recentInputs, no timing limit
@@ -228,6 +191,58 @@ void GamepadController::update(GamepadState &state) {
     state.triggers = triggers;
 }
 
+
+// Update one button, unless its last change was less than DEBOUNCE_MS ago.
+// Called again on every update, so a held back change goes through as soon as it may.
+void GamepadController::applyButton(const std::string& name, bool down) {
+    static std::unordered_map<std::string, std::chrono::steady_clock::time_point> lastEventTimes;
+    const auto now = std::chrono::steady_clock::now();
+    auto& lastTime = lastEventTimes[name];
+
+    if (down == buttonStates[name] || (now - lastTime) < std::chrono::milliseconds(DEBOUNCE_MS)) return;
+    buttonStates[name] = down;
+    lastTime = now;
+
+    if (down) {
+        pressStartTime[name] = now;
+        invalidClick[name] = false;
+
+        // Invalidate other clicks in progress
+        for (auto& [other, held] : buttonStates) {
+            if (other != name && held) {
+                invalidClick[name] = true;
+                invalidClick[other] = true;
+            }
+        }
+
+        // Queue normal press event
+        pendingEvents.push_back({"button", name, "pressed"});
+        recentInputs.push_back(name);
+        if (recentInputs.size() > 10) recentInputs.erase(recentInputs.begin());
+    } else {
+        if (!invalidClick[name]) pendingEvents.push_back({"click", name});
+
+        // Combo detection: was any other button held at this moment?
+        for (const auto& [other, held] : buttonStates) {
+            if (other != name && held) pendingEvents.push_back({"combo", other + "+" + name});
+        }
+    }
+}
+
+// Bring the arrow pad buttons in line with the pad's two hat axes.
+void GamepadController::updateDpad() {
+    static std::unordered_map<std::string, std::chrono::steady_clock::time_point> lastEventTimes;
+    const auto now = std::chrono::steady_clock::now();
+
+    auto follow = [&](const std::string& name, bool down) {
+        if (down) simulateButton(name, now, lastEventTimes);
+        else simulateRelease(name, now, lastEventTimes);
+    };
+    follow("Left",  absState[ABS_HAT0X] < 0);
+    follow("Right", absState[ABS_HAT0X] > 0);
+    follow("Up",    absState[ABS_HAT0Y] < 0);
+    follow("Down",  absState[ABS_HAT0Y] > 0);
+}
 
 void GamepadController::printJoystickAndTriggerChanges() {
     // Calculate magnitude and angle for left stick
@@ -375,39 +390,9 @@ void GamepadController::simulateRelease(const std::string& name,
 
 
 void GamepadController::handleEvent(const input_event& ev) {
-    static std::unordered_map<std::string, std::chrono::steady_clock::time_point> lastEventTimes;
-
-    const auto now = std::chrono::steady_clock::now();
-
     if (ev.type == EV_ABS && ev.code < ABS_CNT) {
         absState[ev.code] = ev.value;
-    }
-
-
-    if (ev.type == EV_ABS) {
-        if (ev.code == ABS_HAT0X) {
-            if (ev.value == -1) {
-                simulateButton("Left", now, lastEventTimes);
-                simulateRelease("Right", now, lastEventTimes);
-            } else if (ev.value == 1) {
-                simulateButton("Right", now, lastEventTimes);
-                simulateRelease("Left", now, lastEventTimes);
-            } else {
-                simulateRelease("Left", now, lastEventTimes);
-                simulateRelease("Right", now, lastEventTimes);
-            }
-        } else if (ev.code == ABS_HAT0Y) {
-            if (ev.value == -1) {
-                simulateButton("Up", now, lastEventTimes);
-                simulateRelease("Down", now, lastEventTimes);
-            } else if (ev.value == 1) {
-                simulateButton("Down", now, lastEventTimes);
-                simulateRelease("Up", now, lastEventTimes);
-            } else {
-                simulateRelease("Up", now, lastEventTimes);
-                simulateRelease("Down", now, lastEventTimes);
-            }
-        }
+        if (ev.code == ABS_HAT0X || ev.code == ABS_HAT0Y) updateDpad();
     }
 
     if (ev.type == EV_ABS) {

@@ -72,8 +72,9 @@ struct FaceState {
         if (lightMode != LightMode::Strobe || !isRetracted()) return;
 
         const int strobeRateHz = 10;
-        const int strobeDuty = 0.30;
-        const int intervalMs = 1000 / strobeRateHz * strobeDuty;
+        const float strobeDuty = 0.30f;  // share of each flash period the light is on
+        const float periodMs = 1000.0f / strobeRateHz;
+        const float intervalMs = periodMs * (strobeLightOn ? strobeDuty : 1.0f - strobeDuty);
 
         auto now = std::chrono::steady_clock::now();
         auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(now - lastToggle).count();

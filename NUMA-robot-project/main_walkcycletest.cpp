@@ -368,7 +368,7 @@ int main() {
                 const auto& ev = gamepadEventQueue.front();
 
                 // Return to zero on X Click
-                if (ev.type == "clikc" && ev.name == "X"){
+                if (ev.type == "click" && ev.name == "X"){
                     pathPlanner->requestReturnToZero(true);
                 }
 
