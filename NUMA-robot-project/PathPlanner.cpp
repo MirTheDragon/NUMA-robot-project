@@ -38,14 +38,16 @@ PathPlanner::PathPlanner(RobotController& robot)
 
 
 void PathPlanner::update(const Vec2& directionInput, float turningInput, float deltaTimeSeconds) {
-    if (directionInput.length() <= 0.01f) {
+    // Turning on the spot is walking too: only center the feet when both sticks are idle
+    const bool idle = directionInput.length() <= 0.01f && std::abs(turningInput) <= 0.01f;
+    if (idle) {
         if (!returnToZeroRequested_) {
             std::cout << "[ReturnToZero] Activating return-to-zero mode (joystick idle)" << std::endl;
         }
         requestReturnToZero(true);
     }
 
-    if (directionInput.length() > 0.01f) {
+    if (!idle) {
         if (returnToZeroRequested_) {
             std::cout << "[ReturnToZero] Cancelling return-to-zero mode (joystick active)" << std::endl;
         }
@@ -60,11 +62,12 @@ void PathPlanner::update(const Vec2& directionInput, float turningInput, float d
         updateStepAreaCenter(i, headingRad);
     }
 
-    // Update desired foot XY targets based on joystick input
-    updateStepAreaTargets(directionInput);
+    // Update desired foot XY targets based on joystick and turning input
+    updateCommandedMotion(directionInput, turningInput);
+    updateStepAreaTargets();
 
     // Update foot states and progress
-    stepPathLogic(directionInput, turningInput, deltaTimeSeconds);
+    stepPathLogic(deltaTimeSeconds);
 
     // Push 3D foot targets (including height) to robot controller
     pushTargetsToRobot();
@@ -98,25 +101,47 @@ void PathPlanner::updateStepAreaCenter(size_t legIndex, float headingRad) {
     footStatuses_[legIndex].stepAreaCenter = rotatedVec;
 }
 
-void PathPlanner::updateStepAreaTargets(const Vec2& joystickInput) {
-    if (joystickInput.x == 0.f && joystickInput.y == 0.f) {
-        // No input, all targets reset to zero offset
-        for (size_t i = 0; i < robot_.legCount_; ++i) {
-            footStatuses_[i].stepAreaTarget = footStatuses_[i].stepAreaCenter; // Reset to center
-        }
-        return;
+Vec2 PathPlanner::velocityAtFoot(size_t legIndex, const Vec2& velocity, float turnDegPerSec) const {
+    // Turning moves each foot sideways around the body: the further out, the faster
+    const Vec2& center = footStatuses_[legIndex].stepAreaCenter;
+    float turnRad = turnDegPerSec * M_PI / 180.f;
+    return velocity + Vec2{-center.y * turnRad, center.x * turnRad};
+}
+
+void PathPlanner::updateCommandedMotion(const Vec2& directionInput, float turningInput) {
+    commandedVelocity_ = directionInput * maxRobotSpeedCmPerSec;
+    commandedTurn_ = turningInput * maxRobotSteeringDeltaDegperSec;
+
+    commandedFootSpeed_ = 0.f;
+    for (size_t i = 0; i < kNumLegs; ++i) {
+        commandedFootSpeed_ = std::max(commandedFootSpeed_, velocityAtFoot(i, commandedVelocity_, commandedTurn_).length());
     }
 
-    // Calculate input angle once
-    float inputAngle = std::atan2(joystickInput.y, joystickInput.x);
-    float totalAngle = inputAngle;
+    // Walking and turning add up on the outside of the curve. Slow both down equally, so the robot
+    // keeps to the same curve and no foot has to move faster than in a straight walk.
+    if (commandedFootSpeed_ > maxRobotSpeedCmPerSec) {
+        float scale = maxRobotSpeedCmPerSec / commandedFootSpeed_;
+        commandedVelocity_ = commandedVelocity_ * scale;
+        commandedTurn_ *= scale;
+        commandedFootSpeed_ = maxRobotSpeedCmPerSec;
+    }
+}
 
-    // Rotate a unit vector (stepRadius_ along X axis) by totalAngle
-    Vec2 direction = rotateZ(Vec2{stepAreaRadius_, 0.f}, totalAngle * (180.f / M_PI));
+Vec2 PathPlanner::predictFootPlacement(size_t legIndex, float leadCm) const {
+    const Vec2& center = footStatuses_[legIndex].stepAreaCenter;
+    if (commandedFootSpeed_ < 0.001f) return center;
 
+    // The body needs this long to pass over the lead. Move the center that far ahead along the curve.
+    float seconds = leadCm / commandedFootSpeed_;
+    return rotateZ(center, commandedTurn_ * seconds) + commandedVelocity_ * seconds;
+}
+
+void PathPlanner::updateStepAreaTargets() {
     for (size_t i = 0; i < robot_.legCount_; ++i) {
-        footStatuses_[i].stepAreaVector = direction;
-        footStatuses_[i].stepAreaTarget = footStatuses_[i].stepAreaCenter + direction;
+        FootStatusInternal& foot = footStatuses_[i];
+        foot.stepAreaTarget = predictFootPlacement(i, stepAreaRadius_);  // the center when idle
+        if (commandedFootSpeed_ < 0.001f) continue;
+        foot.stepAreaVector = foot.stepAreaTarget - foot.stepAreaCenter;
     }
 }
 
@@ -135,16 +160,61 @@ float PathPlanner::groundedReachFactor(const Vec2& moveIncrement, float turnDeg)
     return factor;
 }
 
+float PathPlanner::groundedDistanceToBackEdge(const WalkCycle& walkCycle) const {
+    float distance = stepAreaRadius_ * 2.f;
+    for (size_t group = 0; group < walkCycle.legGroups_.size(); ++group) {
+        // Lifted feet do not count: they start at the back edge, so they would always say "no room".
+        if (footStatuses_[walkCycle.legGroups_[group][0]].state == FootState::Lifted) continue;
+        distance = std::min(distance, walkCycle.distToEdgePerGroup[group]);
+    }
+    return distance;
+}
+
+void PathPlanner::updateBodyMotion(float dt) {
+    Vec2 wantedVelocity = commandedVelocity_ * legSpeedFactor_;
+    float wantedTurn = commandedTurn_ * legSpeedFactor_;
+
+    // Slow down when a grounded foot is running out of room
+    float reach = groundedReachFactor(wantedVelocity * dt, -wantedTurn * dt);
+    wantedVelocity = wantedVelocity * reach;
+    wantedTurn *= reach;
+
+    // Every sudden change of body speed is a jolt through the knees that carry it
+    Vec2 change = wantedVelocity - bodyVelocity_;
+    float maxChange = bodyAcceleration * dt;
+    if (change.length() > maxChange) change = change.normalized() * maxChange;
+    bodyVelocity_ += change;
+    turnRate_ += std::clamp(wantedTurn - turnRate_, -turnAcceleration * dt, turnAcceleration * dt);
+}
+
+void PathPlanner::moveGroundedFeet(float dt) {
+    for (auto& foot : footStatuses_) {
+        if (foot.state == FootState::Lifted && foot.clearOfGround) continue;
+        if (foot.state == FootState::Grounded) foot.stepProgress = 0.f;
+
+        // The feet move opposite to the body: turned around its origin, then shifted
+        Vec2 position{foot.currentPosition.x, foot.currentPosition.y};
+        Vec2 target = rotateZ(position, -turnRate_ * dt) - bodyVelocity_ * dt;
+
+        // Hold the foot within 120% of the step area radius
+        Vec2 offset = target - foot.stepAreaCenter;
+        float maxRadius = std::max(stepAreaRadius_ * 1.2f, (position - foot.stepAreaCenter).length());
+        if (offset.length() > maxRadius) target = foot.stepAreaCenter + offset.normalized() * maxRadius;
+
+        foot.desiredTarget.x = target.x;
+        foot.desiredTarget.y = target.y;
+    }
+}
+
 void PathPlanner::limitSwing(float dt) {
     if (dt <= 0.f) return;
     for (auto& foot : footStatuses_) {
         Vec2 current{foot.currentPosition.x, foot.currentPosition.y};
         Vec2 velocity = (Vec2{foot.desiredTarget.x, foot.desiredTarget.y} - current) * (1.f / dt);
 
-        if (foot.state == FootState::Lifted) {
+        if (foot.state == FootState::Lifted && foot.clearOfGround) {
             // Slow down in time to stop at the target
-            Vec2 goal = returnToZeroRequested_ ? foot.stepAreaCenter : foot.stepAreaTarget;
-            float speedLimit = std::min(maxSwingSpeed, 5.f + std::sqrt(2.f * swingAcceleration * (goal - current).length()));
+            float speedLimit = std::min(maxSwingSpeed, 5.f + std::sqrt(2.f * swingAcceleration * (foot.landingTarget - current).length()));
             if (velocity.length() > speedLimit) velocity = velocity.normalized() * speedLimit;
 
             Vec2 change = velocity - foot.planarVelocity;
@@ -158,15 +228,22 @@ void PathPlanner::limitSwing(float dt) {
     }
 }
 
-void PathPlanner::computeFootHeights(float deltaTimeSeconds, const Vec2& joystickInput) {
+float PathPlanner::liftedDistanceToGo() const {
+    float distance = 0.f;
+    for (const auto& foot : footStatuses_) {
+        if (foot.state != FootState::Lifted) continue;
+        distance = std::max(distance, (foot.landingTarget - Vec2{foot.currentPosition.x, foot.currentPosition.y}).length());
+    }
+    return distance;
+}
+
+void PathPlanner::computeFootHeights(float deltaTimeSeconds) {
+    // In a turn the feet of a group make steps of different length. They all lift and land by the
+    // longest one, so a foot with a short step does not come down early and drag over the ground.
+    const float distToTarget = liftedDistanceToGo();
+
     for (size_t i = 0; i < robot_.legCount_; ++i) {
         FootStatusInternal& foot = footStatuses_[i];
-        Vec2 currentXY{foot.currentPosition.x, foot.currentPosition.y};
-        Vec2 targetXY = foot.stepAreaTarget;
-
-        // Distance from current foot position to target in XY plane
-        float distToTarget = (targetXY - currentXY).length();
-
         float currentHeight = foot.currentPosition.z;
 
         // Decide desired target height based on distance
@@ -176,6 +253,7 @@ void PathPlanner::computeFootHeights(float deltaTimeSeconds, const Vec2& joystic
             // If foot is lifted, desired height grows with distance but maxes at stepHeight
             // The farther from target, the higher the foot should lift (up to stepHeight)
             desiredHeight = std::min(distToTarget, stepHeight);
+            if (currentHeight >= std::min(softZone, desiredHeight) - 0.01f) foot.clearOfGround = true;
         } else {
             // Foot on ground → desired height is zero
             desiredHeight = 0.f;
@@ -222,30 +300,17 @@ void PathPlanner::pushTargetsToRobot() {
     }
 }
 
-void PathPlanner::stepPathLogic(const Vec2& directionInput, float turningInput, float dt) {
+void PathPlanner::stepPathLogic(float dt) {
     if (!currentWalkCycle_) return;  // Safety check
 
-    // Precompute the move increment vector = direction * speed * dt
-    Vec2 moveIncrement = directionInput * maxRobotSpeedCmPerSec * dt;
-
-    // Variable to reduce speed if necessary
-    // This will be used to limit the step increment of lifted legs and reduce robot speed if necessary    
+    // How far the fastest foot moves over the ground in this tick, and how far a lifted foot may move
+    const float footIncrement = commandedFootSpeed_ * dt;
     const float maxLiftedLegIncrement = maxRobotSpeedCmPerSec * dt * currentWalkCycle_->liftedSpeedMultiplier_;
 
-
-    // Update step area centers based on leg angle and robot heading
-    updateStepAreaTargets(directionInput);
-    updateSynchronizedStepAreaTargets();
-    
     // Compute distance to back edge for each group using currentWalkCycle_
     computeDistanceToBackEdgePerGroup(*currentWalkCycle_);
+    returnToZeroSpacingDistance = currentWalkCycle_->positionThreshold_;
 
-    if (turningInput != 0.0f) {
-        returnToZeroSpacingDistance = stepAreaRadius_ * 0.5f;  // step early enough to keep turning
-    } else {
-        returnToZeroSpacingDistance = currentWalkCycle_->positionThreshold_;
-    }
-    
     // Time since the last foot came down
     bool allFeetDown = std::all_of(footStatuses_.begin(), footStatuses_.end(), [](const FootStatusInternal& foot) {
         return foot.state == FootState::Grounded && foot.currentPosition.z <= 0.01f;
@@ -254,182 +319,49 @@ void PathPlanner::stepPathLogic(const Vec2& directionInput, float turningInput, 
 
     updateFootStateTransitionsByGroup();
 
-    const float reachFactor = groundedReachFactor(moveIncrement, -turningInput * maxRobotSteeringDeltaDegperSec * dt);
+    // --- 0) The body moves over the grounded feet, also while it is still braking after a stop ---
+    updateBodyMotion(dt);
+    moveGroundedFeet(dt);
 
-    // --- 0) Steering rotation for grounded feet ---
-    // Compute how many degrees to rotate this frame
-    float deltaDeg = turningInput * maxRobotSteeringDeltaDegperSec * dt;
-    // Pre–compute for Vec2 rotation
-    float deltaRad = deltaDeg * (M_PI / 180.f);
-
-    // --- extra: spin desiredTargets around the body origin ---
-    if (std::abs(turningInput) > 1e-3f) {
-        // compute angle this frame
-        float deltaDeg = -turningInput * maxRobotSteeringDeltaDegperSec * dt * reachFactor;
-
-        for (size_t i = 0; i < robot_.legCount_; ++i) {
-            auto& foot = footStatuses_[i];
-            
-            // Apply rotation only if the foot is on the ground
-            if (foot.state == FootState::Grounded) {
-
-                // current foot pos relative to body origin
-                Vec2 relPos{ foot.currentPosition.x, foot.currentPosition.y };
-                // rotate that vector by deltaRad
-                Vec2 relRot = rotateZ(relPos, deltaDeg);
-
-                // delta = how much it moved on the circle
-                Vec2 rotOffset = relRot - relPos;
-
-                // *add* that offset to the desired target
-                foot.desiredTarget.x += rotOffset.x;
-                foot.desiredTarget.y += rotOffset.y;
-            }
-        }
-    }
-
-
-    // Step 0.5: Leg Return‑to‑Zero Step Logic
-    if (returnToZeroRequested_) {
-        float fixedStepSpeed = maxRobotSpeedCmPerSec * (currentWalkCycle_->liftedSpeedMultiplier_) / 3 * (std::abs(turningInput) * 1.5 + 1);
-        float maxStep = fixedStepSpeed * dt;
-
-        for (size_t i = 0; i < robot_.legCount_; ++i) {
-            FootStatusInternal& foot = footStatuses_[i];
-
-            if (foot.state == FootState::Lifted) {
-                Vec2 currentXY{foot.currentPosition.x, foot.currentPosition.y};
-                Vec2 center = foot.stepAreaCenter;
-                Vec2 toCenter = center - currentXY;
-
-                float dist = toCenter.length();
-                Vec2 stepVec = (dist <= maxStep) ? toCenter : toCenter.normalized() * maxStep;
-
-                foot.desiredTarget.x += stepVec.x;
-                foot.desiredTarget.y += stepVec.y;
-
-                foot.stepProgress = (dist <= maxStep) ? 1.f : foot.stepProgress;
-            }
-        }
-
-        // Skip everything else and just update heights
-        limitSwing(dt);
-        computeFootHeights(dt, Vec2{0.f, 0.f});
-        return;
-    }
-
-
-
-
-    // -- Active robot moving lifted leg step logic --
-    // 1. Find max speed reduction factor needed
-    float speedReductionFactor = 1.0f;  // 1.0 means no reduction
-
-    for (size_t i = 0; i < robot_.legCount_; ++i) {
-        const FootStatusInternal& foot = footStatuses_[i];
-
-        if (foot.state == FootState::Lifted) {
-            Vec2 currentXY{foot.currentPosition.x, foot.currentPosition.y};
-
-            // Vectors to both targets
-            Vec2 toTarget = foot.stepAreaTarget - currentXY;
-            Vec2 toSyncTarget = foot.stepAreaSyncronizedTarget - currentXY;
-            Vec2 chosenTarget = (toSyncTarget.length() < toTarget.length()) ? foot.stepAreaSyncronizedTarget : foot.stepAreaTarget;
-            // Pick the closer target
-            Vec2 toChosenTarget = chosenTarget - currentXY;
-
-            float minDistToBackEdge = currentWalkCycle_->getMinDistToBackEdge();
-            if (minDistToBackEdge <= 0.f) continue;
-
-            float minStepProgress = moveIncrement.length() / minDistToBackEdge;
-            Vec2 minStepIncrement = toChosenTarget * minStepProgress;
-
-            if (minStepIncrement.length() > maxLiftedLegIncrement) {
-                float legReduction = maxLiftedLegIncrement / minStepIncrement.length();
-                if (legReduction < speedReductionFactor) {
-                    speedReductionFactor = legReduction;
-                }
-            }
-        }
-    }
-
-    // 2. Apply step increments with computed speedReductionFactor
-    for (size_t i = 0; i < robot_.legCount_; ++i) {
+    // --- 1) Where the lifted feet are going: the center when idle, otherwise ahead along the curve ---
+    for (size_t i = 0; i < kNumLegs; ++i) {
         FootStatusInternal& foot = footStatuses_[i];
+        if (foot.state != FootState::Lifted) continue;
+        foot.landingTarget = returnToZeroRequested_ ? foot.stepAreaCenter : predictFootPlacement(i, landingLead_);
+    }
+    const float distanceToGo = liftedDistanceToGo();
 
-        if (foot.state == FootState::Lifted) {
-            Vec2 currentXY{foot.currentPosition.x, foot.currentPosition.y};
+    // --- 2) Move the lifted feet ---
+    float maxStep = footIncrement * currentWalkCycle_->liftedSpeedMultiplier_;
+    if (returnToZeroRequested_) maxStep = maxLiftedLegIncrement / 3;
 
-            // Vectors to both targets
-            Vec2 toTarget = foot.stepAreaTarget - currentXY;
-            Vec2 toSyncTarget = foot.stepAreaSyncronizedTarget - currentXY;
-            Vec2 chosenTarget = (toSyncTarget.length() < toTarget.length()) ? foot.stepAreaSyncronizedTarget : foot.stepAreaTarget;
-            // Pick the closer target
-            Vec2 toChosenTarget = chosenTarget - currentXY;
+    // Every foot covers the same share of its step, so that the group arrives together
+    const float share = distanceToGo > maxStep ? maxStep / distanceToGo : 1.f;
+    for (auto& foot : footStatuses_) {
+        // A foot that still carries weight moves with the ground, or it would drag the body back
+        if (foot.state != FootState::Lifted || !foot.clearOfGround) continue;
 
-            float stepMoveIncrementLength = moveIncrement.length() * currentWalkCycle_->liftedSpeedMultiplier_ * speedReductionFactor;
-
-            float minDistToBackEdge = currentWalkCycle_->getMinDistToBackEdge();
-            float minStepProgress = moveIncrement.length() / minDistToBackEdge;
-            Vec2 minStepIncrement{0.f, 0.f};
-            if (minDistToBackEdge > 0.f) {
-                minStepIncrement = toChosenTarget * minStepProgress;
-            }
-
-            minStepIncrement = minStepIncrement * speedReductionFactor;
-
-            if (minStepIncrement.length() > stepMoveIncrementLength) {
-                if (toChosenTarget.length() < currentWalkCycle_->positionThreshold_) {
-                    foot.stepProgress = 1.f;
-                } else {
-                    foot.stepProgress += minStepIncrement.length() / toChosenTarget.length();
-                }
-
-                foot.desiredTarget.x += minStepIncrement.x;
-                foot.desiredTarget.y += minStepIncrement.y;
-            } else {
-                if (toChosenTarget.length() < currentWalkCycle_->positionThreshold_) {
-                    foot.stepProgress = 1.f;
-                } else {
-                    foot.stepProgress += stepMoveIncrementLength / toChosenTarget.length();
-                }
-
-                Vec2 toChosenTargetNormalized = toChosenTarget.normalized();
-                foot.desiredTarget.x += toChosenTargetNormalized.x * stepMoveIncrementLength;
-                foot.desiredTarget.y += toChosenTargetNormalized.y * stepMoveIncrementLength;
-            }
-        }
+        Vec2 toTarget = foot.landingTarget - Vec2{foot.currentPosition.x, foot.currentPosition.y};
+        foot.desiredTarget.x += toTarget.x * share;
+        foot.desiredTarget.y += toTarget.y * share;
+        foot.stepProgress = distanceToGo < currentWalkCycle_->positionThreshold_ ? 1.f : std::max(foot.stepProgress, share);
     }
 
-    // 3. Move the grounded feet, slower when one of them is running out of room
-    const float bodySpeedFactor = speedReductionFactor * reachFactor;
-
-    for (size_t i = 0; i < robot_.legCount_; ++i) {
-        FootStatusInternal& foot = footStatuses_[i];
-
-        if (foot.state == FootState::Grounded) {
-            // Move desired target opposite to move direction at normal speed
-            foot.stepProgress = 0.f; // Reset step progress for grounded feet
-            foot.desiredTarget.x -= moveIncrement.x * bodySpeedFactor;
-            foot.desiredTarget.y -= moveIncrement.y * bodySpeedFactor;
-
-            // Clamp desired target to remain within 120% of step circle radius
-            Vec2 center = foot.stepAreaCenter;
-            Vec2 desiredXY{foot.desiredTarget.x, foot.desiredTarget.y};
-            Vec2 toDesired = desiredXY - center;
-
-            float maxRadius = stepAreaRadius_ * 1.2f;
-            if (toDesired.length() > maxRadius) {
-                Vec2 clamped = center + toDesired.normalized() * maxRadius;
-                foot.desiredTarget.x = clamped.x;
-                foot.desiredTarget.y = clamped.y;
-            }
+    // --- 3) The body waits for the lifted legs from the next tick on ---
+    // The lifted feet must be down again before the feet carrying the robot run out of room
+    legSpeedFactor_ = 1.f;
+    if (!returnToZeroRequested_ && distanceToGo > 0.f) {
+        float bodyFootSpeed = 0.f;
+        for (size_t i = 0; i < kNumLegs; ++i) {
+            bodyFootSpeed = std::max(bodyFootSpeed, velocityAtFoot(i, bodyVelocity_, turnRate_).length());
         }
+        float room = std::max(0.5f, groundedDistanceToBackEdge(*currentWalkCycle_) - bodyFootSpeed * landingTime);
+        float neededIncrement = distanceToGo * footIncrement / room;
+        if (neededIncrement > maxLiftedLegIncrement) legSpeedFactor_ = maxLiftedLegIncrement / neededIncrement;
     }
 
     limitSwing(dt);
-    computeFootHeights(dt, directionInput);  // Update foot heights based on step progress
-
+    computeFootHeights(dt);  // Update foot heights based on the distance to go
 }
 
 void PathPlanner::updateFootStateTransitionsByGroup() {
@@ -458,7 +390,8 @@ void PathPlanner::updateFootStateTransitionsByGroup() {
                     Vec2 pos{foot.currentPosition.x, foot.currentPosition.y};
                     Vec2 center = foot.stepAreaCenter;
                     float dist = (pos - center).length();
-                    if (dist > (stepAreaRadius_ * 0.1f)) {
+                    // Closer than the distance that makes a foot step back, or it would keep stepping
+                    if (dist > std::min(stepAreaRadius_ * 0.1f, currentWalkCycle_->positionThreshold_ * 0.5f)) {
                         allWithinCenterThreshold = false;
                         break;
                     }
@@ -490,31 +423,16 @@ void PathPlanner::updateFootStateTransitionsByGroup() {
 
         anyGroupLifted = true;
 
-        bool anyLiftedLegReadyToGround = false;
+        // The group lands together, once its last foot has arrived. (Landing on the first foot that
+        // arrived cut the steps of the others short, and made them ever shorter in a turn.)
+        bool allLiftedLegsArrived = true;
         for (size_t legIndex : group) {
-            FootStatusInternal& foot = footStatuses_[legIndex];
-            if (foot.state == FootState::Lifted) {
-                Vec2 currentXY{foot.currentPosition.x, foot.currentPosition.y};
-                Vec2 targetXY = Vec2{foot.stepAreaTarget.x, foot.stepAreaTarget.y};
-
-                Vec2 toTarget = targetXY - currentXY;
-
-                float distToTarget = toTarget.length();
-
-                // Direction vector for the step area (should be normalized)
-                Vec2 stepDir = foot.stepAreaVector.normalized();
-
-                // Check if overshot: dot product < 0 means went past target
-                float dot = toTarget.x * stepDir.x + toTarget.y * stepDir.y;
-
-                if (distToTarget < threshold || dot < 0.1f) {
-                    anyLiftedLegReadyToGround = true;
-                    break;  // One leg ready is enough
-                }
-            }
+            const FootStatusInternal& foot = footStatuses_[legIndex];
+            Vec2 toTarget = foot.landingTarget - Vec2{foot.currentPosition.x, foot.currentPosition.y};
+            if (foot.state == FootState::Lifted && toTarget.length() >= threshold) allLiftedLegsArrived = false;
         }
 
-        if (anyLiftedLegReadyToGround) {
+        if (allLiftedLegsArrived) {
             // Ground all lifted legs in the group by resetting their currentPosition to zero
             for (size_t legIndex : group) {
                 FootStatusInternal& foot = footStatuses_[legIndex];
@@ -575,17 +493,17 @@ void PathPlanner::updateFootStateTransitionsByGroup() {
 
     // Condition based on synchronized step area vector length
     if (!liftNextGroup) {
-        Vec2 syncStepVec = getSynchronizedStepAreaVector(*currentWalkCycle_);
+        float syncLead = getSynchronizedLead(*currentWalkCycle_);
 
-        if (syncStepVec.length() < stepAreaRadius_) {
+        if (syncLead < stepAreaRadius_) {
             liftDueToSyncedStep = true;
             liftNextGroup = true;
-            //std::cout << "[Lift] Due to synchronized step vector length being small. Length: " << syncStepVec.length() << "\n";
+            //std::cout << "[Lift] Due to synchronized step vector length being small. Length: " << syncLead << "\n";
         } else {
             float liftedSpeedMultiplier = currentWalkCycle_->liftedSpeedMultiplier_;
             if (liftedSpeedMultiplier < 0.001f) liftedSpeedMultiplier = 0.001f;
             float maxDistToTarget = computeMaxDistanceToTargetInGroup(currentWalkCycle_->optimalLiftedGroupIndex_);
-            float syncStepDistanceAhead = syncStepVec.length() - stepAreaRadius_;
+            float syncStepDistanceAhead = syncLead - stepAreaRadius_;
             float legCatchupTime = maxDistToTarget / liftedSpeedMultiplier;
 
             if (legCatchupTime > syncStepDistanceAhead) {
@@ -632,6 +550,8 @@ void PathPlanner::updateFootStateTransitionsByGroup() {
         size_t liftGroupIndex = currentWalkCycle_->optimalLiftedGroupIndex_;  // or minDistToBackGroupIndex_
 
         currentWalkCycle_->lastLiftedGroupIndex_ = liftGroupIndex;
+        // Land as far ahead as the spacing between the groups asks for, at most at the edge
+        landingLead_ = std::min(getSynchronizedLead(*currentWalkCycle_), stepAreaRadius_);
         const auto& group = currentWalkCycle_->getLegGroups()[liftGroupIndex];
         //std::cout << "[Lift] Lifting group " << liftGroupIndex << " legs: ";
         
@@ -640,6 +560,8 @@ void PathPlanner::updateFootStateTransitionsByGroup() {
             FootStatusInternal& foot = footStatuses_[legIndex];
             foot.state = FootState::Lifted;
             foot.stepProgress = 0.f;
+            foot.clearOfGround = false;
+            foot.landingTarget = returnToZeroRequested_ ? foot.stepAreaCenter : predictFootPlacement(legIndex, landingLead_);
         }
         // std::cout << std::endl;
     } else {
@@ -701,78 +623,30 @@ void PathPlanner::selectNextGroupToLift() {
 
 
 
-// Compute minimum distance from current position to stepAreaTarget for all feet
+// How far ahead of its center (cm) the most forward grounded group stands, along its own path.
+// Feet that move slower in a turn make shorter steps, so this is given for the fastest foot.
 float PathPlanner::computeMaxDistanceAlongStep() const {
-    float maxDistanceToTargetY = -std::numeric_limits<float>::max(); // Start very low
+    float maxDistance = -stepAreaRadius_;
+    for (const auto& group : currentWalkCycle_->getLegGroups()) {
+        float along = 0.f, weight = 0.f;
+        for (size_t legIndex : group) {
+            const auto& foot = footStatuses_[legIndex];
+            if (foot.state != FootState::Grounded) continue;  // Skip lifted feet
 
-    for (size_t i = 0; i < kNumLegs; ++i) {
-        const auto& foot = footStatuses_[i];
-
-        if (foot.state != FootState::Grounded) {
-            // Skip feet that are lifted (in the air)
-            continue; //skip lifted feet
+            Vec2 offset = Vec2{foot.currentPosition.x, foot.currentPosition.y} - foot.stepAreaCenter;
+            along  += offset.x * foot.stepAreaVector.x + offset.y * foot.stepAreaVector.y;
+            weight += foot.stepAreaVector.x * foot.stepAreaVector.x + foot.stepAreaVector.y * foot.stepAreaVector.y;
         }
-
-        // Vector from step area center (ideal foot placement) to current foot position
-        Vec2 footPos{
-            foot.currentPosition.x - foot.stepAreaCenter.x,
-            foot.currentPosition.y - foot.stepAreaCenter.y
-        };
-
-        // Direction vector representing the allowed step direction (normalized)
-        Vec2 stepDirection = foot.stepAreaVector.normalized();
-
-        // Calculate angle (degrees) to rotate stepDirection onto +Y axis (0,1)
-        float stepDirAngleDeg = std::atan2(stepDirection.y, stepDirection.x) * 180.f / M_PI;
-        float rotationAngleDeg = 90.f - stepDirAngleDeg;
-
-        // Rotate footPos so stepDirection aligns with Y axis
-        Vec2 footForwardPos = rotateZ(footPos, rotationAngleDeg);
-
-        // footForwardPos.y is progress along step direction
-        float distanceAlongStep = footForwardPos.y;
-
-        if (distanceAlongStep > maxDistanceToTargetY) {
-            maxDistanceToTargetY = distanceAlongStep;
-        }
+        // Average share of a full step the group is ahead. Feet that hardly move hardly count.
+        if (weight > 0.001f) maxDistance = std::max(maxDistance, along / weight * stepAreaRadius_);
     }
-
-    // std::cout << "Max forward distance to step area target: " << maxDistanceToTargetY << std::endl;
-    return maxDistanceToTargetY;
+    return maxDistance;
 }
 
-
-
-// Compute synchronized step area vector based on walk cycle and minimum distance
-Vec2 PathPlanner::getSynchronizedStepAreaVector(const WalkCycle& walkCycle) const {
-    float maxForwardDist = computeMaxDistanceAlongStep();
-
-    // Clamp minForwardDist to 0 if it’s very large (e.g., no grounded feet)
-    if (maxForwardDist > stepAreaRadius_ * 2) {
-        maxForwardDist = 0.f;
-    }
-
+// How far ahead of its center (cm) the next group must land to keep the spacing of the walk cycle
+float PathPlanner::getSynchronizedLead(const WalkCycle& walkCycle) const {
     // Advance the position by a fraction (fractionAhead) of the step diameter (2 * radius)
-    float scale = maxForwardDist + stepAreaRadius_ * 2 * walkCycle.fractionAhead_;
-
-    // Assume all feet have aligned stepAreaVector, use first foot’s normalized vector
-    Vec2 baseDir = footStatuses_[0].stepAreaVector.normalized();
-
-    // Return the scaled vector representing the synchronized step target
-    // std::cout << "Synchronized step area vector length: " << scale << std::endl;
-    return baseDir * scale;
-}
-
-void PathPlanner::updateSynchronizedStepAreaTargets() {
-    // Find the synchronized step area vector ahead distance
-    float syncronizedStepAreaVectorLength = getSynchronizedStepAreaVector(*currentWalkCycle_).length();
-
-    for (size_t i = 0; i < robot_.legCount_; ++i) {
-        FootStatusInternal& foot = footStatuses_[i];
-
-        // Compute target at edge or beyond of step area circle
-        foot.stepAreaSyncronizedTarget = foot.stepAreaCenter + foot.stepAreaVector.normalized() * syncronizedStepAreaVectorLength;
-    }
+    return std::max(0.f, computeMaxDistanceAlongStep() + stepAreaRadius_ * 2 * walkCycle.fractionAhead_);
 }
 
 
@@ -822,6 +696,9 @@ void PathPlanner::computeDistanceToBackEdgePerGroup(WalkCycle& walkCycle) {
 
                 // Distance along Y from foot to back edge
                 distanceToBackEdge = y_edge - rotatedOffset.y;
+
+                // A foot that moves slower than the fastest one takes longer to use up its room
+                distanceToBackEdge /= std::clamp(foot.stepAreaVector.length() / stepAreaRadius_, 0.2f, 1.f);
             }
 
 
@@ -897,7 +774,7 @@ void PathPlanner::printDebugStatus() const {
         std::cout << " Leg " << i
                   << ": stepAreaCenter=(" << foot.stepAreaCenter.x << "," << foot.stepAreaCenter.y << ")"
                   << " stepAreaTarget=(" << foot.stepAreaTarget.x << "," << foot.stepAreaTarget.y << ")"
-                  << " syncedTarget=(" << foot.stepAreaSyncronizedTarget.x << "," << foot.stepAreaSyncronizedTarget.y << ")"
+                  << " landingTarget=(" << foot.landingTarget.x << "," << foot.landingTarget.y << ")"
                   << " distToBackEdge=" << distToBackEdge
                   << " distToTarget=" << distToTarget
                   << std::endl;

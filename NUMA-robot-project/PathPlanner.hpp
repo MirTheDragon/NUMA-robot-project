@@ -67,9 +67,10 @@ class PathPlanner {
         Vec2 stepAreaCenter;     // Center of allowed step area circle
         Vec2 stepAreaVector;   // Vector from step area center to foot target
         Vec2 stepAreaTarget;     // Target position in 2D (XY plane)
-        Vec2 stepAreaSyncronizedTarget;     // Target position in 2D (XY plane)
+        Vec2 landingTarget;      // Where a lifted foot is going to be put down (XY plane)
         float stepProgress = 0.f;   // Progress along step path [0..1]
         Vec2 planarVelocity;        // Current speed over the ground plane in cm/s, relative to the body
+        bool clearOfGround = false; // True once a lifted foot has let go of its load and may swing
         float verticalSpeed = 0.f;  // Current lift (+) or lowering (-) speed in cm/s
     };
 
@@ -88,16 +89,19 @@ public:
     float maxRobotSteeringDeltaDegperSec = 30;
     float RobotSpeedCmPerSec = 0.0f; // Current speed based on joystick input
 
-    float stepHeight = 6.0f; // Default step height in cm, adjustable on the fly
+    float stepHeight = 4.0f; // Default step height in cm, adjustable on the fly
 
     // Soft lift and landing, to spare the knees
     float maxVerticalSpeed = 50.0f;     // cm/s while the foot is well clear of the ground
     float verticalAcceleration = 500.0f; // cm/s^2 when a foot starts, slows or stops its vertical move
-    float touchdownSpeed = 8.0f;        // cm/s while the foot takes on or gives up its load
-    float softZone = 0.5f;              // cm above the ground where touchdownSpeed applies, because the
+    float touchdownSpeed = 10.0f;        // cm/s while the foot takes on or gives up its load
+    float softZone = 0.3f;              // cm above the ground where touchdownSpeed applies, because the
                                         // loaded legs and frame give a few mm
     float maxSwingSpeed = 60.0f;        // cm/s a lifted foot may move forward, so the servos can keep up
     float swingAcceleration = 900.0f;   // cm/s^2 when a lifted foot starts and stops moving forward
+    float bodyAcceleration = 200.0f;    // cm/s^2 when the body speeds up, slows down or stops
+    float turnAcceleration = 200.0f;    // deg/s^2 when the body starts or stops turning
+    float landingTime = 0.10f;          // s a foot needs to come down, kept free when timing a step
     float loadTransferTime = 0.016f;     // s with all feet down before the next group may lift
 
     bool clampFootTargets = true;  // Toggle clamping on/off
@@ -125,11 +129,18 @@ private:
     RobotController& robot_; // Robot controller must have 6 legs
 
     // Configurable parameters (can expose setters if needed)
-    float stepAreaRadius_ = 10.f;    // cm max foot move radius from step center
+    float stepAreaRadius_ = 8.f;    // cm max foot move radius from step center
     float stepSpeed_ = 5.f;      // cm/s speed foot moves on ground plane
     float stepDuration_ = 0.5f;  // seconds for full step cycle (lift + lower)
 
     std::array<FootStatusInternal, kNumLegs> footStatuses_;
+    Vec2 commandedVelocity_;       // cm/s the sticks ask the body to move
+    float commandedTurn_ = 0.f;    // deg/s the sticks ask the body to turn, + is to the left
+    float commandedFootSpeed_ = 0.f; // cm/s the fastest foot moves over its step area at that motion
+    float landingLead_ = 0.f;      // cm ahead of its center the fastest foot of the lifted group will land
+    Vec2 bodyVelocity_;            // cm/s the grounded feet carry the body along now
+    float turnRate_ = 0.f;         // deg/s the grounded feet turn the body now
+    float legSpeedFactor_ = 1.f;   // below 1 when the body must wait for the lifted legs
     float allFeetDownTime_ = 0.f;  // s since the last foot reached the ground
 
 
@@ -148,23 +159,45 @@ private:
     void updateStepAreaCenter(size_t legIndex, float headingRad);
 
     // Update desired foot targets constrained within step area, driven by joystick input
-    void updateStepAreaTargets(const Vec2& joystickInput);
+    void updateStepAreaTargets();
+
+    // Turn the sticks into a walking speed and turn rate that no foot has to outrun
+    void updateCommandedMotion(const Vec2& directionInput, float turningInput);
+
+    // Speed (cm/s) of the body over the ground at the middle of a foot's step area
+    Vec2 velocityAtFoot(size_t legIndex, const Vec2& velocity, float turnDegPerSec) const;
+
+    // Where a foot must land so that the walk and the turn carry it back over the center of its step
+    // area. leadCm is how far ahead the fastest foot lands; the others land less far, in proportion.
+    Vec2 predictFootPlacement(size_t legIndex, float leadCm) const;
+
+    // Largest distance (cm) a lifted foot still has to go to its landing target
+    float liftedDistanceToGo() const;
     void updateFootTargets(const Vec2& joystickInput, float dt);
 
     // Update foot states and compute stepProgress and foot height smoothly:
     void updateFootStateTransitionsByGroup();
-    void stepPathLogic(const Vec2& joystickInput, float turningInput, float dt);
+    void stepPathLogic(float dt);
 
 
     // 1 when every grounded foot has room to move on, falling to 0.1 as one nears the edge of its
     // step area. Slowing the body and the turn by this avoids dragging feet over the ground.
     float groundedReachFactor(const Vec2& moveIncrement, float turnDeg) const;
 
+    // Distance (cm) until the first foot that carries the robot reaches the back of its step area
+    float groundedDistanceToBackEdge(const WalkCycle& walkCycle) const;
+
+    // Bring the body speed and turn rate towards what the sticks ask for, without sudden changes
+    void updateBodyMotion(float dt);
+
+    // Carry the grounded feet, and lifted feet that still touch the ground, along with the body motion, within their step areas
+    void moveGroundedFeet(float dt);
+
     // Keep the horizontal move of lifted feet within maxSwingSpeed and swingAcceleration
     void limitSwing(float dt);
 
     // Helper to compute vertical offset (height) based on stepProgress
-    void computeFootHeights(float deltaTimeSeconds, const Vec2& joystickInput);
+    void computeFootHeights(float deltaTimeSeconds);
 
     // These functions operate on a WalkCycle instance
     void computeTimeToEdgePerGroup(WalkCycle& walkCycle, const Vec2& moveDir);
@@ -176,8 +209,7 @@ private:
 
     float computeMaxDistanceToTargetInGroup(size_t groupIndex) const;
     float computeMaxDistanceAlongStep() const;
-    Vec2 getSynchronizedStepAreaVector(const WalkCycle& walkCycle) const;
-    void updateSynchronizedStepAreaTargets();
+    float getSynchronizedLead(const WalkCycle& walkCycle) const;
     void selectNextGroupToLift(WalkCycle& walkCycle);
     void adjustSpeedToLegCapabilities(WalkCycle& walkCycle, const Vec2& moveDir);
 
