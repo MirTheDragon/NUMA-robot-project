@@ -204,6 +204,24 @@ void gamepadPollingThread() {
     }
 }
 
+// How far the body turns and tilts along with a look at full stick, in degrees.
+// Tilting moves the weight onto a few legs. Standing still they can take that, while walking they
+// also miss the legs that are lifted, so the body then joins in less. The head always looks all the way.
+constexpr float kBodyTwistStandingDeg = 30.0f;
+constexpr float kBodyTiltStandingDeg  = 30.0f;
+constexpr float kBodyTwistWalkingDeg  = 10.0f;
+constexpr float kBodyTiltWalkingDeg   = 0.0f;
+
+// Point the body along with the look stick. The body eases to the new pose at its own limited speed
+// (maxHeadingVelocityDegPerSec and maxTiltVelocityDegPerSec), so starting or stopping gives no jolt.
+void updateBodyLook(RobotController& robot, const Joystick& lookJoy, bool walking) {
+    const float maxTwist = walking ? kBodyTwistWalkingDeg : kBodyTwistStandingDeg;
+    const float maxTilt  = walking ? kBodyTiltWalkingDeg  : kBodyTiltStandingDeg;
+    robot.Body.targetHeadingDeg = -lookJoy.x_raw * maxTwist;
+    robot.Body.targetTiltAzimuthDeg = 90.0f;
+    robot.Body.targetTiltPolarDeg   = -lookJoy.y_raw * maxTilt;
+}
+
 void ikThread(RobotController& robot) {
     const int ikLoopHz = 120;
     const auto ikLoopInterval = std::chrono::milliseconds(1000 / ikLoopHz);
@@ -221,12 +239,6 @@ void ikThread(RobotController& robot) {
                 lookJoy = sharedState.rightStick;
             }
         }
-
-        // Body orientation
-        // Set robot heading to max ±30° scaled by left stick X
-        robot.Body.targetHeadingDeg = -lookJoy.x_raw * 30.0f;
-        robot.Body.targetTiltAzimuthDeg = 90.0f;
-        robot.Body.targetTiltPolarDeg   = -lookJoy.y_raw * 30.0f;
 
         // Set face pan to ±60° scaled by right stick X
         robot.Face.pan.value = robot.Face.pan.restDeg - lookJoy.x_raw * 70.0f;
@@ -261,6 +273,10 @@ void ikThread(RobotController& robot) {
         float turnInput = lt - rt;
         // clamp in case
         turnInput = std::max(-1.0f, std::min(1.0f, turnInput));
+
+        // Body orientation: joins in with the look, less while the robot walks or turns
+        const bool walking = joystickCopy.length() > 0.01f || std::abs(turnInput) > 0.01f;
+        updateBodyLook(robot, lookJoy, walking);
 
         // Time PathPlanner update + IK update combined
         auto pathStart = std::chrono::steady_clock::now();

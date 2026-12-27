@@ -51,6 +51,10 @@ public:
     // Solve IK for current footTarget and update joint angles
     void solveIK();
 
+    // Can the leg put its foot here, with each servo at most this many degrees past the end of its
+    // travel? Leaves the leg's own target and angles as they are.
+    bool canReach(const Vec3& footInBody, float hipToleranceDeg, float kneeToleranceDeg) const;
+
     // Helper conversions
     inline static float deg2rad(float deg) {
         return deg * PI / 180.0f;
@@ -86,6 +90,11 @@ private:
     static constexpr float hipOffsetX_ = 3.55f;   // Offset from hip horizontal to vertical joint (joint length)
     static constexpr float femurLength_ = 15.0f;  // Length of upper leg (femur)
     static constexpr float tibiaLength_ = 17.0f;  // Length of lower leg (tibia / shin)
+
+    // Servo travel to either side of its middle (degrees), as set in RobotController's ServoConfigs
+    static constexpr float hipHorizontalTravelDeg_ = 135.0f;
+    static constexpr float hipVerticalTravelDeg_ = 90.0f;
+    static constexpr float kneeTravelDeg_ = 135.0f;
 
     // Physical/mechanical joint limits (radians)
     static constexpr float kneeMinAngleRad_ = 0.0f;

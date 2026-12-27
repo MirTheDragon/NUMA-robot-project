@@ -104,6 +104,13 @@ public:
     float landingTime = 0.10f;          // s a foot needs to come down, kept free when timing a step
     float loadTransferTime = 0.016f;     // s with all feet down before the next group may lift
 
+    float minStepRadius = 4.0f;         // cm, steps are never made shorter than this for lack of reach
+    float stepRadiusRate = 20.0f;       // cm/s the step radius may change
+    // Servo degrees past the end of travel that still count as reached. A hip that stops early only
+    // puts the foot down a little off. A knee that stops early takes the push of the other legs.
+    float hipReachToleranceDeg = 30.0f;
+    float kneeReachToleranceDeg = 2.0f;
+
     bool clampFootTargets = true;  // Toggle clamping on/off
 
     // Update planner state with joystick input and elapsed time (seconds)
@@ -130,6 +137,7 @@ private:
 
     // Configurable parameters (can expose setters if needed)
     float stepAreaRadius_ = 8.f;    // cm max foot move radius from step center
+    float stepRadius_ = 8.f;        // cm radius in use now: shorter where a leg cannot reach that far
     float stepSpeed_ = 5.f;      // cm/s speed foot moves on ground plane
     float stepDuration_ = 0.5f;  // seconds for full step cycle (lift + lower)
 
@@ -170,6 +178,12 @@ private:
     // Where a foot must land so that the walk and the turn carry it back over the center of its step
     // area. leadCm is how far ahead the fastest foot lands; the others land less far, in proportion.
     Vec2 predictFootPlacement(size_t legIndex, float leadCm) const;
+
+    // Can every leg make a step of this radius with the body as it stands now?
+    bool stepFitsReach(float radius) const;
+
+    // Shorten the steps when the height, stance or tilt of the body leaves a leg too little reach
+    void updateStepRadius(float dt);
 
     // Largest distance (cm) a lifted foot still has to go to its landing target
     float liftedDistanceToGo() const;

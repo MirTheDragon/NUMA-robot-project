@@ -93,3 +93,11 @@ void ThreePointLeg::solveIK() {
     servoKneeRad = (rawKneeRad - kneeServoOffsetRad_) * kneeGearRatio;  // apply offset, no direction inversion assumed
 }
 
+bool ThreePointLeg::canReach(const Vec3& footInBody, float hipToleranceDeg, float kneeToleranceDeg) const {
+    ThreePointLeg trial = *this;  // solve on a copy
+    trial.footTarget = footInBody;
+    trial.solveIK();
+    return std::abs(rad2deg(trial.servoHipHorizontalRad)) <= hipHorizontalTravelDeg_ + hipToleranceDeg
+        && std::abs(rad2deg(trial.servoHipVerticalRad)) <= hipVerticalTravelDeg_ + hipToleranceDeg
+        && std::abs(rad2deg(trial.servoKneeRad)) <= kneeTravelDeg_ + kneeToleranceDeg;
+}
