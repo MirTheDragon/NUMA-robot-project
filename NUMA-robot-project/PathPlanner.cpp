@@ -120,9 +120,45 @@ void PathPlanner::updateStepAreaTargets(const Vec2& joystickInput) {
     }
 }
 
-void PathPlanner::computeFootHeights(float deltaTimeSeconds, const Vec2& joystickInput) {
-    const float maxHeightChangeSpeed = maxRobotSpeedCmPerSec * 2; // cm per second max vertical speed
+float PathPlanner::groundedReachFactor(const Vec2& moveIncrement, float turnDeg) const {
+    const float maxRadius = stepAreaRadius_ * 1.2f;  // grounded feet are held within this
+    const float slowZone  = stepAreaRadius_ * 0.2f;
+    float factor = 1.f;
+    for (const auto& foot : footStatuses_) {
+        if (foot.state != FootState::Grounded) continue;
+        Vec2 position{foot.currentPosition.x, foot.currentPosition.y};
+        Vec2 offset = position - foot.stepAreaCenter;
+        Vec2 step = rotateZ(position, turnDeg) - position - moveIncrement;
+        if (offset.x * step.x + offset.y * step.y <= 0.f) continue;  // moving back towards its center
+        factor = std::min(factor, std::clamp((maxRadius - offset.length()) / slowZone, 0.1f, 1.f));
+    }
+    return factor;
+}
 
+void PathPlanner::limitSwing(float dt) {
+    if (dt <= 0.f) return;
+    for (auto& foot : footStatuses_) {
+        Vec2 current{foot.currentPosition.x, foot.currentPosition.y};
+        Vec2 velocity = (Vec2{foot.desiredTarget.x, foot.desiredTarget.y} - current) * (1.f / dt);
+
+        if (foot.state == FootState::Lifted) {
+            // Slow down in time to stop at the target
+            Vec2 goal = returnToZeroRequested_ ? foot.stepAreaCenter : foot.stepAreaTarget;
+            float speedLimit = std::min(maxSwingSpeed, 5.f + std::sqrt(2.f * swingAcceleration * (goal - current).length()));
+            if (velocity.length() > speedLimit) velocity = velocity.normalized() * speedLimit;
+
+            Vec2 change = velocity - foot.planarVelocity;
+            float maxChange = swingAcceleration * dt;
+            if (change.length() > maxChange) velocity = foot.planarVelocity + change.normalized() * maxChange;
+
+            foot.desiredTarget.x = current.x + velocity.x * dt;
+            foot.desiredTarget.y = current.y + velocity.y * dt;
+        }
+        foot.planarVelocity = velocity;  // grounded feet too, so a lifted foot starts from their speed
+    }
+}
+
+void PathPlanner::computeFootHeights(float deltaTimeSeconds, const Vec2& joystickInput) {
     for (size_t i = 0; i < robot_.legCount_; ++i) {
         FootStatusInternal& foot = footStatuses_[i];
         Vec2 currentXY{foot.currentPosition.x, foot.currentPosition.y};
@@ -145,14 +181,25 @@ void PathPlanner::computeFootHeights(float deltaTimeSeconds, const Vec2& joystic
             desiredHeight = 0.f;
         }
 
+        // Move towards desiredHeight with limited acceleration. The speed allowed at any moment is
+        // the one the foot can still brake from before it arrives. Close to the ground, both on
+        // the way up and down, the foot keeps to touchdownSpeed so its load changes gradually.
         float heightDiff = desiredHeight - currentHeight;
-        float maxHeightChangeThisFrame = maxHeightChangeSpeed * deltaTimeSeconds;
+        bool landing = desiredHeight < softZone;
+        float brakeDistance = landing ? std::max(0.f, currentHeight - softZone) : std::abs(heightDiff);
+        float arrivalSpeed = landing ? touchdownSpeed : 0.f;
+        float speedLimit = std::sqrt(arrivalSpeed * arrivalSpeed + 2.f * verticalAcceleration * brakeDistance);
+        if (heightDiff > 0.f && currentHeight < softZone) speedLimit = touchdownSpeed;  // lifting off
+        float wantedSpeed = std::copysign(std::min(speedLimit, maxVerticalSpeed), heightDiff);
+        float maxSpeedChange = verticalAcceleration * deltaTimeSeconds;
+        foot.verticalSpeed += std::clamp(wantedSpeed - foot.verticalSpeed, -maxSpeedChange, maxSpeedChange);
 
-        // Smoothly move height towards desiredHeight with speed limit
-        if (std::abs(heightDiff) <= maxHeightChangeThisFrame) {
-            foot.desiredTarget.z = desiredHeight;
+        float change = foot.verticalSpeed * deltaTimeSeconds;
+        if (std::abs(change) >= std::abs(heightDiff) && change * heightDiff >= 0.f) {
+            foot.desiredTarget.z = desiredHeight;  // arrived
+            if (desiredHeight <= 0.f) foot.verticalSpeed = 0.f;
         } else {
-            foot.desiredTarget.z = currentHeight + (heightDiff > 0 ? maxHeightChangeThisFrame : -maxHeightChangeThisFrame);
+            foot.desiredTarget.z = std::max(0.f, currentHeight + change);
         }
     }
 }
@@ -194,12 +241,20 @@ void PathPlanner::stepPathLogic(const Vec2& directionInput, float turningInput, 
     computeDistanceToBackEdgePerGroup(*currentWalkCycle_);
 
     if (turningInput != 0.0f) {
-        returnToZeroSpacingDistance = stepAreaRadius_ * currentWalkCycle_->fractionAhead_;
+        returnToZeroSpacingDistance = stepAreaRadius_ * 0.5f;  // step early enough to keep turning
     } else {
         returnToZeroSpacingDistance = currentWalkCycle_->positionThreshold_;
     }
     
+    // Time since the last foot came down
+    bool allFeetDown = std::all_of(footStatuses_.begin(), footStatuses_.end(), [](const FootStatusInternal& foot) {
+        return foot.state == FootState::Grounded && foot.currentPosition.z <= 0.01f;
+    });
+    allFeetDownTime_ = allFeetDown ? allFeetDownTime_ + dt : 0.f;
+
     updateFootStateTransitionsByGroup();
+
+    const float reachFactor = groundedReachFactor(moveIncrement, -turningInput * maxRobotSteeringDeltaDegperSec * dt);
 
     // --- 0) Steering rotation for grounded feet ---
     // Compute how many degrees to rotate this frame
@@ -210,7 +265,7 @@ void PathPlanner::stepPathLogic(const Vec2& directionInput, float turningInput, 
     // --- extra: spin desiredTargets around the body origin ---
     if (std::abs(turningInput) > 1e-3f) {
         // compute angle this frame
-        float deltaDeg = -turningInput * maxRobotSteeringDeltaDegperSec * dt;
+        float deltaDeg = -turningInput * maxRobotSteeringDeltaDegperSec * dt * reachFactor;
 
         for (size_t i = 0; i < robot_.legCount_; ++i) {
             auto& foot = footStatuses_[i];
@@ -258,6 +313,7 @@ void PathPlanner::stepPathLogic(const Vec2& directionInput, float turningInput, 
         }
 
         // Skip everything else and just update heights
+        limitSwing(dt);
         computeFootHeights(dt, Vec2{0.f, 0.f});
         return;
     }
@@ -345,14 +401,17 @@ void PathPlanner::stepPathLogic(const Vec2& directionInput, float turningInput, 
         }
     }
 
+    // 3. Move the grounded feet, slower when one of them is running out of room
+    const float bodySpeedFactor = speedReductionFactor * reachFactor;
+
     for (size_t i = 0; i < robot_.legCount_; ++i) {
         FootStatusInternal& foot = footStatuses_[i];
 
         if (foot.state == FootState::Grounded) {
             // Move desired target opposite to move direction at normal speed
             foot.stepProgress = 0.f; // Reset step progress for grounded feet
-            foot.desiredTarget.x -= moveIncrement.x * speedReductionFactor;
-            foot.desiredTarget.y -= moveIncrement.y * speedReductionFactor;
+            foot.desiredTarget.x -= moveIncrement.x * bodySpeedFactor;
+            foot.desiredTarget.y -= moveIncrement.y * bodySpeedFactor;
 
             // Clamp desired target to remain within 120% of step circle radius
             Vec2 center = foot.stepAreaCenter;
@@ -368,6 +427,7 @@ void PathPlanner::stepPathLogic(const Vec2& directionInput, float turningInput, 
         }
     }
 
+    limitSwing(dt);
     computeFootHeights(dt, directionInput);  // Update foot heights based on step progress
 
 }
@@ -470,6 +530,12 @@ void PathPlanner::updateFootStateTransitionsByGroup() {
     // Step 2: Only run if no group currently has lifted legs
     if (anyGroupLifted) {
         return; // Wait for all lifted legs to ground before lifting new group
+    }
+
+    // "Grounded" feet may still be on their way down. Let them land and take over the weight
+    // before the feet carrying the robot are lifted.
+    if (allFeetDownTime_ < loadTransferTime) {
+        return;
     }
 
     // Step 3: if no groups are lifted, change to the next requested walk cycle

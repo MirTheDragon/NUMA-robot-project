@@ -69,6 +69,8 @@ class PathPlanner {
         Vec2 stepAreaTarget;     // Target position in 2D (XY plane)
         Vec2 stepAreaSyncronizedTarget;     // Target position in 2D (XY plane)
         float stepProgress = 0.f;   // Progress along step path [0..1]
+        Vec2 planarVelocity;        // Current speed over the ground plane in cm/s, relative to the body
+        float verticalSpeed = 0.f;  // Current lift (+) or lowering (-) speed in cm/s
     };
 
 public:
@@ -86,7 +88,18 @@ public:
     float maxRobotSteeringDeltaDegperSec = 30;
     float RobotSpeedCmPerSec = 0.0f; // Current speed based on joystick input
 
-    float stepHeight = 15.0f; // Default step height in cm, adjustable on the fly
+    float stepHeight = 6.0f; // Default step height in cm, adjustable on the fly
+
+    // Soft lift and landing, to spare the knees
+    float maxVerticalSpeed = 50.0f;     // cm/s while the foot is well clear of the ground
+    float verticalAcceleration = 500.0f; // cm/s^2 when a foot starts, slows or stops its vertical move
+    float touchdownSpeed = 8.0f;        // cm/s while the foot takes on or gives up its load
+    float softZone = 0.5f;              // cm above the ground where touchdownSpeed applies, because the
+                                        // loaded legs and frame give a few mm
+    float maxSwingSpeed = 60.0f;        // cm/s a lifted foot may move forward, so the servos can keep up
+    float swingAcceleration = 900.0f;   // cm/s^2 when a lifted foot starts and stops moving forward
+    float loadTransferTime = 0.016f;     // s with all feet down before the next group may lift
+
     bool clampFootTargets = true;  // Toggle clamping on/off
 
     // Update planner state with joystick input and elapsed time (seconds)
@@ -117,6 +130,7 @@ private:
     float stepDuration_ = 0.5f;  // seconds for full step cycle (lift + lower)
 
     std::array<FootStatusInternal, kNumLegs> footStatuses_;
+    float allFeetDownTime_ = 0.f;  // s since the last foot reached the ground
 
 
     // Setter to change walk cycle at runtime
@@ -141,6 +155,13 @@ private:
     void updateFootStateTransitionsByGroup();
     void stepPathLogic(const Vec2& joystickInput, float turningInput, float dt);
 
+
+    // 1 when every grounded foot has room to move on, falling to 0.1 as one nears the edge of its
+    // step area. Slowing the body and the turn by this avoids dragging feet over the ground.
+    float groundedReachFactor(const Vec2& moveIncrement, float turnDeg) const;
+
+    // Keep the horizontal move of lifted feet within maxSwingSpeed and swingAcceleration
+    void limitSwing(float dt);
 
     // Helper to compute vertical offset (height) based on stepProgress
     void computeFootHeights(float deltaTimeSeconds, const Vec2& joystickInput);
