@@ -102,6 +102,9 @@ public:
     Vec3 position = {0.f, 0.f, originStartingHeight};
     Vec3 targetPosition = {0.f, 0.f, originStartingHeight};
     
+    // cm the body stands at least, whatever the target height. A sprint raises the body with it
+    float raisedHeight = 0.f;
+
     // Heading (yaw)
     float headingDeg = 0.f;
     float targetHeadingDeg = 0.f;

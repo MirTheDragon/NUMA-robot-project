@@ -1,4 +1,5 @@
 #include "RobotBody.hpp"
+#include <algorithm>
 #include <cmath>
 
 // Rotation helper functions updated for Vec3 with x,y,z members
@@ -104,7 +105,7 @@ void RobotBody::updateSmoothedPose() {
     tiltPolarDeg   = smooth(tiltPolarDeg, targetTiltPolarDeg, maxTiltVelocityDegPerSec, dt);
 
     // — smooth Z position —
-    float heightDelta    = targetPosition.z - position.z;
+    float heightDelta    = std::max(targetPosition.z, raisedHeight) - position.z;
     float maxHeightStep  = maxPositionVelocityCmPerSec * dt;
     if (heightDelta >  maxHeightStep)      heightDelta =  maxHeightStep;
     else if (heightDelta < -maxHeightStep) heightDelta = -maxHeightStep;

@@ -317,6 +317,7 @@ Vec2 PathPlanner::sprintCenter(size_t legIndex) const {
 bool PathPlanner::updateSprint(const Vec2& directionInput, float turningInput, float dt) {
     const bool wanted = sprintRequested && !returnToZeroRequested_ && robot_.Body.position.z >= sprintMinHeight
                         && directionInput.length() > 0.01f;
+    robot_.Body.raisedHeight = sprintRequested ? sprintHeight : 0.f;  // stand taller for as long as the button is held
     if (!sprinting_) {
         // Take over from the walk cycle when all feet stand and the body is straight again after a look
         const bool straight = std::abs(robot_.Body.headingDeg) < 3.f && std::abs(robot_.Body.tiltPolarDeg) < 3.f;
