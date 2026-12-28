@@ -179,15 +179,20 @@ void PathPlanner::updateCommandedMotion(const Vec2& directionInput, float turnin
     commandedVelocity_ = directionInput * maxRobotSpeedCmPerSec;
     commandedTurn_ = turningInput * maxRobotSteeringDeltaDegperSec;
 
-    float wantedFootSpeed = 0.f;
+    float wantedFootSpeed = 0.f, turningFootSpeed = 0.f;
     for (size_t i = 0; i < kNumLegs; ++i) {
         wantedFootSpeed = std::max(wantedFootSpeed, velocityAtFoot(i, commandedVelocity_, commandedTurn_).length());
+        turningFootSpeed = std::max(turningFootSpeed, velocityAtFoot(i, Vec2{}, commandedTurn_).length());
     }
 
     // At full stick the fastest foot goes at the top speed of the walk cycle, at half stick at half of it.
     // Walking and turning add up on the outside of the curve. Slow both down equally, so the robot keeps to
     // the same curve in every walk cycle, and no foot has to move faster than the walk cycle can keep up with.
-    const float topSpeed = maxRobotSpeedCmPerSec * (currentWalkCycle_ ? currentWalkCycle_->speedFraction_ : 1.f);
+    // The top speed of the walk cycle is for walking. Turning is as fast in every walk cycle, if the feet can keep up.
+    const float walkingFootSpeed = commandedVelocity_.length();
+    const float walkFraction = currentWalkCycle_ ? currentWalkCycle_->speedFraction_ : 1.f;
+    const float turnShare = turningFootSpeed / std::max(0.001f, walkingFootSpeed + turningFootSpeed);
+    const float topSpeed = maxRobotSpeedCmPerSec * (walkFraction + (1.f - walkFraction) * turnShare);
     const float stick = std::min(1.f, std::max(directionInput.length(), std::abs(turningInput)));
     commandedFootSpeed_ = std::min(wantedFootSpeed, topSpeed * stick);
     commandedFootSpeed_ = std::min(commandedFootSpeed_, sustainableFootSpeed());
@@ -310,9 +315,8 @@ Vec2 PathPlanner::sprintCenter(size_t legIndex) const {
 }
 
 bool PathPlanner::updateSprint(const Vec2& directionInput, float turningInput, float dt) {
-    // Only straight ahead or back, where the wide stance helps. The triggers steer
     const bool wanted = sprintRequested && !returnToZeroRequested_ && robot_.Body.position.z >= sprintMinHeight
-                        && std::abs(directionInput.y) > 2.f * std::abs(directionInput.x);
+                        && directionInput.length() > 0.01f;
     if (!sprinting_) {
         // Take over from the walk cycle when all feet stand and the body is straight again after a look
         const bool straight = std::abs(robot_.Body.headingDeg) < 3.f && std::abs(robot_.Body.tiltPolarDeg) < 3.f;
@@ -325,7 +329,8 @@ bool PathPlanner::updateSprint(const Vec2& directionInput, float turningInput, f
         float lead = 0.f;  // how far legs 0, 2, 4 stand ahead of legs 1, 3, 5
         for (size_t i = 0; i < kNumLegs; ++i) {
             const FootStatusInternal& foot = footStatuses_[i];
-            lead += (i % 2 ? -1.f : 1.f) * (foot.currentPosition.y - foot.stepAreaCenter.y) * directionInput.y;
+            const Vec2 ahead{foot.currentPosition.x - foot.stepAreaCenter.x, foot.currentPosition.y - foot.stepAreaCenter.y};
+            lead += (i % 2 ? -1.f : 1.f) * (ahead.x * directionInput.x + ahead.y * directionInput.y);
         }
         sprintPhase_ = lead >= 0.f ? 0.f : 0.5f;
     }
@@ -334,11 +339,14 @@ bool PathPlanner::updateSprint(const Vec2& directionInput, float turningInput, f
     Vec2 velocity = commandedVelocity_;
     float turn = commandedTurn_;
     if (wanted) {
-        velocity = Vec2{0.f, directionInput.y * sprintSpeed};
+        // Slower the further the stick points to the side
+        const Vec2 effort{directionInput.x / sprintSideSpeed, directionInput.y / sprintSpeed};
+        const float topSpeed = directionInput.length() / effort.length();
+        velocity = directionInput * topSpeed;
         turn = turningInput * maxRobotSteeringDeltaDegperSec;
         float fastest = 0.f;  // in a curve the outer feet move faster, so slow down to spare them
         for (size_t i = 0; i < kNumLegs; ++i) fastest = std::max(fastest, velocityAtFoot(i, velocity, turn).length());
-        const float scale = std::min(1.f, sprintSpeed / std::max(fastest, 0.001f));
+        const float scale = std::min(1.f, topSpeed / std::max(fastest, 0.001f));
         velocity = velocity * scale;
         turn *= scale;
     }
@@ -366,17 +374,17 @@ bool PathPlanner::updateSprint(const Vec2& directionInput, float turningInput, f
             foot.landingTarget = ahead.apply(sprintCenter(i));
             // Leaves and meets the ground at the speed of the ground, and swings evenly in between
             const Vec2 back = velocityAtFoot(i, bodyVelocity_, turnRate_) * -1.f;
-            const float ramp = sprintTurnaroundTime, clear = sprintClearTime;
-            const float left = swingTime - time, total = swingTime - 2.f * clear - ramp;
-            const Vec2 swing = (foot.landingTarget - foot.liftOffPosition - back * (2.f * clear + ramp)) * (1.f / total);
-            const auto rampedTime = [&](float t) {  // s of swinging in the first t s
-                const float t1 = std::clamp(t - clear, 0.f, ramp), t2 = std::max(0.f, t - clear - ramp);
+            const float ramp = sprintTurnaroundTime, clear = sprintClearTime, settle = sprintSettleTime;
+            const float left = swingTime - time, total = swingTime - clear - settle - ramp;
+            const Vec2 swing = (foot.landingTarget - foot.liftOffPosition - back * (clear + settle + ramp)) * (1.f / total);
+            const auto rampedTime = [&](float t, float wait) {  // s of swinging in the first t s, when it waits first
+                const float t1 = std::clamp(t - wait, 0.f, ramp), t2 = std::max(0.f, t - wait - ramp);
                 return t1 * t1 / (2.f * ramp) + t2;
             };
-            const float done = time < left ? rampedTime(time) : total - rampedTime(left);  // the same at both ends
+            const float done = time < left ? rampedTime(time, clear) : total - rampedTime(left, settle);
             target = foot.liftOffPosition + swing * done + back * (time - done);
             // Up and down with an even start and end
-            const float rise = std::clamp(std::min(time, left) / sprintLiftTime, 0.f, 1.f);
+            const float rise = std::clamp(std::min(time / sprintLiftTime, left / sprintLowerTime), 0.f, 1.f);
             height = sprintStepHeight * rise * rise * (3.f - 2.f * rise);
         } else {
             foot.state = FootState::Grounded;

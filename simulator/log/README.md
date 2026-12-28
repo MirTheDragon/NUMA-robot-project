@@ -59,7 +59,7 @@ Every test round of the walking code: what was asked, how it was tested, what ca
 | 28 Dec 03:35 | [Peak body acceleration](rounds/2026-12-28-0335-body-acceleration.md) | Hardly matters from 0.9 m/s² up, 2 m/s² stays |
 | 28 Dec 03:45 | [Stop order, all walk cycles](rounds/2026-12-28-0345-stop-order-all-cycles.md) | Better with 3 legs and 1 leg, approved and pushed |
 | 28 Dec 04:00 | [Sprint with the new stop order](rounds/2026-12-28-0400-sprint-check.md) | Pushed at 50 cm/s |
-| 28 Dec 04:08 | [Smoother sprint in every direction, faster turning, fastest stance](rounds/2026-12-28-0408-sprint-best.md) | Proposed, waits for approval. Fastest 64 cm/s |
+| 28 Dec 04:08 | [Smoother sprint in every direction, faster turning, fastest stance](rounds/2026-12-28-0408-sprint-best.md) | Pushed as f19dbcd. Fastest 64 cm/s |
 | 28 Dec 04:10 | [Sprint over higher bumps, speed within a step](rounds/2026-12-28-0410-sprint-bumps.md) | Fine up to 10 mm, speed swings with every step |
 | 28 Dec 04:33 | [Speed at which the eyes squint](rounds/2026-12-28-0433-squint-speed.md) | On above 28, off below 26 cm/s, pushed |
 
@@ -80,6 +80,7 @@ Every test round of the walking code: what was asked, how it was tested, what ca
 | 823717c | After a stop, the furthest-out feet go back first |
 | cedda21 | Sprint mode: hold B, double tap B keeps it on |
 | cf77f1d | Eyes only: squint at high speed, red eyes on double tap Minus. The walk is the same as cedda21 |
+| f19dbcd | Smoother sprint in every direction, turning 45 °/s |
 
 "Trial" and "patch" mean code that was only tried out and is not in this repository, so it cannot be looked up.
 From 28 December 01:11 UTC on, a column `part` says which section of a walk a row covers. "whole walk" is the total.
