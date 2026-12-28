@@ -94,7 +94,8 @@ EmotePlan getEmote(Emote emote) {
 
 // === Boot Screen ===
 // The eyes are closed under the instructions. When the robot starts the text fades and the eyes open slowly
-const int wakeFrames     = 90;    // time to open the eyes, 30 frames per second
+const int wakeFrames     = 60;    // time to open the eyes, 30 frames per second
+const int firstLookFrames = 20;   // then the eyes look straight ahead for this long before the idle animation moves them
 const int textFadeFrames = 24;    // the text is gone after this many of them
 const float sleepingBend = 0.25f; // closed eyes: 0 = straight bar, 1 = bent down as far as the happy eyes go up
 const int bootTextSize   = 28;
@@ -243,6 +244,11 @@ bool closeEyes(const std::vector<std::string>& lines) {
     TTF_CloseFont(font);
     TTF_Quit();
     asleep = true;
+    // The size the idle eyes have most of the time, looking straight ahead, so nothing jumps once they are open
+    eyeMotion = EyeMotion{};
+    eyeMotion.dilationFactor = minDilation;
+    eyeMotion.gazeWaitTimer = firstLookFrames;
+    eyeMotion.jitterTimer = firstLookFrames;
     return true;
 }
 
