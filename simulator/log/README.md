@@ -67,7 +67,7 @@ Every test round of the walking code: what was asked, how it was tested, what ca
 | 28 Dec 13:06 | [Fastest sprint pose, made symmetric](rounds/2026-12-28-1306-symmetric-sprint.md) | 75 cm/s ahead and back, was 77 and 71. Not in the code |
 | 28 Dec 13:55 | [Normal stance with faster side joints](rounds/2026-12-28-1355-side-gearing.md) | 75 cm/s with side joints 1.4 times as fast. Needs other gears |
 | 28 Dec 15:08 | [Front and back step circles further out](rounds/2026-12-28-1508-stretched-step-circles.md) | 2.5 cm further out: 84 cm/s with a lower knee load. Needs other gears |
-| 28 Dec 15:59 | [Middle feet further out, present gears, and servo power](rounds/2026-12-28-1559-wider-middle-feet.md) | 60 to 72 cm/s from 32 to 47 cm, slips from 44 cm. 67 cm/s at 38 cm proposed. Limited by servo speed, not power |
+| 28 Dec 15:59 | [Middle feet further out, present gears, and servo power](rounds/2026-12-28-1559-wider-middle-feet.md) | 60 to 72 cm/s from 32 to 47 cm, slips from 44 cm. 67 cm/s at 38 cm, pushed as 068ea7c. Limited by servo speed, not power |
 
 ## Versions
 
@@ -87,6 +87,7 @@ Every test round of the walking code: what was asked, how it was tested, what ca
 | cedda21 | Sprint mode: hold B, double tap B keeps it on |
 | cf77f1d | Eyes only: squint at high speed, red eyes on double tap Minus. The walk is the same as cedda21 |
 | f19dbcd | Smoother sprint in every direction, turning 45 °/s |
+| 068ea7c | Sprint at 67 cm/s, body at 24.2 cm while the button is held, middle feet at 38 cm |
 
 "Trial" and "patch" mean code that was only tried out and is not in this repository, so it cannot be looked up.
 From 28 December 01:11 UTC on, a column `part` says which section of a walk a row covers. "whole walk" is the total.

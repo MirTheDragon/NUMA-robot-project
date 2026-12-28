@@ -1,6 +1,6 @@
 # Middle feet further out on the present gears, and how close the servos are to their power limit
 
-**Code:** the sprint 60 trial with its values set from outside (28-0540), then the 38 cm version built into the code on 42622f9. Neither is in the repository.
+**Code:** the sprint 60 trial with its values set from outside (28-0540), then the 38 cm version built into the code on 42622f9. The 38 cm version was pushed after this round as 068ea7c. "In the repository" below means the sprint before it, f19dbcd.
 
 **Question:** Mir chose the 84 cm/s sprint, asked how close it is to the mechanical power limit, then said the gear ratios can not be changed. That sprint needs side joints 1.9 times as fast. Mir then asked for the middle legs in a wider stance: how fast does it get on the present gears (side ratio 2.25)?
 
@@ -62,7 +62,7 @@ Averages are over all servos of a kind, peaks are the 99th percentile of the bus
 
 ## Decision
 
-Mir: gear ratios stay as they are. The 38 cm version is proposed, waiting for Mir.
+Mir: gear ratios stay as they are. He then approved the 38 cm version, pushed as 068ea7c.
 
 ## Missing
 
