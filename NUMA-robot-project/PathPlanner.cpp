@@ -114,6 +114,9 @@ void PathPlanner::update(const Vec2& stickDirection, float stickTurning, float d
     // Update foot states and progress
     if (!updateSprint(directionInput, turningInput, deltaTimeSeconds)) stepPathLogic(deltaTimeSeconds);
 
+    // On a little above the top speed of the walk and off closer to it, so that a full walk never flickers
+    fasterThanWalk_ = bodyVelocity_.length() > maxRobotSpeedCmPerSec + (fasterThanWalk_ ? 1.f : 3.f);
+
     // Push 3D foot targets (including height) to robot controller
     pushTargetsToRobot(deltaTimeSeconds);
 

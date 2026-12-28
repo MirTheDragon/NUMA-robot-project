@@ -6,6 +6,12 @@
 bool initGraphics();
 void shutdownGraphics();
 
+// Eye expressions. A new one needs a name here and a line in getEyeShape().
+enum class EyeMode { Normal, Sprint };  // Sprint: squint at high speed
+
+// Choose the expression. The eyes glide to it over the next frames.
+void setEyeMode(EyeMode mode);
+
 // Call this every frame to update and render the robot face (eyes)
 void updateAndDrawEyes();
 bool showBootPrompt(SDL_Joystick*& joystick);

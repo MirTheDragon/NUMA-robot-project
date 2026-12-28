@@ -289,6 +289,7 @@ void ikThread(RobotController& robot) {
 
         pathPlanner->update(joystickCopy, turnInput, ikLoopInterval.count() / 1000.0f);
         // pathPlanner->printDebugStatus(); // Debug print for foot status
+        setEyeMode(pathPlanner->isFasterThanWalk() ? EyeMode::Sprint : EyeMode::Normal);  // squint at high speed
 
         robot.updateKinematicsAndApply();
 

@@ -176,6 +176,9 @@ public:
 
     bool clampFootTargets = true;  // Toggle clamping on/off
 
+    // True while the body moves faster than the normal walk can, whatever moves the feet
+    bool isFasterThanWalk() const { return fasterThanWalk_; }
+
     // Update planner state with joystick input and elapsed time (seconds)
     void update(const Vec2& stickDirection, float stickTurning, float deltaTimeSeconds);
     void requestWalkCycleSwitch(WalkCycle* newCycle) {
@@ -215,6 +218,7 @@ private:
     float landingLead_ = 0.f;      // cm ahead of its center the fastest foot of the lifted group will land
     Vec2 bodyVelocity_;            // cm/s the grounded feet carry the body along now
     float turnRate_ = 0.f;         // deg/s the grounded feet turn the body now
+    bool fasterThanWalk_ = false;  // see isFasterThanWalk()
     Vec2 bodyAccelerationNow_;     // cm/s^2 at which bodyVelocity_ changes now
     float turnAccelerationNow_ = 0.f; // deg/s^2 at which turnRate_ changes now
     float distanceSinceLift_ = 1e6f;  // cm the fastest foot moved over the ground since a group lifted
