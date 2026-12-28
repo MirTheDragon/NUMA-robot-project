@@ -67,6 +67,7 @@ Every test round of the walking code: what was asked, how it was tested, what ca
 | 28 Dec 13:06 | [Fastest sprint pose, made symmetric](rounds/2026-12-28-1306-symmetric-sprint.md) | 75 cm/s ahead and back, was 77 and 71. Not in the code |
 | 28 Dec 13:55 | [Normal stance with faster side joints](rounds/2026-12-28-1355-side-gearing.md) | 75 cm/s with side joints 1.4 times as fast. Needs other gears |
 | 28 Dec 15:08 | [Front and back step circles further out](rounds/2026-12-28-1508-stretched-step-circles.md) | 2.5 cm further out: 84 cm/s with a lower knee load. Needs other gears |
+| 28 Dec 15:59 | [Middle feet further out, present gears, and servo power](rounds/2026-12-28-1559-wider-middle-feet.md) | 60 to 72 cm/s from 32 to 47 cm, slips from 44 cm. 67 cm/s at 38 cm proposed. Limited by servo speed, not power |
 
 ## Versions
 
