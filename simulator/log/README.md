@@ -108,6 +108,7 @@ Every test round of the walking code: what was asked, how it was tested, what ca
 | f90e874 | Dances on B + arrows, sprint off the gamepad. Sprint tests need 393616f or older |
 | 6634be3 | Boot screen: closed eyes under the instructions, open slowly. The walk is the same as f90e874 |
 | 6c4b414 | Boot screen: eyes open in 2 s and end on the first idle frame. The walk is the same as f90e874 |
+| c296e2a | Height taps of 3 cm, double tap up to 28 cm |
 
 "Trial" and "patch" mean code that was only tried out and is not in this repository, so it cannot be looked up.
 From 28 December 01:11 UTC on, a column `part` says which section of a walk a row covers. "whole walk" is the total.
@@ -125,6 +126,7 @@ Only with the same test, height and model. The model of the robot changed along 
 | 28 Dec, 00:50 | Servos get slower under load, 1 ms steps |
 | 28 Dec 20:24 | [Height buttons, higher steps, and the slip at 15.2 cm](rounds/2026-12-28-2024-height-buttons-and-foot-lift.md) | 5 cm per tap, double tap to 25 cm, 5 cm foot lift, slip fixed. Pushed as 020eb82 |
 | 28 Dec 20:45 | [Look around fully while walking, at 27 cm](rounds/2026-12-28-2045-look-while-walking.md) | Full look in the walk, vertical hips far over their limit during it. Pushed as 50660be |
+| 28 Dec 23:20 | [Standing height 28 cm, taps of 3 cm, step circles checked](rounds/2026-12-28-2320-standing-height-28.md) | Circles are 10 cm in use, shorter only where a leg cannot reach. Pushed as c296e2a |
 
 100% load is half of a servo's stall torque. `_load_pct` and `_99_pct` leave out the highest 1% of the time, `_peak_pct` does not.
 All figures come from the simulator. **Nothing here was measured on the real robot.**

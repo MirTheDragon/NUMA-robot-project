@@ -1,0 +1,19 @@
+code,legs,test,height_cm,setting,value,speed_cm_s,slip_99_pct_cm_s,knee_99_pct,hip_vertical_99_pct,hip_horizontal_99_pct,kept
+46f2321,3,"ahead, look none",27,standing height,27 cm,24.4,13,78,114,44,summary
+c296e2a,3,"ahead, look none",28,standing height,28 cm,24.3,17.2,75,120,44,summary
+46f2321,3,"ahead, look none",29,standing height,29 cm,24.2,21.8,71,128,41,summary
+46f2321,3,"ahead, look none",30,standing height,30 cm,24.1,26.6,67,142,38,summary
+46f2321,2,"ahead, look none",27,standing height,27 cm,12.1,14.4,48,114,30,summary
+c296e2a,2,"ahead, look none",28,standing height,28 cm,12.1,18.3,47,114,29,summary
+46f2321,2,"ahead, look none",29,standing height,29 cm,12,22.6,46,114,28,summary
+46f2321,2,"ahead, look none",30,standing height,30 cm,12,27.2,45,116,29,summary
+46f2321,1,"ahead, look none",27,standing height,27 cm,4.9,8.2,42,126,21,summary
+c296e2a,1,"ahead, look none",28,standing height,28 cm,4.9,12.2,42,126,21,summary
+46f2321,1,"ahead, look none",29,standing height,29 cm,4.9,17.1,40,126,20,summary
+46f2321,1,"ahead, look none",30,standing height,30 cm,4.8,22,38,127,20,summary
+46f2321,3,"ahead, look up",27,standing height,27 cm,20.4,31.8,72,213,35,summary
+c296e2a,3,"ahead, look up",28,standing height,28 cm,19.5,49.6,68,196,51,summary
+46f2321,3,"ahead, look up",29,standing height,29 cm,14.1,41.9,60,213,48,summary
+46f2321,3,"ahead, look down",27,standing height,27 cm,18.9,41.4,88,333,65,summary
+c296e2a,3,"ahead, look down",28,standing height,28 cm,18.7,43,94,330,71,summary
+46f2321,3,"ahead, look down",29,standing height,29 cm,15,37.7,90,308,60,summary
