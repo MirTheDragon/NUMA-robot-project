@@ -907,7 +907,8 @@ int PathPlanner::pickNextResetGroup() const {
 
     const auto& groups = currentWalkCycle_->getLegGroups();
     int bestGroup = -1;
-    float bestMinDist = std::numeric_limits<float>::max();
+    // Lift the group that is furthest out first: far under the body its knees carry the most
+    float bestMinDist = 0.f;
 
     //std::cout << "[PickResetGroup] Checking groups...\n";
 
@@ -944,7 +945,7 @@ int PathPlanner::pickNextResetGroup() const {
 
         if (groupNeedsReset) {
             //std::cout << "    → Group " << i << " needs reset (minDist=" << groupMinDist << ")\n";
-            if (groupMinDist < bestMinDist) {
+            if (groupMinDist > bestMinDist) {
                 bestMinDist = groupMinDist;
                 bestGroup = static_cast<int>(i);
             }
