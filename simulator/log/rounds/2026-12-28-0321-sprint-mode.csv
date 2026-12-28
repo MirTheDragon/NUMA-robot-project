@@ -1,0 +1,20 @@
+code,legs,test,height_cm,setting,value,speed_cm_s,knee_peak_pct,hip_vertical_peak_pct,hip_horizontal_peak_pct,slip_cm_s,time_to_90pct_speed_s,stop_time_s,stop_distance_cm,moves_over_limit_of_144,kept
+12b816c,3,steady forward,18.2,asked speed,"25 cm/s, normal walk",25.0,69,106,30,0.3,,,,,summary
+"sprint on 12b816c, not pushed",3,"sprint, steady forward",18.2,asked speed,30 cm/s,28.9,31,156,31,0.2,,,,,summary
+"sprint on 12b816c, not pushed",3,"sprint, steady forward",18.2,asked speed,40 cm/s,38.5,32,157,37,0.2,,,,,summary
+"sprint on 12b816c, not pushed",3,"sprint, steady forward",18.2,asked speed,50 cm/s,47.5,40,157,52,0.6,,,,,summary
+"sprint on 12b816c, not pushed",3,"sprint, steady forward",18.2,asked speed,"53.5 cm/s, chosen",50.0,45,158,64,1.4,,,,,summary
+"sprint on 12b816c, not pushed",3,"sprint, steady forward",18.2,asked speed,60 cm/s,53.5,51,159,82,4.7,,,,,summary
+"sprint on 12b816c, not pushed",3,"sprint, steady forward",18.2,asked speed,65 cm/s,53.9,58,161,83,8.4,,,,,summary
+"sprint on 12b816c, not pushed",3,"sprint, steady forward",18.2,asked speed,"63 cm/s, flat-out settings",57.7,51,185,93,2.3,,,,,summary
+"sprint on 12b816c, not pushed",3,sprint from standstill,18.2,,,,57,,,,0.3,,,,summary
+"sprint on 12b816c, not pushed",3,walk into sprint,18.2,,,,67,,,11,,,,,summary
+"sprint on 12b816c, not pushed",3,"sprint curves, backward, abrupt stops",18.2,,,,58,,,5.5,,0.32,10,,summary
+"sprint on 12b816c, not pushed",3,"sprint, sudden, 144 moves",18.2,,,,129,,,30,,,,4,summary
+"sprint on 12b816c, not pushed",3,sprint over 5 mm bumps,18.2,,,47,56,,,,,,,,summary
+"sprint on 12b816c, not pushed",3,"sprint, steady forward",18.2,servo speed,15% slower than datasheet,46,,,,6,,,,,summary
+"sprint on 12b816c, not pushed",3,"sprint, steady forward",18.2,servo reaction,three times slower,44,52,,,,,,,,summary
+"sprint on 12b816c, not pushed",3,"sprint, steady forward",18.2,servo slowdown under load,off,50.1,,,,,,,,,summary
+"sprint on 12b816c, not pushed",3,"sprint, steady forward",15.2,,,48,,,,2 to 5,,,,,summary
+"sprint on 12b816c, not pushed",3,"sprint, steady forward",21.2,,,51,,,,2 to 5,,,,,summary
+"sprint on 12b816c, not pushed",3,"sprint, steady forward",24.2,,,51,,,,2 to 5,,,,,summary

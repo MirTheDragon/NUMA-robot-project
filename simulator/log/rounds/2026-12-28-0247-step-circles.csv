@@ -1,0 +1,103 @@
+code,legs,test,height_cm,setting,value,part,knee_peak_pct,knee_p999_pct,knee_p99_pct,knee_mean_10_worst_parts_pct,parts_over_limit,hip_horizontal_p999_pct,hip_vertical_p999_pct,landing_hit_peak_Nm,landing_hit_p90_Nm,slip_cm_s,distance_cm,power_W,nearest_gap_cm,collisions,joint_jerk_p99_hipH_hipV_knee_1000deg_s3,time_to_90pct_speed_ms,stop_time_ms,stop_distance_cm,top_speed_cm_s,body_acceleration_p99_cm_s2,body_jerk_p99_m_s3,body_speed_mean,body_speed_unit,hip_horizontal_p99_pct,hip_vertical_p99_pct,knee_load_with_landing_Nm,servo_speed_pct_hipH_hipV_knee,body_speed_low,body_speed_dip_pct,kept
+d1048fb + patch f625397,3,benchmark,18.2,step circle radius,8 cm,whole walk,74,72,63,26,0,30,131,2.6,1.99,1.2,698,37,4,0,498/583/740,,,,,,,,,,,,,,,raw
+d1048fb + patch f625397,3,stick,18.2,step circle radius,8 cm,whole walk,,,,,,,,,,,,,,,,200,232,3.4,24.6,167,25,,,,,,,,,raw
+d1048fb + patch f625397,3,pace,18.2,step circle radius,8 cm,Stick 0.2,,,52,,,,,0.9,0.8,0,,33,4.1,0,,,,,,,,4.7,cm/s,21,102,2.9,25/50/50,,,raw
+d1048fb + patch f625397,3,pace,18.2,step circle radius,8 cm,Stick 0.4,,,45,,,,,1.5,1.4,0,,33,4.1,0,,,,,,,,9.5,cm/s,19,101,2.5,48/57/64,,,raw
+d1048fb + patch f625397,3,pace,18.2,step circle radius,8 cm,Stick 0.6,,,37,,,,,1.7,1.6,0,,35,4.1,0,,,,,,,,14.2,cm/s,16,102,2,71/62/93,,,raw
+d1048fb + patch f625397,3,pace,18.2,step circle radius,8 cm,Stick 0.8,,,44,,,,,1.9,1.7,0,,36,4.1,0,,,,,,,,19,cm/s,19,103,2.3,95/75/100,,,raw
+d1048fb + patch f625397,3,pace,18.2,step circle radius,8 cm,Stick 1,,,52,,,,,1.8,1.8,1,,37,4.1,0,,,,,,,,23.1,cm/s,22,104,2.8,100/77/100,,,raw
+d1048fb + patch f625397,3,route,18.2,step circle radius,8 cm,whole walk,67,66,59,55,0,31,110,2,1.74,0.3,660,33,4,0,470/373/429,,,,,,,,,,,,,,,raw
+d1048fb + patch f625397,3,sudden,18.2,step circle radius,8 cm,whole walk,78,75,64,68,0,39,109,2,1.78,0.5,799,34,4,0,459/435/512,,,,,,,,,,,,,,,raw
+d1048fb + patch f625397,3,sudden2,18.2,step circle radius,8 cm,whole walk,108,105,66,70,1,34,111,2,1.75,0.5,817,34,4,0,486/424/493,,,,,,,,,,,,,,,raw
+d1048fb + patch f625397,3,sudden4,18.2,step circle radius,8 cm,whole walk,93,93,79,73,0,41,108,1.9,1.78,0.6,846,35,4,0,486/451/541,,,,,,,,,,,,,,,raw
+d1048fb + patch f625397,3,sudden3,18.2,step circle radius,8 cm,whole walk,73,70,58,66,0,34,109,2,1.81,0.4,967,35,4,0,457/473/537,,,,,,,,,,,,,,,raw
+d1048fb + patch f625397,3,turning,18.2,step circle radius,8 cm,whole walk,45,44,40,39,0,25,105,1.6,1.38,0.2,1290,35,4.01,0,463/326/332,,,,,,,,,,,,,,,raw
+d1048fb + patch f625397,2,route,18.2,step circle radius,8 cm,whole walk,48,47,40,37,0,20,108,1.7,1.36,0.3,334,26,4,0,312/300/269,,,,,,,,,,,,,,,raw
+d1048fb + patch f625397,2,benchmark,18.2,step circle radius,8 cm,whole walk,67,66,57,27,0,23,134,2.4,1.74,0.2,350,30,3.94,0,275/365/391,,,,,,,,,,,,,,,raw
+d1048fb + patch f625397,3,long,18.2,step circle radius,8 cm,Forward,,,,,,,,,,,,,4,0,,,,,,,,24.3,cm/s,,,,,23,6,raw
+d1048fb + patch f625397,3,long,18.2,step circle radius,8 cm,Left,,,,,,,,,,,,,4,0,,,,,,,,24.3,cm/s,,,,,23,5,raw
+d1048fb + patch f625397,3,long,18.2,step circle radius,8 cm,Curve left,,,,,,,,,,,,,4,0,,,,,,,,14.4,cm/s,,,,,13.7,5,raw
+d1048fb + patch f625397,3,long,18.2,step circle radius,8 cm,Turn left on the spot,,,,,,,,,,,,,4,0,,,,,,,,30,deg/s,,,,,29.3,2,raw
+d1048fb + patch f625397,2,stick,18.2,step circle radius,8 cm,whole walk,,,,,,,,,,,,,,,,154,208,1.5,12.5,96,14,,,,,,,,,raw
+d1048fb + patch f625397,2,pace,18.2,step circle radius,8 cm,Stick 0.2,,,34,,,,,0.8,0.8,0,,27,4.1,0,,,,,,,,2.4,cm/s,15,98,1.7,19/51/50,,,raw
+d1048fb + patch f625397,2,pace,18.2,step circle radius,8 cm,Stick 0.4,,,35,,,,,1.1,1.1,0,,28,4.1,0,,,,,,,,4.7,cm/s,18,96,1.8,36/54/56,,,raw
+d1048fb + patch f625397,2,pace,18.2,step circle radius,8 cm,Stick 0.6,,,33,,,,,1.3,1.3,0,,28,4.1,0,,,,,,,,7.1,cm/s,17,94,1.8,53/60/70,,,raw
+d1048fb + patch f625397,2,pace,18.2,step circle radius,8 cm,Stick 0.8,,,35,,,,,1.4,1.3,0,,29,4.1,0,,,,,,,,9.5,cm/s,18,96,1.8,71/64/92,,,raw
+d1048fb + patch f625397,2,pace,18.2,step circle radius,8 cm,Stick 1,,,38,,,,,1.4,1.4,0,,29,4.1,0,,,,,,,,11.9,cm/s,19,97,1.9,100/71/100,,,raw
+d1048fb + patch f625397,2,sudden,18.2,step circle radius,8 cm,whole walk,47,46,44,45,0,24,113,1.7,1.44,0.2,373,27,4,0,294/318/296,,,,,,,,,,,,,,,raw
+d1048fb + patch f625397,2,sudden2,18.2,step circle radius,8 cm,whole walk,51,50,45,46,0,23,110,1.7,1.41,0.2,390,27,4,0,303/318/288,,,,,,,,,,,,,,,raw
+d1048fb + patch f625397,2,sudden4,18.2,step circle radius,8 cm,whole walk,54,54,46,48,0,23,113,1.7,1.49,0.2,402,28,4,0,311/328/323,,,,,,,,,,,,,,,raw
+d1048fb + patch f625397,2,sudden3,18.2,step circle radius,8 cm,whole walk,59,56,44,47,0,23,115,1.7,1.44,0.3,474,28,4,0,299/310/307,,,,,,,,,,,,,,,raw
+d1048fb + patch f625397,2,long,18.2,step circle radius,8 cm,Forward,,,,,,,,,,,,,4,0,,,,,,,,12.5,cm/s,,,,,12.2,2,raw
+d1048fb + patch f625397,2,long,18.2,step circle radius,8 cm,Left,,,,,,,,,,,,,4,0,,,,,,,,12.5,cm/s,,,,,12.1,3,raw
+d1048fb + patch f625397,2,long,18.2,step circle radius,8 cm,Curve left,,,,,,,,,,,,,4,0,,,,,,,,7.5,cm/s,,,,,7.3,2,raw
+d1048fb + patch f625397,2,long,18.2,step circle radius,8 cm,Turn left on the spot,,,,,,,,,,,,,4,0,,,,,,,,22.4,deg/s,,,,,21.8,2,raw
+d1048fb + patch f625397,2,turning,18.2,step circle radius,8 cm,whole walk,35,35,30,29,0,21,99,1.3,1.12,0.3,657,27,4.03,0,300/284/237,,,,,,,,,,,,,,,raw
+d1048fb + patch f625397,1,benchmark,18.2,step circle radius,8 cm,whole walk,51,50,42,19,0,22,147,2.1,1.64,0.3,131,29,4,0,189/265/218,,,,,,,,,,,,,,,raw
+d1048fb + patch f625397,1,route,18.2,step circle radius,8 cm,whole walk,49,48,44,36,0,24,123,1.7,1.39,0.3,122,24,4,0,255/249/212,,,,,,,,,,,,,,,raw
+d1048fb + patch f625397,1,pace,18.2,step circle radius,8 cm,Stick 0.2,,,30,,,,,1.8,1.3,0,,18,4.09,0,,,,,,,,1,cm/s,16,91,1.6,100/54/100,,,raw
+d1048fb + patch f625397,1,pace,18.2,step circle radius,8 cm,Stick 0.4,,,23,,,,,1.7,1.2,0,,24,4.09,0,,,,,,,,1.9,cm/s,13,100,1.3,72/55/100,,,raw
+d1048fb + patch f625397,1,pace,18.2,step circle radius,8 cm,Stick 0.6,,,24,,,,,1.8,1.3,0,,24,4.09,0,,,,,,,,2.8,cm/s,16,101,1.4,72/60/94,,,raw
+d1048fb + patch f625397,1,pace,18.2,step circle radius,8 cm,Stick 0.8,,,26,,,,,1.5,1.4,0,,25,4.09,0,,,,,,,,3.6,cm/s,17,102,1.3,78/55/100,,,raw
+d1048fb + patch f625397,1,pace,18.2,step circle radius,8 cm,Stick 1,,,30,,,,,1.6,1.5,0,,25,4.09,0,,,,,,,,4.4,cm/s,16,106,1.5,100/66/95,,,raw
+d1048fb + patch f625397,1,stick,18.2,step circle radius,8 cm,whole walk,,,,,,,,,,,,,,,,68,156,0.1,1.5,36,9,,,,,,,,,raw
+d1048fb + patch f625397,1,sudden,18.2,step circle radius,8 cm,whole walk,51,51,46,45,0,27,136,1.8,1.49,0.3,150,26,4,0,230/256/222,,,,,,,,,,,,,,,raw
+d1048fb + patch f625397,1,sudden2,18.2,step circle radius,8 cm,whole walk,51,50,47,46,0,27,124,1.9,1.49,0.3,154,24,4,0,227/268/233,,,,,,,,,,,,,,,raw
+d1048fb + patch f625397,1,sudden3,18.2,step circle radius,8 cm,whole walk,49,48,45,44,0,25,137,1.8,1.55,0.3,193,26,4,0,218/256/223,,,,,,,,,,,,,,,raw
+d1048fb + patch f625397,1,sudden4,18.2,step circle radius,8 cm,whole walk,63,62,55,51,0,27,138,1.9,1.6,0.3,153,25,4.01,0,205/263/248,,,,,,,,,,,,,,,raw
+d1048fb + patch f625397,1,long,18.2,step circle radius,8 cm,Forward,,,,,,,,,,,,,3.99,0,,,,,,,,4.9,cm/s,,,,,4.3,12,raw
+d1048fb + patch f625397,1,long,18.2,step circle radius,8 cm,Left,,,,,,,,,,,,,3.99,0,,,,,,,,5,cm/s,,,,,4.8,3,raw
+d1048fb + patch f625397,1,long,18.2,step circle radius,8 cm,Curve left,,,,,,,,,,,,,3.99,0,,,,,,,,2.9,cm/s,,,,,2.2,25,raw
+d1048fb + patch f625397,1,long,18.2,step circle radius,8 cm,Turn left on the spot,,,,,,,,,,,,,3.99,0,,,,,,,,8.8,deg/s,,,,,6.6,25,raw
+d1048fb + patch d4a2c2c,3,benchmark,18.2,step circle radius,10 cm,whole walk,101,101,100,41,1,42,152,3.1,2.31,0.6,713,37,4,0,487/691/688,,,,,,,,,,,,,,,raw
+d1048fb + patch f625397,1,turning,18.2,step circle radius,8 cm,whole walk,34,33,25,26,0,27,114,1.4,1.21,0.3,268,23,4,0,233/241/211,,,,,,,,,,,,,,,raw
+d1048fb + patch d4a2c2c,3,route,18.2,step circle radius,10 cm,whole walk,97,94,83,71,0,34,111,2.4,2.11,0.3,681,33,4,0,449/424/445,,,,,,,,,,,,,,,raw
+d1048fb + patch d4a2c2c,3,stick,18.2,step circle radius,10 cm,whole walk,,,,,,,,,,,,,,,,204,230,3.3,24.9,160,18,,,,,,,,,raw
+d1048fb + patch d4a2c2c,3,pace,18.2,step circle radius,10 cm,Stick 0.2,,,70,,,,,1,1,0,,34,4.1,0,,,,,,,,4.7,cm/s,27,105,3.4,25/53/51,,,raw
+d1048fb + patch d4a2c2c,3,pace,18.2,step circle radius,10 cm,Stick 0.4,,,60,,,,,1.8,1.7,0,,34,4.1,0,,,,,,,,9.5,cm/s,24,102,2.8,48/59/67,,,raw
+d1048fb + patch d4a2c2c,3,pace,18.2,step circle radius,10 cm,Stick 0.6,,,45,,,,,2,2,0,,35,4.1,0,,,,,,,,14.2,cm/s,19,102,2.4,71/65/98,,,raw
+d1048fb + patch d4a2c2c,3,pace,18.2,step circle radius,10 cm,Stick 0.8,,,50,,,,,2.2,2.1,0,,36,4.1,0,,,,,,,,19,cm/s,22,103,2.6,94/83/100,,,raw
+d1048fb + patch d4a2c2c,3,pace,18.2,step circle radius,10 cm,Stick 1,,,70,,,,,2.4,2.3,0,,38,4.1,0,,,,,,,,23.4,cm/s,28,106,3.4,100/84/100,,,raw
+d1048fb + patch d4a2c2c,3,sudden,18.2,step circle radius,10 cm,whole walk,118,115,103,93,2,43,111,2.5,2.23,0.3,815,35,3.94,0,464/504/546,,,,,,,,,,,,,,,raw
+d1048fb + patch d4a2c2c,3,sudden2,18.2,step circle radius,10 cm,whole walk,99,96,86,89,0,46,112,2.6,2.19,0.3,841,35,4,0,483/498/539,,,,,,,,,,,,,,,raw
+d1048fb + patch d4a2c2c,3,sudden3,18.2,step circle radius,10 cm,whole walk,128,126,99,92,1,41,113,2.6,2.24,0.4,981,35,4,0,485/504/548,,,,,,,,,,,,,,,raw
+d1048fb + patch d4a2c2c,3,sudden4,18.2,step circle radius,10 cm,whole walk,120,113,90,94,2,45,112,2.7,2.15,0.4,857,35,4,0,513/542/546,,,,,,,,,,,,,,,raw
+d1048fb + patch d4a2c2c,3,long,18.2,step circle radius,10 cm,Forward,,,,,,,,,,,,,4,0,,,,,,,,25,cm/s,,,,,24.7,1,raw
+d1048fb + patch d4a2c2c,3,long,18.2,step circle radius,10 cm,Left,,,,,,,,,,,,,4,0,,,,,,,,24.9,cm/s,,,,,24,4,raw
+d1048fb + patch d4a2c2c,3,long,18.2,step circle radius,10 cm,Curve left,,,,,,,,,,,,,4,0,,,,,,,,14.9,cm/s,,,,,14,6,raw
+d1048fb + patch d4a2c2c,3,long,18.2,step circle radius,10 cm,Turn left on the spot,,,,,,,,,,,,,4,0,,,,,,,,30,deg/s,,,,,29.4,2,raw
+d1048fb + patch d4a2c2c,2,benchmark,18.2,step circle radius,10 cm,whole walk,71,69,62,28,0,33,150,2.8,2.11,0.2,353,32,4,0,263/425/371,,,,,,,,,,,,,,,raw
+d1048fb + patch d4a2c2c,2,route,18.2,step circle radius,10 cm,whole walk,59,57,49,46,0,26,125,2,1.68,0.3,338,27,4,0,260/303/267,,,,,,,,,,,,,,,raw
+d1048fb + patch d4a2c2c,3,turning,18.2,step circle radius,10 cm,whole walk,61,61,50,48,0,29,105,2.1,1.68,0.2,1324,35,4.01,0,443/346/369,,,,,,,,,,,,,,,raw
+d1048fb + patch d4a2c2c,2,stick,18.2,step circle radius,10 cm,whole walk,,,,,,,,,,,,,,,,154,210,1.5,12.5,96,14,,,,,,,,,raw
+d1048fb + patch d4a2c2c,2,pace,18.2,step circle radius,10 cm,Stick 0.2,,,42,,,,,1,0.6,0,,27,4.1,0,,,,,,,,2.4,cm/s,20,104,2,23/52/54,,,raw
+d1048fb + patch d4a2c2c,2,pace,18.2,step circle radius,10 cm,Stick 0.4,,,43,,,,,1.4,1.4,0,,29,4.1,0,,,,,,,,4.7,cm/s,23,108,2,36/58/58,,,raw
+d1048fb + patch d4a2c2c,2,pace,18.2,step circle radius,10 cm,Stick 0.6,,,44,,,,,1.6,1.6,0,,29,4.1,0,,,,,,,,7.1,cm/s,21,103,2.1,53/62/75,,,raw
+d1048fb + patch d4a2c2c,2,pace,18.2,step circle radius,10 cm,Stick 0.8,,,41,,,,,1.7,1.7,0,,30,4.1,0,,,,,,,,9.5,cm/s,22,103,2,71/67/96,,,raw
+d1048fb + patch d4a2c2c,2,pace,18.2,step circle radius,10 cm,Stick 1,,,46,,,,,1.8,1.7,0,,31,4.1,0,,,,,,,,11.9,cm/s,24,106,2.2,92/79/100,,,raw
+d1048fb + patch d4a2c2c,2,sudden,18.2,step circle radius,10 cm,whole walk,68,66,55,61,0,31,127,2.1,1.88,0.3,385,29,4,0,291/346/368,,,,,,,,,,,,,,,raw
+d1048fb + patch d4a2c2c,2,sudden2,18.2,step circle radius,10 cm,whole walk,81,81,59,56,0,27,126,2.1,1.77,0.2,397,28,4,0,264/358/350,,,,,,,,,,,,,,,raw
+d1048fb + patch d4a2c2c,2,sudden3,18.2,step circle radius,10 cm,whole walk,64,60,54,54,0,27,123,2.2,1.88,0.2,481,29,4,0,265/331/342,,,,,,,,,,,,,,,raw
+d1048fb + patch d4a2c2c,2,sudden4,18.2,step circle radius,10 cm,whole walk,76,75,57,61,0,27,121,2.4,1.85,0.2,405,29,3.97,0,299/355/363,,,,,,,,,,,,,,,raw
+d1048fb + patch d4a2c2c,2,long,18.2,step circle radius,10 cm,Forward,,,,,,,,,,,,,3.98,0,,,,,,,,12.5,cm/s,,,,,12.3,2,raw
+d1048fb + patch d4a2c2c,2,long,18.2,step circle radius,10 cm,Left,,,,,,,,,,,,,3.98,0,,,,,,,,12.5,cm/s,,,,,12.3,2,raw
+d1048fb + patch d4a2c2c,2,long,18.2,step circle radius,10 cm,Curve left,,,,,,,,,,,,,3.98,0,,,,,,,,7.5,cm/s,,,,,7.3,2,raw
+d1048fb + patch d4a2c2c,2,long,18.2,step circle radius,10 cm,Turn left on the spot,,,,,,,,,,,,,3.98,0,,,,,,,,22.4,deg/s,,,,,21.9,2,raw
+d1048fb + patch d4a2c2c,2,turning,18.2,step circle radius,10 cm,whole walk,42,40,36,35,0,25,106,1.6,1.41,0.2,662,27,4.01,0,246/295/241,,,,,,,,,,,,,,,raw
+d1048fb + patch d4a2c2c,1,benchmark,18.2,step circle radius,10 cm,whole walk,86,85,67,27,0,31,197,2.7,1.83,0.3,136,29,4,0,227/267/256,,,,,,,,,,,,,,,raw
+d1048fb + patch d4a2c2c,1,route,18.2,step circle radius,10 cm,whole walk,77,75,62,46,0,30,154,2.1,1.64,0.4,126,24,4.01,0,235/251/220,,,,,,,,,,,,,,,raw
+d1048fb + patch d4a2c2c,1,stick,18.2,step circle radius,10 cm,whole walk,,,,,,,,,,,,,,,,90,180,0.3,3.2,36,9,,,,,,,,,raw
+d1048fb + patch d4a2c2c,1,pace,18.2,step circle radius,10 cm,Stick 0.2,,,40,,,,,2.2,1.5,0,,16,4.06,0,,,,,,,,0.9,cm/s,22,94,2,100/47/100,,,raw
+d1048fb + patch d4a2c2c,1,pace,18.2,step circle radius,10 cm,Stick 0.4,,,31,,,,,1.5,1.3,0,,24,4.06,0,,,,,,,,1.9,cm/s,18,101,1.6,52/42/99,,,raw
+d1048fb + patch d4a2c2c,1,pace,18.2,step circle radius,10 cm,Stick 0.6,,,29,,,,,1.6,1.5,0,,25,4.06,0,,,,,,,,2.8,cm/s,17,123,1.6,99/58/99,,,raw
+d1048fb + patch d4a2c2c,1,pace,18.2,step circle radius,10 cm,Stick 0.8,,,31,,,,,1.8,1.8,0,,27,4.06,0,,,,,,,,3.6,cm/s,25,107,1.5,69/58/100,,,raw
+d1048fb + patch d4a2c2c,1,pace,18.2,step circle radius,10 cm,Stick 1,,,32,,,,,2,1.8,0,,26,4.06,0,,,,,,,,4.5,cm/s,25,109,1.6,100/66/100,,,raw
+d1048fb + patch d4a2c2c,1,sudden,18.2,step circle radius,10 cm,whole walk,67,66,59,56,0,36,153,2.3,1.92,0.3,150,30,3.97,0,235/253/233,,,,,,,,,,,,,,,raw
+d1048fb + patch d4a2c2c,1,sudden2,18.2,step circle radius,10 cm,whole walk,60,60,54,52,0,32,136,2.3,1.81,0.3,164,27,3.99,0,214/266/275,,,,,,,,,,,,,,,raw
+d1048fb + patch d4a2c2c,1,sudden3,18.2,step circle radius,10 cm,whole walk,60,60,50,53,0,30,152,2.3,1.88,0.3,200,26,4.01,0,251/267/254,,,,,,,,,,,,,,,raw
+d1048fb + patch d4a2c2c,1,sudden4,18.2,step circle radius,10 cm,whole walk,67,67,57,54,0,31,147,2.3,1.78,0.3,172,27,4,0,227/255/246,,,,,,,,,,,,,,,raw
+d1048fb + patch d4a2c2c,1,long,18.2,step circle radius,10 cm,Forward,,,,,,,,,,,,,4,0,,,,,,,,5,cm/s,,,,,4.8,3,raw
+d1048fb + patch d4a2c2c,1,long,18.2,step circle radius,10 cm,Left,,,,,,,,,,,,,4,0,,,,,,,,5,cm/s,,,,,4.8,3,raw
+d1048fb + patch d4a2c2c,1,long,18.2,step circle radius,10 cm,Curve left,,,,,,,,,,,,,4,0,,,,,,,,3,cm/s,,,,,2.8,5,raw
+d1048fb + patch d4a2c2c,1,long,18.2,step circle radius,10 cm,Turn left on the spot,,,,,,,,,,,,,4,0,,,,,,,,8.9,deg/s,,,,,8.5,5,raw
+d1048fb + patch d4a2c2c,1,turning,18.2,step circle radius,10 cm,whole walk,39,39,28,31,0,28,116,1.8,1.47,0.3,271,23,4.01,0,263/248/213,,,,,,,,,,,,,,,raw

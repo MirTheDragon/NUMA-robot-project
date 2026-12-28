@@ -1,0 +1,38 @@
+code,legs,test,height_cm,setting,value,part,knee_peak_pct,knee_p999_pct,knee_p99_pct,knee_mean_10_worst_parts_pct,parts_over_limit,hip_horizontal_p999_pct,hip_vertical_p999_pct,landing_hit_peak_Nm,landing_hit_p90_Nm,slip_cm_s,distance_cm,power_W,nearest_gap_cm,collisions,body_speed_mean,body_speed_low,body_speed_dip_pct,body_speed_unit,knee_high_pct,knee_jerk_1000deg_s3,hip_horizontal_peak_pct,hip_horizontal_high_pct,hip_horizontal_jerk_1000deg_s3,hip_vertical_peak_pct,hip_vertical_high_pct,hip_vertical_jerk_1000deg_s3,knee_load_with_landing_Nm,hip_horizontal_p99_pct,hip_vertical_p99_pct,servo_speed_pct_hipH_hipV_knee,speed_each_0.25s_cm_s,kept
+d1048fb + patch a59edd2,1,sudden2,18.2,variant,overlapping lifts,whole walk,69,68,62,59,0,33,155,2.6,1.79,0.3,165,27,4,0,,,,,,,,,,,,,,,,,,raw
+d1048fb + patch a59edd2,1,sudden,18.2,variant,overlapping lifts,whole walk,81,80,73,64,0,38,153,2.9,1.94,0.3,155,30,4,0,,,,,,,,,,,,,,,,,,raw
+d1048fb + patch a59edd2,1,long,18.2,variant,overlapping lifts,Forward,,,,,,,,,,,,,4,0,5,4.8,3,cm/s,,,,,,,,,,,,,,raw
+d1048fb + patch a59edd2,1,long,18.2,variant,overlapping lifts,Left,,,,,,,,,,,,,4,0,5,4,20,cm/s,,,,,,,,,,,,,,raw
+d1048fb + patch a59edd2,1,long,18.2,variant,overlapping lifts,Curve left,,,,,,,,,,,,,4,0,2.9,2.3,22,cm/s,,,,,,,,,,,,,,raw
+d1048fb + patch a59edd2,1,long,18.2,variant,overlapping lifts,Turn left on the spot,,,,,,,,,,,,,4,0,8.9,8.6,3,deg/s,,,,,,,,,,,,,,raw
+d1048fb + patch a59edd2,1,route,18.2,variant,overlapping lifts,whole walk,80,,,,,,,2.4,1.7,0.3,123,25,,0,,,,,73,206,33,29,221,140,136,235,3.3,,,,,raw
+d1048fb,1,sudden2,18.2,variant,12 cm version,whole walk,80,75,65,66,0,37,155,2.6,2.02,0.8,204,26,4,0,,,,,,,,,,,,,,,,,,raw
+d1048fb + patch a59edd2,1,pace,18.2,variant,overlapping lifts,Stick 0.2,,,55,,,,,0.8,0.3,0,,19,4.06,0,0.9,,,cm/s,,,,,,,,,2.6,30,97,15/41/43,,raw
+d1048fb + patch a59edd2,1,pace,18.2,variant,overlapping lifts,Stick 0.4,,,58,,,,,1.3,1.1,0,,26,4.06,0,1.7,,,cm/s,,,,,,,,,2.8,32,112,96/61/100,,raw
+d1048fb + patch a59edd2,1,pace,18.2,variant,overlapping lifts,Stick 0.6,,,54,,,,,1.8,1.8,0,,25,4.06,0,2.6,,,cm/s,,,,,,,,,2.6,30,138,100/55/100,,raw
+d1048fb + patch a59edd2,1,pace,18.2,variant,overlapping lifts,Stick 0.8,,,45,,,,,2.1,2,0,,26,4.06,0,3.5,,,cm/s,,,,,,,,,2.2,25,133,100/58/100,,raw
+d1048fb + patch a59edd2,1,pace,18.2,variant,overlapping lifts,Stick 1,,,34,,,,,2.1,2,0,,28,4.06,0,4.3,,,cm/s,,,,,,,,,1.8,29,129,100/70/100,,raw
+d1048fb,2,sudden2,18.2,variant,12 cm version,whole walk,72,71,65,65,0,33,141,2.4,1.9,0.4,475,29,3.71,0,,,,,,,,,,,,,,,,,,raw
+6355fe1,2,sudden2,18.2,variant,original,whole walk,138,114,79,108,5,85,171,5.3,3.33,37,719,27,2.67,0,,,,,,,,,,,,,,,,,,raw
+6355fe1,1,sudden2,18.2,variant,original,whole walk,113,102,77,95,3,58,170,7.1,2.05,73.5,566,26,2.76,0,,,,,,,,,,,,,,,,,,raw
+6355fe1,1,sudden,18.2,variant,original,whole walk,124,117,92,109,8,70,175,6,2.08,71.1,549,26,3.11,0,,,,,,,,,,,,,,,,,,raw
+d1048fb + patch 121f133,1,clip,18.2,variant,first step 3 cm,whole walk,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,3.8 5.0 4.9 5.0 5.0 5.0 5.0 5.0 4.5 1.3 2.9 3.8 5.0 5.0 5.0 5.0 5.0 5.0 5.0 5.0 5.0 5.0 5.0 5.0 5.0 5.0 5.0 5.0 5.0 5.0 5.0 5.0 4.9 5.0 5.0 5.0,raw
+d1048fb + patch 121f133,2,clip,18.2,variant,first step 3 cm,whole walk,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,8.1 12.5 10.0 7.7 10.6 12.5 12.5 12.5 12.5 12.5 12.5 12.5 12.4 12.5 12.5 12.5 12.5 12.5 12.5 12.5 12.5 12.5 12.5 12.4 12.5 12.5 12.5 12.4 12.5 12.5 12.5 12.5 12.5 12.5 12.5 12.5,raw
+d1048fb + patch 17fd82a,2,clip,18.2,variant,first step 5 cm,whole walk,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,8.1 12.5 10.0 7.7 10.6 12.5 12.5 12.5 12.5 12.5 12.5 12.5 12.4 12.5 12.5 12.5 12.5 12.5 12.5 12.5 12.5 12.5 12.5 12.4 12.5 12.5 12.5 12.4 12.5 12.5 12.5 12.5 12.5 12.5 12.5 12.5,raw
+d1048fb + patch 17fd82a,1,clip,18.2,variant,first step 5 cm,whole walk,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,3.8 5.0 4.9 5.0 5.0 5.0 5.0 5.0 5.0 1.5 2.1 2.9 5.0 5.0 5.0 5.0 5.0 5.0 5.0 5.0 5.0 5.0 5.0 5.0 5.0 5.0 5.0 5.0 5.0 5.0 5.0 5.0 5.0 5.0 5.0 5.0,raw
+d1048fb + patch 90d624c,2,clip,18.2,variant,first step 7 cm,whole walk,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,8.1 12.5 10.0 7.7 10.6 12.5 12.5 12.5 12.5 12.5 12.5 12.5 12.4 12.5 12.5 12.5 12.5 12.5 12.5 12.5 12.5 12.5 12.5 12.4 12.5 12.5 12.5 12.4 12.5 12.5 12.5 12.5 12.5 12.5 12.5 12.5,raw
+d1048fb + patch 90d624c,1,clip,18.2,variant,first step 7 cm,whole walk,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,3.8 5.0 4.9 5.0 5.0 5.0 5.0 5.0 5.0 1.7 1.9 2.7 5.0 5.0 5.0 5.0 5.0 5.0 5.0 5.0 5.0 5.0 5.0 5.0 5.0 5.0 5.0 5.0 5.0 5.0 5.0 5.0 5.0 5.0 5.0 5.0,raw
+d1048fb + patch 4410c63,2,clip,18.2,variant,first step 8.5 cm,whole walk,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,8.1 12.5 10.0 7.7 10.6 12.5 12.5 12.5 12.5 12.5 12.5 12.5 12.4 12.5 12.5 12.5 12.5 12.5 12.5 12.5 12.5 12.5 12.5 12.4 12.5 12.5 12.5 12.4 12.5 12.5 12.5 12.5 12.5 12.5 12.5 12.5,raw
+d1048fb + patch 4410c63,1,clip,18.2,variant,first step 8.5 cm,whole walk,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,3.8 5.0 4.9 5.0 5.0 5.0 5.0 5.0 5.0 1.4 2.3 3.1 5.0 5.0 5.0 5.0 5.0 5.0 5.0 5.0 5.0 5.0 5.0 5.0 5.0 5.0 5.0 5.0 5.0 5.0 5.0 5.0 5.0 5.0 5.0 5.0,raw
+d1048fb + patch ffe232f,1,long,18.2,variant,quick steps at the start,Forward,,,,,,,,,,,,,4,0,5,4.8,4,cm/s,,,,,,,,,,,,,,raw
+d1048fb + patch ffe232f,1,long,18.2,variant,quick steps at the start,Left,,,,,,,,,,,,,4,0,5,4.8,3,cm/s,,,,,,,,,,,,,,raw
+d1048fb + patch ffe232f,1,long,18.2,variant,quick steps at the start,Curve left,,,,,,,,,,,,,4,0,3,2.8,5,cm/s,,,,,,,,,,,,,,raw
+d1048fb + patch ffe232f,1,long,18.2,variant,quick steps at the start,Turn left on the spot,,,,,,,,,,,,,4,0,8.9,8.7,3,deg/s,,,,,,,,,,,,,,raw
+d1048fb + patch ffe232f,2,long,18.2,variant,quick steps at the start,Forward,,,,,,,,,,,,,3.98,0,12.5,12.3,2,cm/s,,,,,,,,,,,,,,raw
+d1048fb + patch ffe232f,2,long,18.2,variant,quick steps at the start,Left,,,,,,,,,,,,,3.98,0,12.5,12.3,2,cm/s,,,,,,,,,,,,,,raw
+d1048fb + patch ffe232f,2,long,18.2,variant,quick steps at the start,Curve left,,,,,,,,,,,,,3.98,0,7.5,7.3,2,cm/s,,,,,,,,,,,,,,raw
+d1048fb + patch ffe232f,2,long,18.2,variant,quick steps at the start,Turn left on the spot,,,,,,,,,,,,,3.98,0,22.4,21.9,2,deg/s,,,,,,,,,,,,,,raw
+d1048fb + patch ffe232f,3,long,18.2,variant,quick steps at the start,Forward,,,,,,,,,,,,,3.83,0,24.9,24.2,3,cm/s,,,,,,,,,,,,,,raw
+d1048fb + patch ffe232f,3,long,18.2,variant,quick steps at the start,Left,,,,,,,,,,,,,3.83,0,24.8,23.8,4,cm/s,,,,,,,,,,,,,,raw
+d1048fb + patch ffe232f,3,long,18.2,variant,quick steps at the start,Curve left,,,,,,,,,,,,,3.83,0,15,14.8,1,cm/s,,,,,,,,,,,,,,raw
+d1048fb + patch ffe232f,3,long,18.2,variant,quick steps at the start,Turn left on the spot,,,,,,,,,,,,,3.83,0,30,29.4,2,deg/s,,,,,,,,,,,,,,raw

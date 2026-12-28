@@ -1,0 +1,13 @@
+code,legs,test,height_cm,setting,value,part,knee_peak_pct,knee_high_pct,knee_jerk_1000deg_s3,hip_horizontal_peak_pct,hip_horizontal_high_pct,hip_horizontal_jerk_1000deg_s3,hip_vertical_peak_pct,hip_vertical_high_pct,hip_vertical_jerk_1000deg_s3,knee_load_with_landing_Nm,landing_hit_p90_Nm,landing_hit_peak_Nm,slip_cm_s,distance_cm,power_W,collisions,kept
+recording,2,route,18.2,version,laptop recording,whole walk,120,59,2849,87,53,1491,158,129,4069,4.5,3.2,5,23.4,532,25,0,raw
+recording,3,route,18.2,version,laptop recording,whole walk,109,76,1926,74,59,659,147,116,2553,4.8,3.1,4.2,19.8,510,34,0,raw
+6355fe1,3,route,18.2,version,original,whole walk,109,76,1926,74,59,659,147,116,2553,4.8,3.1,4.2,19.8,510,34,0,raw
+6355fe1,2,route,18.2,version,original,whole walk,120,59,2849,87,53,1491,158,129,4069,4.5,3.2,5,23.4,532,25,0,raw
+recording,1,route,18.2,version,laptop recording,whole walk,114,69,3078,84,49,2675,189,139,4129,6,2.1,5.3,72.8,518,24,0,raw
+6355fe1,1,route,18.2,version,original,whole walk,114,69,3078,84,49,2675,189,139,4129,6,2.1,5.3,72.8,518,24,0,raw
+recording,3,route,18.2,version,laptop recording,whole walk,88,73,529,47,32,564,112,107,566,3.6,2.2,3.1,1,673,32,0,raw
+recording,2,route,18.2,version,laptop recording,whole walk,70,54,456,36,28,567,135,123,480,2.7,1.9,2.3,0.3,439,28,0,raw
+d1048fb,3,route,18.2,version,12 cm version,whole walk,88,73,529,47,32,564,112,107,566,3.6,2.2,3.1,1,673,32,0,raw
+d1048fb,2,route,18.2,version,12 cm version,whole walk,70,54,456,36,28,567,135,123,480,2.7,1.9,2.3,0.3,439,28,0,raw
+recording,1,route,18.2,version,laptop recording,whole walk,81,79,413,38,35,440,181,152,416,3.6,1.9,2.6,0.8,173,27,0,raw
+d1048fb,1,route,18.2,version,12 cm version,whole walk,81,79,413,38,35,440,181,152,416,3.6,1.9,2.6,0.8,173,27,0,raw

@@ -1,0 +1,103 @@
+# Test and development log
+
+Every test round of the walking code: what was asked, how it was tested, what came out, what was decided and why.
+**Look here before testing a setting**, it may have been tried already.
+
+| Where | What |
+|---|---|
+| [settings.md](settings.md) | Per setting: values tried, value in use, who decided, and the round to read |
+| [rounds/](rounds/) | One page (.md) and the figures (.csv) per round. File names start with date and time in UTC |
+| [data/](data/) | Raw measurements of the first day, as they came out of the simulator |
+| `find.py` | Search in the figures and pages |
+
+## Searching
+
+    python3 find.py knee_peak --setting "step circle"     rows about step circles, with the knee peak columns
+    python3 find.py --test sudden --legs 3                every sudden-stick test with 3 legs at a time
+    python3 find.py --code 12b816c                        everything measured with one version
+    python3 find.py --text suspension                     pages that mention a word
+
+## Rounds
+
+| Round (UTC) | What | Led to |
+|---|---|---|
+| 27 Dec 18:41 | [First baseline of the original code](rounds/2026-12-27-1841-first-baseline.md) | Fix bugs, try softer steps |
+| 27 Dec 18:55 | [Soft steps and bug fixes](rounds/2026-12-27-1855-soft-steps.md) | Keep the softer landing |
+| 27 Dec 19:35 | [Test route with the real weights](rounds/2026-12-27-1935-test-route-real-weights.md) | Improve turns next |
+| 27 Dec 20:06 | [Round 1: turning, real servos and gear ratios](rounds/2026-12-27-2006-round-1-turning.md) | New base |
+| 27 Dec 20:18 | [Large benchmark: height, stance and look](rounds/2026-12-27-2018-large-benchmark.md) | Stand higher, 32 cm wide |
+| 27 Dec 20:50 | [Round 2: level body, steps limited by reach](rounds/2026-12-27-2050-round-2-level-body.md) | Replaced round 1 |
+| 27 Dec 22:11 | [Strain per leg and joint](rounds/2026-12-27-2211-leg-strain.md) | Move the tilt pivot |
+| 27 Dec 23:13 | [Tilt pivot, stance and footing](rounds/2026-12-27-2313-pivot-stance-footing.md) | Pivot 10 cm, stance 36 to 32 cm |
+| 27 Dec 23:53 | [Full evaluation of the new settings (round 3)](rounds/2026-12-27-2353-full-evaluation.md) | Approved as d9b8907 |
+| 28 Dec 00:12 | [Hip suspension, landing hits and step circle use](rounds/2026-12-28-0012-hip-suspension-landing-hits.md) | Keep the suspension in the model |
+| 28 Dec 00:24 | [Computing time per update](rounds/2026-12-28-0024-computing-time.md) | Light enough |
+| 28 Dec 00:37 | [Step circle size, 8 to 18 cm](rounds/2026-12-28-0037-step-circle-sweep.md) | 12 cm, later replaced |
+| 28 Dec 00:45 | [Size of the physics step and playback speed](rounds/2026-12-28-0045-physics-step.md) | 1 ms steps, 5x playback |
+| 28 Dec 00:55 | [Reference: original against 12 cm step circles](rounds/2026-12-28-0055-reference-12-cm.md) | Reference to check against |
+| 28 Dec 00:56 | [Lift order of the 1-leg walk](rounds/2026-12-28-0056-one-leg-lift-order.md) | Fixed lift order |
+| 28 Dec 00:58 | [Loads at equal speed, and what limits the top speed](rounds/2026-12-28-0058-equal-speed-top-speed.md) | 25 / 12.5 / 5 cm/s |
+| 28 Dec 01:00 | [Dip in body speed when the legs change over](rounds/2026-12-28-0100-speed-at-changeover.md) | Smooth the changeover |
+| 28 Dec 01:11 | [Cloud simulator against the laptop](rounds/2026-12-28-0111-reference-check.md) | Tests moved to the cloud |
+| 28 Dec 01:19 | [Slowdown when the legs change over](rounds/2026-12-28-0119-body-speed-dip.md) | Foot swings only once it is up |
+| 28 Dec 01:29 | [Top speed with 3 legs](rounds/2026-12-28-0129-top-speed.md) | 25 / 12.5 / 5 cm/s |
+| 28 Dec 01:42 | [1-leg overlap and first steps](rounds/2026-12-28-0142-tried-and-dropped.md) | No overlap, no shorter first steps |
+| 28 Dec 01:44 | [Full check before the stick filter](rounds/2026-12-28-0144-check-before-filter.md) | Look into the stop |
+| 28 Dec 01:47 | [Jerk limits](rounds/2026-12-28-0147-jerk-limit.md) | Body jerk 20 m/s³ |
+| 28 Dec 01:55 | [Low-pass on the sticks](rounds/2026-12-28-0155-stick-low-pass.md) | Replaced by the follower |
+| 28 Dec 01:57 | [Faster return after a stop](rounds/2026-12-28-0157-return-to-centre-speed.md) | Left as it was |
+| 28 Dec 02:01 | [Full check with the low-pass](rounds/2026-12-28-0201-check-with-low-pass.md) | Replaced by the follower |
+| 28 Dec 02:18 | [Smoothing on the body instead of the stick](rounds/2026-12-28-0218-follower-on-the-body.md) | Follower on the joystick only |
+| 28 Dec 02:27 | [Joystick follower](rounds/2026-12-28-0227-joystick-follower.md) | 0.1 s up, 0.2 s down |
+| 28 Dec 02:29 | [Full check with the follower](rounds/2026-12-28-0229-check-with-follower.md) | Shown for approval |
+| 28 Dec 02:37 | [New version against the original](rounds/2026-12-28-0237-against-the-original.md) | Try shorter steps |
+| 28 Dec 02:47 | [Step circle radius](rounds/2026-12-28-0247-step-circles.md) | 10 cm |
+| 28 Dec 02:54 | [Check of 10 cm circles before the push](rounds/2026-12-28-0254-check-10-cm.md) | Pushed as 12b816c |
+| 28 Dec 03:21 | [Sprint mode](rounds/2026-12-28-0321-sprint-mode.md) | 50 cm/s, lower the peaks first |
+
+Still running: peak acceleration of the normal walk, and lower peak loads in the sprint.
+
+## Versions
+
+| Commit | What |
+|---|---|
+| 6355fe1 | Original code, `main` |
+| d7977a9 | Original with bug fixes |
+| 01b32c4 | Soft steps |
+| 7522b07 | Round 1: full steps in turns |
+| 34e5380 | Round 2: level body, steps limited by reach |
+| d9b8907 | Round 3: new settings, 8 cm step circles |
+| 046ceeb | 12 cm step circles |
+| d1048fb | Same robot code as 046ceeb, with the simulator added |
+| b75ac75 | Smooth walk: jerk limits, joystick follower, 10 cm step circles |
+| 12b816c | Same robot code, simulator also on Linux, sudden stick tests |
+
+"Trial" and "patch" mean code that was only tried out and is not in this repository, so it cannot be looked up.
+From 28 December 01:11 UTC on, a column `part` says which section of a walk a row covers. "whole walk" is the total.
+
+## When can two figures be compared?
+
+Only with the same test, height and model. The model of the robot changed along the way:
+
+| Since (UTC) | Change |
+|---|---|
+| 27 Dec, 19:35 | Body 5 kg plus 0.5 kg per leg, was 3 kg in total |
+| 27 Dec, 20:06 | Real servos and gear ratios. Loads before this are not comparable |
+| 27 Dec, 23:26 | Vertical hip counted as 60 kg·cm, was 70. The CSV files use 60 wherever scores were saved |
+| 28 Dec, 00:01 | Spring in the vertical hip, landing hits and dragging feet |
+| 28 Dec, 00:50 | Servos get slower under load, 1 ms steps |
+
+100% load is half of a servo's stall torque. `_load_pct` and `_99_pct` leave out the highest 1% of the time, `_peak_pct` does not.
+All figures come from the simulator. **Nothing here was measured on the real robot.**
+
+## Adding a round
+
+1. Run `python3 find.py` for the setting first, and name earlier results in the new page.
+2. Copy the headings of an existing page to `rounds/<date>-<UTC time>-<short-name>.md`: code, question, setup, result, decision (who and why), missing.
+3. Save the figures as a `.csv` with the same name, one row per run. The first columns are always
+   `code,legs,test,height_cm,setting,value`, then the measures with their unit in the name. The last column is `kept`:
+   `raw` for a score saved by the simulator, `summary` for a figure copied from a report. More files may add a word to the name.
+4. Add a line to the table above and update `settings.md`.
+5. Write down what was not measured. Do not fill gaps.
+
+Robot code that is not approved yet stays out of the log: describe settings and results only.

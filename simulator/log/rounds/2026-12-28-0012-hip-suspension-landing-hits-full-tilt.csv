@@ -1,0 +1,13 @@
+code,legs,test,height_cm,setting,value,walk_hip_vertical_pct,walk_knee_pct,stand_hip_vertical_pct,stand_knee_pct,feet_loaded,power_W,distance_cm,slip_cm_s,kept
+d9b8907,3,looking,18.2,"look, full tilt",diagonal,118.0,76.0,56.0,28.0,6.0,30.0,333.0,2.5,raw
+d9b8907,3,looking,18.2,"look, full tilt",down,113.0,75.0,56.0,35.0,6.0,30.0,333.0,3.1,raw
+d9b8907,3,looking,18.2,"look, full tilt",side,108.0,37.0,50.0,3.52,6.0,32.0,333.0,2.7,raw
+d9b8907,3,looking,18.2,"look, full tilt",up,113.0,89.0,56.0,35.0,6.0,30.0,329.0,26.3,raw
+d9b8907,3,looking,21.2,"look, full tilt",diagonal,118.0,74.0,57.0,27.0,6.0,30.0,333.0,2.6,raw
+d9b8907,3,looking,21.2,"look, full tilt",down,112.0,69.0,56.0,29.0,6.0,29.0,334.0,2.7,raw
+d9b8907,3,looking,21.2,"look, full tilt",side,108.0,50.0,47.0,2.04,6.0,31.0,334.0,2.6,raw
+d9b8907,3,looking,21.2,"look, full tilt",up,120.0,78.0,56.0,30.0,6.0,29.0,334.0,2.4,raw
+d9b8907,3,looking,24.2,"look, full tilt",diagonal,117.0,68.0,56.0,24.0,6.0,30.0,334.0,2.2,raw
+d9b8907,3,looking,24.2,"look, full tilt",down,113.0,63.0,57.0,23.0,6.0,29.0,335.0,2.6,raw
+d9b8907,3,looking,24.2,"look, full tilt",side,108.0,50.0,49.0,3.41,6.0,31.0,334.0,1.9,raw
+d9b8907,3,looking,24.2,"look, full tilt",up,121.0,67.0,57.0,23.0,6.0,29.0,335.0,1.7,raw

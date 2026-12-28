@@ -1,0 +1,91 @@
+code,legs,test,height_cm,setting,value,speed_cm_s,knee_load_pct,hip_vertical_load_pct,hip_horizontal_load_pct,landing_hit_Nm,landing_hit_max_Nm,knee_total_Nm,power_W,slip_cm_s,foot_drift_cm,servo_speed_used_hip_h_pct,servo_speed_used_hip_v_pct,servo_speed_used_knee_pct,smallest_gap_cm,kept
+6355fe1,3,"pace, stick 0.2",18.2,,,4.7,69.0,105.0,28.0,2.8,2.8,3.4,36.0,0.0,0.7,40,78,82,2.7,raw
+6355fe1,3,"pace, stick 0.4",18.2,,,9.1,59.0,102.0,26.0,2.9,3.0,3.0,36.0,1.0,0.8,52,81,96,2.7,raw
+6355fe1,3,"pace, stick 0.6",18.2,,,12.9,58.0,102.0,26.0,3.0,3.1,3.2,37.0,1.0,0.8,71,82,96,2.7,raw
+6355fe1,3,"pace, stick 0.8",18.2,,,15.9,58.0,103.0,26.0,3.1,3.2,3.7,37.0,1.0,0.8,89,83,96,2.7,raw
+6355fe1,3,"pace, stick 1",18.2,,,18.3,57.0,104.0,27.0,3.1,3.3,4.1,37.0,0.0,0.8,90,83,96,2.7,raw
+046ceeb,3,"pace, stick 0.2",18.2,"top speed, foot swing","25 cm/s, 48 cm/s",4.6,88.0,114.0,36.0,1.4,1.4,4.9,33.0,3.0,0.6,50,59,70,4.1,raw
+046ceeb,3,"pace, stick 0.4",18.2,"top speed, foot swing","25 cm/s, 48 cm/s",9.4,83.0,109.0,33.0,1.9,2.0,4.6,33.0,1.0,0.6,48,69,81,4.1,raw
+046ceeb,3,"pace, stick 0.6",18.2,"top speed, foot swing","25 cm/s, 48 cm/s",14.1,80.0,107.0,32.0,2.3,2.5,4.0,34.0,1.0,0.7,72,79,99,4.1,raw
+046ceeb,3,"pace, stick 0.8",18.2,"top speed, foot swing","25 cm/s, 48 cm/s",18.8,78.0,107.0,32.0,2.3,2.4,3.6,36.0,1.0,1.1,94,87,100,4.1,raw
+046ceeb,3,"pace, stick 1",18.2,"top speed, foot swing","25 cm/s, 48 cm/s",23.5,77.0,107.0,33.0,2.2,2.4,3.6,37.0,2.0,2.0,100,91,100,4.1,raw
+trial on 046ceeb,3,"pace, stick 0.2",18.2,"top speed, foot swing","40 cm/s, 48 cm/s",7.5,85.0,109.0,34.0,1.7,1.8,5.2,32.0,1.0,0.6,39,65,71,4.1,raw
+trial on 046ceeb,3,"pace, stick 0.4",18.2,"top speed, foot swing","40 cm/s, 48 cm/s",15.1,80.0,108.0,33.0,2.3,2.5,4.0,35.0,1.0,0.7,77,81,100,4.1,raw
+trial on 046ceeb,3,"pace, stick 0.6",18.2,"top speed, foot swing","40 cm/s, 48 cm/s",22.6,76.0,107.0,32.0,2.2,2.2,3.6,37.0,2.0,2.0,100,91,100,4.1,raw
+trial on 046ceeb,3,"pace, stick 0.8",18.2,"top speed, foot swing","40 cm/s, 48 cm/s",26.2,74.0,109.0,28.0,2.3,2.4,3.5,39.0,2.0,2.3,100,90,100,4.1,raw
+trial on 046ceeb,3,"pace, stick 1",18.2,"top speed, foot swing","40 cm/s, 48 cm/s",26.1,72.0,109.0,28.0,2.3,2.3,3.3,39.0,2.0,2.4,100,90,100,4.1,raw
+trial on 046ceeb,3,"pace, stick 0.2",18.2,foot swing speed,54 cm/s,8.4,85.0,109.0,34.0,2.0,2.0,5.4,33.0,2.0,0.7,43,82,85,4.1,raw
+trial on 046ceeb,3,"pace, stick 0.4",18.2,foot swing speed,54 cm/s,16.8,79.0,107.0,38.0,3.0,3.0,4.6,34.0,4.0,1.0,86,97,100,4.1,raw
+trial on 046ceeb,3,"pace, stick 0.6",18.2,foot swing speed,54 cm/s,24.5,74.0,125.0,41.0,4.1,4.7,5.2,37.0,20.0,3.3,100,100,100,4.1,raw
+trial on 046ceeb,3,"pace, stick 0.8",18.2,foot swing speed,54 cm/s,30.2,73.0,127.0,41.0,4.3,4.6,5.5,39.0,23.0,3.2,100,100,100,4.1,raw
+trial on 046ceeb,3,"pace, stick 1",18.2,foot swing speed,54 cm/s,29.9,73.0,124.0,41.0,4.3,4.3,5.4,39.0,22.0,3.3,100,100,100,4.1,raw
+trial on 046ceeb,3,"pace, stick 0.2",18.2,foot swing speed,62 cm/s,9.3,84.0,109.0,34.0,2.1,2.3,4.9,32.0,1.0,0.8,49,91,93,4.1,raw
+trial on 046ceeb,3,"pace, stick 0.4",18.2,foot swing speed,62 cm/s,18.5,80.0,113.0,40.0,3.9,4.1,5.9,35.0,10.0,1.4,99,98,100,4.1,raw
+trial on 046ceeb,3,"pace, stick 0.6",18.2,foot swing speed,62 cm/s,26.2,68.0,144.0,48.0,4.7,4.7,6.0,39.0,32.0,4.9,100,100,100,4.1,raw
+trial on 046ceeb,3,"pace, stick 0.8",18.2,foot swing speed,62 cm/s,31.7,75.0,143.0,51.0,4.5,4.5,6.5,41.0,38.0,5.5,100,100,100,4.1,raw
+trial on 046ceeb,3,"pace, stick 1",18.2,foot swing speed,62 cm/s,32.2,75.0,143.0,51.0,4.5,4.5,6.5,41.0,38.0,5.5,100,100,100,4.1,raw
+trial on 046ceeb,3,"pace, stick 0.2",18.2,foot swing speed,70 cm/s,10.3,84.0,109.0,33.0,2.3,2.5,5.0,32.0,1.0,0.9,53,96,98,4.1,raw
+trial on 046ceeb,3,"pace, stick 0.4",18.2,foot swing speed,70 cm/s,20.2,79.0,122.0,38.0,4.2,4.3,6.4,35.0,14.0,1.8,100,100,100,4.1,raw
+trial on 046ceeb,3,"pace, stick 0.6",18.2,foot swing speed,70 cm/s,26.9,69.0,148.0,51.0,4.2,4.3,5.8,40.0,37.0,6.4,100,100,100,4.1,raw
+trial on 046ceeb,3,"pace, stick 0.8",18.2,foot swing speed,70 cm/s,32.8,76.0,159.0,56.0,3.8,3.8,6.2,44.0,51.0,7.6,100,100,100,4.1,raw
+trial on 046ceeb,3,"pace, stick 1",18.2,foot swing speed,70 cm/s,33.7,77.0,158.0,55.0,3.8,3.8,6.3,44.0,49.0,7.6,100,100,100,4.1,raw
+6355fe1,2,"pace, stick 0.2",18.2,,,4.6,52.0,92.0,26.0,2.5,2.5,2.5,25.0,1.0,0.7,49,62,77,2.7,raw
+6355fe1,2,"pace, stick 0.4",18.2,,,9.1,50.0,92.0,26.0,3.2,3.2,2.7,25.0,3.0,0.8,90,69,100,2.7,raw
+6355fe1,2,"pace, stick 0.6",18.2,,,12.7,52.0,95.0,25.0,3.7,3.8,3.2,25.0,14.0,2.0,100,93,100,2.9,raw
+6355fe1,2,"pace, stick 0.8",18.2,,,16.2,50.0,95.0,27.0,4.2,4.3,3.9,25.0,16.0,3.1,100,100,100,3.5,raw
+6355fe1,2,"pace, stick 1",18.2,,,19.0,50.0,103.0,35.0,3.7,3.9,4.1,27.0,17.0,4.5,100,100,100,3.8,raw
+046ceeb,2,"pace, stick 0.2",18.2,"top speed, foot swing","25 cm/s, 48 cm/s",4.4,72.0,134.0,35.0,1.5,1.6,3.6,28.0,1.0,1.9,87,76,100,4.1,raw
+046ceeb,2,"pace, stick 0.4",18.2,"top speed, foot swing","25 cm/s, 48 cm/s",9.3,46.0,107.0,28.0,1.8,2.1,2.2,31.0,0.0,1.8,90,80,100,4.1,raw
+046ceeb,2,"pace, stick 0.6",18.2,"top speed, foot swing","25 cm/s, 48 cm/s",14.0,50.0,108.0,27.0,1.9,2.0,2.4,33.0,0.0,1.8,100,90,100,4.1,raw
+046ceeb,2,"pace, stick 0.8",18.2,"top speed, foot swing","25 cm/s, 48 cm/s",14.7,50.0,108.0,26.0,1.9,2.0,2.4,33.0,0.0,2.1,100,92,100,4.1,raw
+046ceeb,2,"pace, stick 1",18.2,"top speed, foot swing","25 cm/s, 48 cm/s",14.7,51.0,108.0,26.0,1.9,2.1,2.4,33.0,0.0,2.1,100,92,100,4.1,raw
+trial on 046ceeb,2,"pace, stick 0.2",18.2,"top speed, foot swing","40 cm/s, 48 cm/s",7.5,56.0,112.0,27.0,1.8,2.2,2.6,28.0,0.0,1.7,86,75,100,4.1,raw
+trial on 046ceeb,2,"pace, stick 0.4",18.2,"top speed, foot swing","40 cm/s, 48 cm/s",14.5,51.0,108.0,27.0,1.9,2.0,2.4,33.0,0.0,2.1,100,92,100,4.1,raw
+trial on 046ceeb,2,"pace, stick 0.6",18.2,"top speed, foot swing","40 cm/s, 48 cm/s",14.7,51.0,108.0,26.0,2.0,2.1,2.4,33.0,0.0,2.1,100,92,100,4.1,raw
+trial on 046ceeb,2,"pace, stick 0.8",18.2,"top speed, foot swing","40 cm/s, 48 cm/s",14.7,51.0,108.0,26.0,2.0,2.1,2.4,33.0,0.0,2.1,100,92,100,4.1,raw
+trial on 046ceeb,2,"pace, stick 1",18.2,"top speed, foot swing","40 cm/s, 48 cm/s",14.7,51.0,108.0,26.0,2.1,2.1,2.4,33.0,0.0,2.1,100,92,100,4.1,raw
+trial on 046ceeb,2,"pace, stick 0.2",18.2,foot swing speed,54 cm/s,8.4,52.0,115.0,25.0,2.1,2.3,2.4,28.0,1.0,2.7,100,91,99,4.1,raw
+trial on 046ceeb,2,"pace, stick 0.4",18.2,foot swing speed,54 cm/s,16.5,48.0,108.0,33.0,2.7,2.7,2.6,33.0,16.0,3.2,100,100,100,4.1,raw
+trial on 046ceeb,2,"pace, stick 0.6",18.2,foot swing speed,54 cm/s,16.7,47.0,110.0,32.0,2.8,3.7,2.6,33.0,17.0,3.2,100,100,100,4.1,raw
+trial on 046ceeb,2,"pace, stick 0.8",18.2,foot swing speed,54 cm/s,16.8,47.0,110.0,31.0,2.8,3.7,2.6,33.0,17.0,3.2,100,100,100,4.1,raw
+trial on 046ceeb,2,"pace, stick 1",18.2,foot swing speed,54 cm/s,16.8,47.0,110.0,31.0,2.9,3.7,2.7,33.0,17.0,3.2,100,100,100,4.1,raw
+trial on 046ceeb,2,"pace, stick 0.2",18.2,foot swing speed,62 cm/s,9.3,55.0,111.0,27.0,2.3,2.8,2.9,29.0,2.0,3.9,100,97,100,4.1,raw
+trial on 046ceeb,2,"pace, stick 0.4",18.2,foot swing speed,62 cm/s,17.5,53.0,126.0,32.0,4.1,4.2,3.8,33.0,32.0,4.9,100,100,100,4.1,raw
+trial on 046ceeb,2,"pace, stick 0.6",18.2,foot swing speed,62 cm/s,17.9,52.0,122.0,31.0,4.0,4.2,3.5,33.0,33.0,5.3,100,100,100,4.1,raw
+trial on 046ceeb,2,"pace, stick 0.8",18.2,foot swing speed,62 cm/s,17.8,52.0,119.0,31.0,3.9,4.0,3.4,33.0,32.0,5.2,100,100,100,4.1,raw
+trial on 046ceeb,2,"pace, stick 1",18.2,foot swing speed,62 cm/s,17.9,52.0,121.0,32.0,4.0,4.2,3.4,33.0,33.0,5.3,100,100,100,4.1,raw
+trial on 046ceeb,2,"pace, stick 0.2",18.2,foot swing speed,70 cm/s,10.2,47.0,113.0,30.0,2.7,2.9,3.7,31.0,15.0,5.1,100,98,100,4.1,raw
+trial on 046ceeb,2,"pace, stick 0.4",18.2,foot swing speed,70 cm/s,18.1,50.0,141.0,41.0,3.9,4.1,4.0,35.0,43.0,7.0,100,100,100,4.1,raw
+trial on 046ceeb,2,"pace, stick 0.6",18.2,foot swing speed,70 cm/s,18.4,50.0,136.0,45.0,3.8,3.8,3.8,35.0,44.0,7.2,100,100,100,4.1,raw
+trial on 046ceeb,2,"pace, stick 0.8",18.2,foot swing speed,70 cm/s,18.3,51.0,138.0,43.0,3.8,3.8,3.9,35.0,44.0,7.2,100,100,100,4.1,raw
+trial on 046ceeb,2,"pace, stick 1",18.2,foot swing speed,70 cm/s,18.5,49.0,137.0,43.0,3.8,3.8,3.9,35.0,44.0,7.2,100,100,100,4.1,raw
+6355fe1,1,"pace, stick 0.2",18.2,,,4.2,62.0,100.0,26.0,2.5,4.2,4.5,21.0,5.0,0.8,97,68,100,2.7,raw
+6355fe1,1,"pace, stick 0.4",18.2,,,6.1,59.0,98.0,30.0,3.3,4.4,4.7,21.0,41.0,2.5,100,100,100,4.0,raw
+6355fe1,1,"pace, stick 0.6",18.2,,,7.1,59.0,96.0,36.0,2.3,3.3,4.8,20.0,50.0,3.6,100,96,100,5.2,raw
+6355fe1,1,"pace, stick 0.8",18.2,,,5.5,61.0,107.0,31.0,1.7,2.5,4.8,19.0,62.0,4.1,100,86,100,5.5,raw
+6355fe1,1,"pace, stick 1",18.2,,,4.5,48.0,96.0,30.0,1.5,2.3,4.3,21.0,66.0,5.3,100,71,100,5.6,raw
+046ceeb,1,"pace, stick 0.2",18.2,"top speed, foot swing","25 cm/s, 48 cm/s",4.0,69.0,175.0,30.0,2.4,2.4,3.2,36.0,1.0,2.2,100,74,100,4.1,raw
+046ceeb,1,"pace, stick 0.4",18.2,"top speed, foot swing","25 cm/s, 48 cm/s",5.5,58.0,116.0,25.0,2.1,2.1,2.7,24.0,0.0,2.0,100,89,100,4.1,raw
+046ceeb,1,"pace, stick 0.6",18.2,"top speed, foot swing","25 cm/s, 48 cm/s",5.5,53.0,123.0,28.0,2.0,2.1,2.5,24.0,0.0,2.0,100,89,100,4.1,raw
+046ceeb,1,"pace, stick 0.8",18.2,"top speed, foot swing","25 cm/s, 48 cm/s",5.5,53.0,108.0,25.0,2.0,2.1,2.5,23.0,0.0,2.0,100,87,100,4.1,raw
+046ceeb,1,"pace, stick 1",18.2,"top speed, foot swing","25 cm/s, 48 cm/s",5.5,53.0,122.0,24.0,2.1,2.1,2.4,26.0,0.0,2.0,100,87,100,4.1,raw
+trial on 046ceeb,1,"pace, stick 0.2",18.2,"top speed, foot swing","40 cm/s, 48 cm/s",6.0,48.0,126.0,28.0,2.2,2.2,2.4,27.0,1.0,1.5,100,87,100,4.1,raw
+trial on 046ceeb,1,"pace, stick 0.4",18.2,"top speed, foot swing","40 cm/s, 48 cm/s",6.0,45.0,113.0,28.0,2.1,2.3,2.3,26.0,0.0,1.8,100,86,100,4.1,raw
+trial on 046ceeb,1,"pace, stick 0.6",18.2,"top speed, foot swing","40 cm/s, 48 cm/s",6.0,52.0,138.0,32.0,2.1,2.3,2.5,30.0,1.0,1.9,100,86,100,4.1,raw
+trial on 046ceeb,1,"pace, stick 0.8",18.2,"top speed, foot swing","40 cm/s, 48 cm/s",6.1,34.0,119.0,27.0,2.1,2.4,1.7,27.0,0.0,2.0,100,86,100,4.1,raw
+trial on 046ceeb,1,"pace, stick 1",18.2,"top speed, foot swing","40 cm/s, 48 cm/s",6.0,51.0,106.0,25.0,2.0,2.0,2.4,23.0,0.0,1.9,100,87,100,4.1,raw
+trial on 046ceeb,1,"pace, stick 0.2",18.2,foot swing speed,54 cm/s,6.9,51.0,105.0,26.0,2.6,2.8,2.5,24.0,8.0,3.0,100,99,100,4.1,raw
+trial on 046ceeb,1,"pace, stick 0.4",18.2,foot swing speed,54 cm/s,6.9,34.0,114.0,22.0,2.8,3.0,2.2,27.0,9.0,3.1,100,99,100,4.1,raw
+trial on 046ceeb,1,"pace, stick 0.6",18.2,foot swing speed,54 cm/s,7.0,47.0,106.0,24.0,2.6,3.3,2.4,24.0,7.0,3.2,100,99,100,4.1,raw
+trial on 046ceeb,1,"pace, stick 0.8",18.2,foot swing speed,54 cm/s,7.0,35.0,113.0,22.0,2.7,2.8,2.2,26.0,7.0,3.1,100,99,100,4.1,raw
+trial on 046ceeb,1,"pace, stick 1",18.2,foot swing speed,54 cm/s,7.0,36.0,130.0,27.0,2.6,3.0,2.2,26.0,7.0,3.1,100,99,100,4.1,raw
+trial on 046ceeb,1,"pace, stick 0.2",18.2,foot swing speed,62 cm/s,7.5,51.0,106.0,26.0,3.5,3.8,3.0,25.0,24.0,4.5,100,100,100,4.1,raw
+trial on 046ceeb,1,"pace, stick 0.4",18.2,foot swing speed,62 cm/s,7.6,42.0,137.0,34.0,3.8,3.9,3.1,31.0,22.0,4.7,100,100,100,4.1,raw
+trial on 046ceeb,1,"pace, stick 0.6",18.2,foot swing speed,62 cm/s,7.4,52.0,136.0,32.0,3.7,3.8,3.6,29.0,27.0,4.8,100,100,100,4.1,raw
+trial on 046ceeb,1,"pace, stick 0.8",18.2,foot swing speed,62 cm/s,7.5,41.0,136.0,29.0,3.5,3.7,3.2,26.0,25.0,4.8,100,100,100,4.1,raw
+trial on 046ceeb,1,"pace, stick 1",18.2,foot swing speed,62 cm/s,7.5,45.0,127.0,32.0,3.3,3.7,3.5,27.0,22.0,4.9,100,100,100,4.1,raw
+trial on 046ceeb,1,"pace, stick 0.2",18.2,foot swing speed,70 cm/s,7.8,49.0,132.0,30.0,3.4,4.1,3.8,25.0,37.0,6.4,100,100,100,4.1,raw
+trial on 046ceeb,1,"pace, stick 0.4",18.2,foot swing speed,70 cm/s,7.8,36.0,124.0,31.0,3.9,4.1,3.5,27.0,36.0,6.4,100,100,100,4.1,raw
+trial on 046ceeb,1,"pace, stick 0.6",18.2,foot swing speed,70 cm/s,8.0,48.0,129.0,25.0,4.1,4.1,3.7,25.0,34.0,6.2,100,100,100,4.1,raw
+trial on 046ceeb,1,"pace, stick 0.8",18.2,foot swing speed,70 cm/s,7.8,45.0,148.0,38.0,3.6,4.0,4.1,28.0,37.0,6.5,100,100,100,4.1,raw
+trial on 046ceeb,1,"pace, stick 1",18.2,foot swing speed,70 cm/s,7.6,49.0,158.0,32.0,3.6,4.5,4.3,31.0,38.0,6.4,100,100,100,4.1,raw

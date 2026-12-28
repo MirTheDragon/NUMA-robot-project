@@ -1,0 +1,44 @@
+# Settings: what was tried and what is in use
+
+In use = in 12b816c on `simulated-walk-cycle-improvements`. The links name the round (day-time in UTC).
+
+| Setting | In use | Tried | What showed | Decided by | Rounds |
+|---|---|---|---|---|---|
+| Step circle radius | 10 cm | 8, 10, 12, 14, 16, 18 cm | Larger is faster in the slow cycles, but loads the knee. Slip from 14, collisions at 18 | Mir | [28-0037](rounds/2026-12-28-0037-step-circle-sweep.md), [28-0247](rounds/2026-12-28-0247-step-circles.md), [28-0254](rounds/2026-12-28-0254-check-10-cm.md) |
+| Body jerk limit | 20 m/s³ | 5, 10, 20, 40 m/s³, none | 20 gives the lowest knee peaks. Stricter is worse | Mir | [28-0147](rounds/2026-12-28-0147-jerk-limit.md) |
+| Foot swing jerk limit | 360 m/s³ | 140, 180, 225, 360, 720 m/s³, none | See the round | Claude, accepted by Mir | [28-0147](rounds/2026-12-28-0147-jerk-limit.md) |
+| Body acceleration limit | 200 cm/s², 200 °/s² | 30, 60, 100, 200 cm/s², none | Any limit removes the worst jolts. Being tuned again | Claude's advice, accepted | [27-2353](rounds/2026-12-27-2353-full-evaluation.md) |
+| Joystick follower, up / down | 0.1 / 0.2 s | 0.1 to 0.5 s, 0.15 / 0.25 s, none | Slower does not protect better | Mir | [28-0227](rounds/2026-12-28-0227-joystick-follower.md), [28-0218](rounds/2026-12-28-0218-follower-on-the-body.md) |
+| Low-pass on the stick | none | 50 to 280 ms, 40 / 120 ms and others | Works, but stops later than the follower | Mir | [27-2353](rounds/2026-12-27-2353-full-evaluation.md), [28-0155](rounds/2026-12-28-0155-stick-low-pass.md) |
+| Top speed, 3 / 2 / 1 legs | 25 / 12.5 / 5 cm/s | up to 40 cm/s asked | About 26 is free with 3 legs, above that feet drag | Mir | [28-0058](rounds/2026-12-28-0058-equal-speed-top-speed.md), [28-0129](rounds/2026-12-28-0129-top-speed.md) |
+| Foot swing speed | 48 cm/s | 48 to 70 cm/s | Faster swings make the servos fall behind and feet drag | Claude, from the test | [28-0058](rounds/2026-12-28-0058-equal-speed-top-speed.md), [28-0129](rounds/2026-12-28-0129-top-speed.md) |
+| Step height | 4 cm | 15, 6, 4 cm | Lower steps land softer. Below 4 not tried | Claude, approved in the code | [27-1855](rounds/2026-12-27-1855-soft-steps.md), [27-2353](rounds/2026-12-27-2353-full-evaluation.md) |
+| Stance | 36 cm at 12.2 cm, 32 cm from 15.2 cm up | 28 to 40 cm | Wide costs hip load, narrow runs out of travel when low | Mir | [27-2018](rounds/2026-12-27-2018-large-benchmark.md), [27-2313](rounds/2026-12-27-2313-pivot-stance-footing.md) |
+| Tilt pivot above centre | 10 cm | 0 to 18 cm | All six feet carry at full tilt from 18 cm height | Mir | [27-2313](rounds/2026-12-27-2313-pivot-stance-footing.md) |
+| Tilt, standing | 30° | 20, 30° | Works from 18 cm height | Mir | [27-2313](rounds/2026-12-27-2313-pivot-stance-footing.md), [28-0012](rounds/2026-12-28-0012-hip-suspension-landing-hits.md) |
+| Tilt / twist, walking | 0° / 10° | full, half, none | Tilting while legs are lifted overloads the hips | Approved in the code | [27-2006](rounds/2026-12-27-2006-round-1-turning.md), [27-2353](rounds/2026-12-27-2353-full-evaluation.md) |
+| Standing height | 12.2 cm at boot, 18.2 cm by A + double tap Up | 12.2 to 24.2 cm | Higher spares the knees and gives room to tilt | Mir | [27-2018](rounds/2026-12-27-2018-large-benchmark.md), [27-2353](rounds/2026-12-27-2353-full-evaluation.md) |
+| 1-leg lift order | fixed, even pauses | 7 variants | Overlap looked good in the first test, but gave no clear gain later | Accepted by Mir | [28-0056](rounds/2026-12-28-0056-one-leg-lift-order.md), [28-0142](rounds/2026-12-28-0142-tried-and-dropped.md) |
+| Sprint speed | not in the code yet | 30 to 65 cm/s asked | 50 reached at 53.5 asked, vertical hip at 158% | Mir: 50 cm/s | [28-0321](rounds/2026-12-28-0321-sprint-mode.md) |
+
+## Settings of the model
+
+| Setting | Value | Where it comes from |
+|---|---|---|
+| Weight | body 5 kg, legs 0.5 kg each | Mir |
+| Knee and horizontal hip servo | DS3240, 45 kg·cm, 0.17 s/60° at 6.8 V | Type and voltage from Mir, figures from the datasheet |
+| Vertical hip servo | DS5160, 60 kg·cm, 0.13 s/60° at 8.4 V | Torque from Mir, speed from the datasheet |
+| Load limit | half of stall torque | Assumption |
+| Speed under load | straight line to standstill at stall | Assumption. Mir: "estimate is fine" |
+| Hip suspension | 5° at 5 kg | Mir |
+| Suspension damping | 30 ms | Guess |
+| Friction, hit stiffness, foot weight | 0.7, 30000 N/m, 0.25 kg | Guesses |
+| Collision shapes | bones 25 mm, knees 50 mm, feet 35 mm | Set on 28 December, source not noted |
+| Physics step | 1 ms | [28-0045](rounds/2026-12-28-0045-physics-step.md): 0.5 to 2 ms score the same |
+
+## Open
+
+- What breaks in the real knee, and when.
+- Nothing has been measured on the real robot, including the timing on the Raspberry Pi.
+- The simulator has not been started on Windows since the Linux change.
+- The fixed beat of the sprint for the normal 3-leg walk: not tested as such.

@@ -1,0 +1,53 @@
+code,legs,test,height_cm,setting,value,part,worst_moments,knee_peak_pct,knee_high_pct,knee_jerk_1000deg_s3,hip_horizontal_peak_pct,hip_horizontal_high_pct,hip_horizontal_jerk_1000deg_s3,hip_vertical_peak_pct,hip_vertical_high_pct,hip_vertical_jerk_1000deg_s3,knee_load_with_landing_Nm,landing_hit_p90_Nm,landing_hit_peak_Nm,slip_cm_s,distance_cm,power_W,collisions,time_to_90pct_speed_ms,stop_time_ms,stop_distance_cm,top_speed_cm_s,body_acceleration_p99_cm_s2,body_jerk_p99_m_s3,knee_p999_pct,knee_p99_pct,knee_mean_10_worst_parts_pct,parts_over_limit,hip_horizontal_p999_pct,hip_vertical_p999_pct,nearest_gap_cm,kept
+d1048fb,3,stick,18.2,jerk limits,12 cm version,whole walk,"Forward to sideways: knee 86% leg 0 at 1.81 s, feet _0.0(-8,-0)37N _0.5(10,0)0N _0.0(-8,-0)20N .0.5(10,0)0N _0.0(-8,-0)20N _0.5(10,0)0N | Sideways to forward: knee 81% leg 1 at 1.95 s, feet .0.6(0,11)0N _0.0(-0,-10)38N _0.6(0,11)1N _0.0(-0,-10)25N .0.6(0,11)0N _0.0(-0,-10)15N | Sudden start: knee 79% leg 1 at 2.01 s, feet .0.7(0,11)0N _0.0(0,-10)38N _0.7(-0,11)1N _0.0(-0,-10)26N .0.7(-0,11)0N _0.0(0,-10)14N | Full reversal: knee 79% leg 5 at 1.37 s, feet .0.6(0,-11)0N _0.0(0,10)14N .0.6(0,-11)0N _0.0(0,10)26N _0.6(0,-11)1N _0.0(0,10)38N | Start again: knee 78% leg 1 at 2.03 s, feet .0.6(0,11)0N _0.0(0,-10)37N _0.6(0,11)1N _0.0(0,-10)25N .0.6(0,11)0N _0.0(0,-10)15N",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,raw
+d1048fb + patch 4931073,3,stick,18.2,jerk limits,new version,whole walk,"Sideways to forward: knee 148% leg 0 at 0.25 s, feet _0.0(-10,-1)45N ^4.0(6,2)0N _0.0(-10,-1)18N ^4.0(6,2)0N _0.0(-10,-1)15N ^4.0(6,2)0N | Reversal back: knee 82% leg 2 at 2.03 s, feet _0.0(0,-10)26N _0.8(0,11)0N _0.0(0,-10)38N .0.8(0,11)0N _0.0(0,-10)14N .0.8(0,11)0N | Start again: knee 80% leg 2 at 0.46 s, feet _0.0(0,-9)25N _1.0(0,13)2N _0.0(0,-9)36N .1.0(0,13)0N _0.0(0,-9)15N .1.0(0,13)0N | Full reversal: knee 79% leg 4 at 1.19 s, feet _0.0(0,10)25N .0.7(0,-12)0N _0.0(0,10)15N .0.7(0,-12)0N _0.0(0,10)37N _0.7(0,-12)1N | Forward to sideways: knee 73% leg 0 at 2.50 s, feet _0.0(-7,0)36N .1.1(11,-0)0N _0.0(-7,0)21N .1.1(11,-0)0N _0.0(-7,0)21N .1.1(11,-0)0N",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,raw
+d1048fb + patch 36f4e7f,2,stick,18.2,jerk limits,bodyJerk=no limit; turnJerk=no limit,whole walk,,57,52,342,31,27,275,129,125,335,2.5,1.9,2.2,0.2,213,28,0,86,,0.6,12.5,120,20,,,,,,,,raw
+d1048fb + patch 36f4e7f,3,stick,18.2,jerk limits,bodyJerk=no limit; turnJerk=no limit,whole walk,,93,75,528,45,37,530,112,109,495,3.7,2.2,2.5,0.3,430,33,0,450,,2,25,183,24,,,,,,,,raw
+d1048fb + patch 3ba55b9,2,stick,18.2,jerk limits,bodyJerk=4000; turnJerk=4000,whole walk,,57,52,333,34,27,267,129,124,331,2.5,1.9,2.2,0.2,213,28,0,110,,0.8,12.5,123,19,,,,,,,,raw
+d1048fb + patch 3ba55b9,3,stick,18.2,jerk limits,bodyJerk=4000; turnJerk=4000,whole walk,,127,111,499,34,30,522,113,108,468,5.1,2.3,2.6,0.3,429,33,0,160,,2.5,25,181,23,,,,,,,,raw
+d1048fb + patch 59dc826,3,stick,18.2,jerk limits,body2000,whole walk,,148,124,516,48,32,521,114,108,443,5.9,2.2,2.6,0.3,425,33,0,193,,3.1,25,175,21,,,,,,,,raw
+d1048fb + patch 59dc826,2,stick,18.2,jerk limits,body2000,whole walk,,55,49,315,30,26,252,129,125,345,2.3,1.9,2.2,0.3,214,28,0,145,,1.1,12.5,114,15,,,,,,,,raw
+d1048fb + patch 028dae9,2,stick,18.2,jerk limits,bodyJerk=1000; turnJerk=1000,whole walk,,58,49,317,30,27,256,127,124,325,2.4,1.9,2.1,0.2,214,28,0,189,,1.5,12.5,96,12,,,,,,,,raw
+d1048fb + patch 028dae9,3,stick,18.2,jerk limits,bodyJerk=1000; turnJerk=1000,whole walk,,169,144,502,37,33,520,111,107,449,7,2.3,2.8,0.3,415,33,0,260,,4.2,24.9,152,15,,,,,,,,raw
+d1048fb + patch 1ee1a7e,3,stick,18.2,jerk limits,bodyJerk=500; turnJerk=500,whole walk,,163,122,489,40,33,499,110,107,431,6.8,2.3,2.8,0.3,410,32,0,364,,5.7,24.9,123,14,,,,,,,,raw
+d1048fb + patch 1ee1a7e,2,stick,18.2,jerk limits,bodyJerk=500; turnJerk=500,whole walk,,59,52,322,29,26,259,123,119,328,2.5,1.9,2.2,0.3,215,27,0,255,,2.1,12.5,77,10,,,,,,,,raw
+d1048fb + patch 07abf6f,3,stick,18.2,jerk limits,footJerk=no limit,whole walk,,148,124,650,48,32,653,115,108,638,5.9,2.3,2.6,0.3,425,33,0,184,,2.9,25,175,22,,,,,,,,raw
+d1048fb + patch 07abf6f,2,stick,18.2,jerk limits,footJerk=no limit,whole walk,,63,50,386,30,28,401,129,125,415,2.4,1.9,2.2,0.2,213,28,0,141,,1,12.5,116,15,,,,,,,,raw
+d1048fb + patch cc8ccf2,3,stick,18.2,jerk limits,footJerk=72000,whole walk,,149,124,521,48,32,601,115,108,534,5.9,2.3,2.6,0.3,425,33,0,189,,3,25,176,21,,,,,,,,raw
+d1048fb + patch cc8ccf2,2,stick,18.2,jerk limits,footJerk=72000,whole walk,,63,50,344,30,28,332,129,126,372,2.5,1.9,2.1,0.3,213,28,0,137,,1,12.5,116,15,,,,,,,,raw
+d1048fb + patch 22ece93,3,stick,18.2,jerk limits,footJerk=22500,whole walk,,152,132,470,48,31,418,113,108,344,6.1,2.2,2.7,0.3,423,33,0,201,,3.1,25,175,20,,,,,,,,raw
+d1048fb + patch 22ece93,2,stick,18.2,jerk limits,footJerk=22500,whole walk,,63,50,310,31,28,189,129,126,276,2.5,1.8,2,0.2,213,28,0,155,,1.1,12.5,113,15,,,,,,,,raw
+d1048fb + patch 2e04267,2,stick,18.2,jerk limits,footJerk=18000,whole walk,,55,50,278,30,26,165,129,125,256,2.3,1.9,2.2,0.3,214,28,0,156,,1.3,12.5,112,15,,,,,,,,raw
+d1048fb + patch 2e04267,3,stick,18.2,jerk limits,footJerk=18000,whole walk,,152,132,458,48,31,387,112,108,315,6,2.3,2.6,0.3,423,33,0,208,,3.2,25,175,20,,,,,,,,raw
+d1048fb,3,stick,18.2,jerk limits,12 cm version,whole walk,,86,74,634,51,38,663,123,109,654,3.6,2.2,2.6,1.4,428,32,0,128,,1.8,24.6,184,45,,,,,,,,raw
+d1048fb,2,stick,18.2,jerk limits,12 cm version,whole walk,,65,52,542,30,30,555,126,122,540,2.6,1.9,2.2,0.3,268,28,0,85,,0.8,15.4,151,26,,,,,,,,raw
+6355fe1,3,sudden,18.2,jerk limits,original,whole walk,,125,,,,,,,,,,3.22,4.2,10,619,35,0,,,,,,,109,99,105,7,76,141,2.66,raw
+6355fe1,2,sudden,18.2,jerk limits,original,whole walk,,120,,,,,,,,,,2.98,5,34.2,701,27,0,,,,,,,105,75,95,3,65,169,2.66,raw
+d1048fb,3,sudden,18.2,jerk limits,12 cm version,whole walk,,125,,,,,,,,,,2.36,3,1.3,808,34,0,,,,,,,122,100,104,4,47,114,3.76,raw
+d1048fb,2,sudden,18.2,jerk limits,12 cm version,whole walk,,77,,,,,,,,,,2.11,2.7,0.4,473,29,0,,,,,,,73,64,69,0,34,134,4.01,raw
+d1048fb + patch 4931073,3,sudden,18.2,jerk limits,new2000,whole walk,,119,,,,,,,,,,2.34,2.7,0.3,821,35,0,,,,,,,110,92,93,2,50,111,3.78,raw
+d1048fb + patch 4931073,2,sudden,18.2,jerk limits,new2000,whole walk,,74,,,,,,,,,,2.13,2.7,0.3,380,29,0,,,,,,,71,60,64,0,31,133,4,raw
+d1048fb + patch 36f4e7f,2,sudden,18.2,jerk limits,bodyJerk=no limit; turnJerk=no limit,whole walk,,65,,,,,,,,,,2.01,2.3,0.3,382,29,0,,,,,,,63,60,61,0,29,132,4,raw
+d1048fb + patch 36f4e7f,3,sudden,18.2,jerk limits,bodyJerk=no limit; turnJerk=no limit,whole walk,,121,,,,,,,,,,2.31,2.9,0.4,821,35,0,,,,,,,115,100,106,7,45,112,3.76,raw
+d1048fb + patch 3ba55b9,2,sudden,18.2,jerk limits,bodyJerk=4000; turnJerk=4000,whole walk,,65,,,,,,,,,,1.99,2.3,0.3,378,29,0,,,,,,,64,60,61,0,34,132,4,raw
+d1048fb + patch 3ba55b9,3,sudden,18.2,jerk limits,bodyJerk=4000; turnJerk=4000,whole walk,,124,,,,,,,,,,2.32,2.8,0.3,817,35,0,,,,,,,122,100,103,5,52,112,3.91,raw
+d1048fb + patch 028dae9,2,sudden,18.2,jerk limits,bodyJerk=1000; turnJerk=1000,whole walk,,68,,,,,,,,,,2.01,2.5,0.2,392,29,0,,,,,,,65,57,60,0,35,130,3.93,raw
+d1048fb + patch 028dae9,3,sudden,18.2,jerk limits,bodyJerk=1000; turnJerk=1000,whole walk,,140,,,,,,,,,,2.35,2.9,0.3,810,35,0,,,,,,,136,116,107,4,53,111,3.74,raw
+d1048fb + patch 345a3e9,3,sudden2,18.2,jerk limits,bodyJerk=500; turnJerk=500,whole walk,,149,,,,,,,,,,2.27,3.4,1.1,821,34,0,,,,,,,148,130,112,6,64,119,3.63,raw
+d1048fb + patch 307e00f,3,sudden2,18.2,jerk limits,now,whole walk,,129,,,,,,,,,,2.31,3.2,0.5,848,34,0,,,,,,,124,86,90,1,45,113,3.59,raw
+d1048fb + patch 307e00f,3,sudden,18.2,jerk limits,now,whole walk,,119,,,,,,,,,,2.34,2.7,0.3,821,35,0,,,,,,,110,92,93,2,50,111,3.78,raw
+d1048fb + patch 345a3e9,3,sudden,18.2,jerk limits,bodyJerk=500; turnJerk=500,whole walk,,137,,,,,,,,,,2.37,3,0.3,811,34,0,,,,,,,136,118,114,6,45,113,3.49,raw
+d1048fb + patch c3f0379,3,sudden,18.2,jerk limits,bodyJerk=1000; turnJerk=1000,whole walk,,140,,,,,,,,,,2.35,2.9,0.3,810,35,0,,,,,,,136,116,107,4,53,111,3.74,raw
+d1048fb + patch c3f0379,3,sudden2,18.2,jerk limits,bodyJerk=1000; turnJerk=1000,whole walk,,137,,,,,,,,,,2.31,2.9,0.5,845,34,0,,,,,,,135,104,100,5,55,113,3.68,raw
+d1048fb + patch 310c107,3,sudden2,18.2,jerk limits,bodyJerk=4000; turnJerk=4000,whole walk,,113,,,,,,,,,,2.28,3.3,0.5,843,34,0,,,,,,,107,90,91,1,47,112,3.61,raw
+d1048fb + patch 310c107,3,sudden,18.2,jerk limits,bodyJerk=4000; turnJerk=4000,whole walk,,124,,,,,,,,,,2.32,2.8,0.3,817,35,0,,,,,,,122,100,103,5,52,112,3.91,raw
+d1048fb + patch 5b519ca,3,sudden2,18.2,jerk limits,bodyJerk=no limit; turnJerk=no limit,whole walk,,113,,,,,,,,,,2.23,3.2,0.7,836,34,0,,,,,,,109,91,97,4,47,111,3.79,raw
+d1048fb + patch 5b519ca,3,sudden,18.2,jerk limits,bodyJerk=no limit; turnJerk=no limit,whole walk,,121,,,,,,,,,,2.31,2.9,0.4,821,35,0,,,,,,,115,100,106,7,45,112,3.76,raw
+d1048fb + patch 79756e5,3,sudden,18.2,jerk limits,footJerk=14000,whole walk,,114,,,,,,,,,,2.21,2.8,0.4,823,35,0,,,,,,,105,97,97,3,47,111,3.81,raw
+d1048fb + patch 79756e5,3,sudden2,18.2,jerk limits,footJerk=14000,whole walk,,126,,,,,,,,,,2.13,2.7,0.6,848,34,0,,,,,,,121,90,93,1,45,113,3.81,raw
+d1048fb + patch 7973d68,3,sudden,18.2,jerk limits,footJerk=18000,whole walk,,115,,,,,,,,,,2.27,2.7,0.4,823,35,0,,,,,,,106,96,97,3,47,111,3.79,raw
+d1048fb + patch 7973d68,3,sudden2,18.2,jerk limits,footJerk=18000,whole walk,,126,,,,,,,,,,2.25,2.6,0.5,848,34,0,,,,,,,121,89,92,1,45,113,3.77,raw
+d1048fb + patch 3c68406,3,sudden,18.2,jerk limits,footJerk=72000,whole walk,,119,,,,,,,,,,2.34,2.8,0.3,821,35,0,,,,,,,110,92,93,2,50,111,3.78,raw
+d1048fb + patch 3c68406,3,sudden2,18.2,jerk limits,footJerk=72000,whole walk,,129,,,,,,,,,,2.28,3.5,0.5,848,34,0,,,,,,,124,86,90,1,45,113,3.6,raw
+d1048fb + patch 0462dfa,3,sudden,18.2,jerk limits,footJerk=no limit,whole walk,,119,,,,,,,,,,2.38,2.8,0.3,821,35,0,,,,,,,110,92,93,2,50,111,3.77,raw
+d1048fb + patch 0462dfa,3,sudden2,18.2,jerk limits,footJerk=no limit,whole walk,,129,,,,,,,,,,2.33,3.9,0.5,848,34,0,,,,,,,124,86,90,1,45,113,3.59,raw

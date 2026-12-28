@@ -1,0 +1,130 @@
+code,legs,test,height_cm,setting,value,hip_vertical_load_pct,knee_load_pct,knee_jolt_Nm_s,pulses,power_W,energy_J_per_m,distance_cm,slip_cm_s,foot_drift_cm,hip_vertical_peak_pct,knee_peak_pct,knee_jolt_moving_Nm_s,knee_jolt_stop_Nm_s,stop_distance_cm,time_lost_s,kept
+6355fe1,3,benchmark,18.2,,,142,85,99,12,39.3,230,574,0.2,0.8,,,,,,,summary
+d9b8907,3,benchmark,18.2,,,152,53,55,22,39.6,190,669,0.3,1.9,,,,,,,summary
+6355fe1,3,turning,18.2,,,154,141,119,84,39.2,518,897,17.5,0.9,,,,,,,summary
+d9b8907,3,turning,18.2,,,103,42,32,0,37.3,297,1369,0.4,0.9,,,,,,,summary
+6355fe1,3,route,18.2,,,119,82,97,13,37.6,428,553,18.6,0.9,,,,,,,summary
+d9b8907,3,route,18.2,,,102,46,34,0,34.6,332,657,0.4,1.0,,,,,,,summary
+6355fe1,2,benchmark,18.2,,,162,86,140,75,37.1,185,632,15.7,5.3,,,,,,,summary
+d9b8907,2,benchmark,18.2,,,162,57,48,39,34.6,301,370,0.2,1.7,,,,,,,summary
+6355fe1,2,turning,18.2,,,189,106,177,144,39.0,321,1365,28.9,5.7,,,,,,,summary
+d9b8907,2,turning,18.2,,,97,31,29,0,28.7,400,791,0.4,1.4,,,,,,,summary
+6355fe1,2,route,18.2,,,157,80,144,19,32.3,296,686,22.2,6.1,,,,,,,summary
+d9b8907,2,route,18.2,,,106,35,28,1,27.4,453,381,0.4,1.4,,,,,,,summary
+6355fe1,1,benchmark,18.2,,,170,113,192,87,37.1,326,368,62.8,10.4,,,,,,,summary
+d9b8907,1,benchmark,18.2,,,183,66,36,36,35.5,825,145,0.3,1.6,,,,,,,summary
+6355fe1,1,turning,18.2,,,180,124,199,216,39.6,320,1369,67.3,11.6,,,,,,,summary
+d9b8907,1,turning,18.2,,,123,33,23,49,25.8,813,373,0.5,1.0,,,,,,,summary
+6355fe1,1,route,18.2,,,176,116,179,118,36.5,396,580,67.8,12.1,,,,,,,summary
+d9b8907,1,route,18.2,,,127,40,23,27,25.2,975,163,0.5,1.2,,,,,,,summary
+6355fe1,3,benchmark,18.2,what each change adds,original,142,85,99,,,,,,,,,,,,,summary
+6355fe1,2,benchmark,18.2,what each change adds,original,162,86,140,,,,,,,,,,,,,summary
+6355fe1,1,benchmark,18.2,what each change adds,original,170,113,192,,,,,,,,,,,,,summary
+7522b07,3,benchmark,18.2,what each change adds,round 1,146,68,64,,,,,,,,,,,,,summary
+7522b07,2,benchmark,18.2,what each change adds,round 1,167,86,65,,,,,,,,,,,,,summary
+7522b07,1,benchmark,18.2,what each change adds,round 1,181,124,56,,,,,,,,,,,,,summary
+34e5380,3,benchmark,18.2,what each change adds,round 2,146,68,64,,,,,,,,,,,,,summary
+34e5380,2,benchmark,18.2,what each change adds,round 2,167,86,65,,,,,,,,,,,,,summary
+34e5380,1,benchmark,18.2,what each change adds,round 2,181,124,56,,,,,,,,,,,,,summary
+round 3 before pivot and stance,3,benchmark,18.2,what each change adds,round 3,149,49,56,,,,,,,,,,,,,summary
+round 3 before pivot and stance,2,benchmark,18.2,what each change adds,round 3,152,60,44,,,,,,,,,,,,,summary
+round 3 before pivot and stance,1,benchmark,18.2,what each change adds,round 3,178,50,32,,,,,,,,,,,,,summary
+trial,3,benchmark,18.2,what each change adds,round 3 + 10 cm pivot,149,49,56,,,,,,,,,,,,,summary
+trial,2,benchmark,18.2,what each change adds,round 3 + 10 cm pivot,152,60,44,,,,,,,,,,,,,summary
+trial,1,benchmark,18.2,what each change adds,round 3 + 10 cm pivot,178,50,32,,,,,,,,,,,,,summary
+d9b8907,3,benchmark,18.2,what each change adds,round 3 + 10 cm pivot + stance rule,152,53,55,,,,,,,,,,,,,summary
+d9b8907,2,benchmark,18.2,what each change adds,round 3 + 10 cm pivot + stance rule,162,57,48,,,,,,,,,,,,,summary
+d9b8907,1,benchmark,18.2,what each change adds,round 3 + 10 cm pivot + stance rule,183,66,36,,,,,,,,,,,,,summary
+6355fe1,3,turning,18.2,what each change adds,original,154,141,119,,,,,,,,,,,,,summary
+6355fe1,2,turning,18.2,what each change adds,original,189,106,177,,,,,,,,,,,,,summary
+6355fe1,1,turning,18.2,what each change adds,original,180,124,199,,,,,,,,,,,,,summary
+7522b07,3,turning,18.2,what each change adds,round 1,102,47,35,,,,,,,,,,,,,summary
+7522b07,2,turning,18.2,what each change adds,round 1,92,47,39,,,,,,,,,,,,,summary
+7522b07,1,turning,18.2,what each change adds,round 1,127,62,36,,,,,,,,,,,,,summary
+34e5380,3,turning,18.2,what each change adds,round 2,102,47,35,,,,,,,,,,,,,summary
+34e5380,2,turning,18.2,what each change adds,round 2,92,47,39,,,,,,,,,,,,,summary
+34e5380,1,turning,18.2,what each change adds,round 2,127,62,36,,,,,,,,,,,,,summary
+round 3 before pivot and stance,3,turning,18.2,what each change adds,round 3,103,42,32,,,,,,,,,,,,,summary
+round 3 before pivot and stance,2,turning,18.2,what each change adds,round 3,97,30,29,,,,,,,,,,,,,summary
+round 3 before pivot and stance,1,turning,18.2,what each change adds,round 3,125,34,23,,,,,,,,,,,,,summary
+trial,3,turning,18.2,what each change adds,round 3 + 10 cm pivot,103,42,32,,,,,,,,,,,,,summary
+trial,2,turning,18.2,what each change adds,round 3 + 10 cm pivot,97,30,29,,,,,,,,,,,,,summary
+trial,1,turning,18.2,what each change adds,round 3 + 10 cm pivot,125,34,23,,,,,,,,,,,,,summary
+d9b8907,3,turning,18.2,what each change adds,round 3 + 10 cm pivot + stance rule,103,42,32,,,,,,,,,,,,,summary
+d9b8907,2,turning,18.2,what each change adds,round 3 + 10 cm pivot + stance rule,97,31,29,,,,,,,,,,,,,summary
+d9b8907,1,turning,18.2,what each change adds,round 3 + 10 cm pivot + stance rule,123,33,23,,,,,,,,,,,,,summary
+6355fe1,,"walking, looking up",18.2,what each change adds,original,189,102,139,,,,,,,,,,,,,summary
+6355fe1,,"walking, looking up",15.2,what each change adds,original,209,103,134,,,,,,,,,,,,,summary
+6355fe1,,"walking, looking up",12.2,what each change adds,original,221,95,140,,,,,,,,,,,,,summary
+7522b07,,"walking, looking up",18.2,what each change adds,round 1,215,137,162,,,,,,,,,,,,,summary
+7522b07,,"walking, looking up",15.2,what each change adds,round 1,217,142,155,,,,,,,,,,,,,summary
+7522b07,,"walking, looking up",12.2,what each change adds,round 1,220,143,203,,,,,,,,,,,,,summary
+34e5380,,"walking, looking up",18.2,what each change adds,round 2,179,90,53,,,,,,,,,,,,,summary
+34e5380,,"walking, looking up",15.2,what each change adds,round 2,199,90,73,,,,,,,,,,,,,summary
+34e5380,,"walking, looking up",12.2,what each change adds,round 2,218,78,66,,,,,,,,,,,,,summary
+round 3 before pivot and stance,,"walking, looking up",18.2,what each change adds,round 3,159,69,46,,,,,,,,,,,,,summary
+round 3 before pivot and stance,,"walking, looking up",15.2,what each change adds,round 3,204,76,58,,,,,,,,,,,,,summary
+round 3 before pivot and stance,,"walking, looking up",12.2,what each change adds,round 3,218,77,70,,,,,,,,,,,,,summary
+trial,,"walking, looking up",18.2,what each change adds,round 3 + 10 cm pivot,119,91,41,,,,,,,,,,,,,summary
+trial,,"walking, looking up",15.2,what each change adds,round 3 + 10 cm pivot,203,103,56,,,,,,,,,,,,,summary
+trial,,"walking, looking up",12.2,what each change adds,round 3 + 10 cm pivot,120,105,117,,,,,,,,,,,,,summary
+d9b8907,,"walking, looking up",18.2,what each change adds,round 3 + 10 cm pivot + stance rule,119,94,41,,,,,,,,,,,,,summary
+d9b8907,,"walking, looking up",15.2,what each change adds,round 3 + 10 cm pivot + stance rule,200,101,56,,,,,,,,,,,,,summary
+d9b8907,,"walking, looking up",12.2,what each change adds,round 3 + 10 cm pivot + stance rule,136,70,88,,,,,,,,,,,,,summary
+d9b8907,3,height change: rise while standing,12.2 to 18.2,,,,,,,,,,,,128,35,,,,,summary
+d9b8907,2,height change: rise while standing,12.2 to 18.2,,,,,,,,,,,,95,28,,,,,summary
+d9b8907,1,height change: rise while standing,12.2 to 18.2,,,,,,,,,,,,109,35,,,,,summary
+d9b8907,3,height change: sink while standing,12.2 to 18.2,,,,,,,,,,,,128,42,,,,,summary
+d9b8907,2,height change: sink while standing,12.2 to 18.2,,,,,,,,,,,,102,34,,,,,summary
+d9b8907,1,height change: sink while standing,12.2 to 18.2,,,,,,,,,,,,110,37,,,,,summary
+d9b8907,3,height change: rise while walking,12.2 to 18.2,,,,,,,,,,,,137,47,,,,,summary
+d9b8907,2,height change: rise while walking,12.2 to 18.2,,,,,,,,,,,,119,40,,,,,summary
+d9b8907,1,height change: rise while walking,12.2 to 18.2,,,,,,,,,,,,130,45,,,,,summary
+d9b8907,3,height change: sink while walking,12.2 to 18.2,,,,,,,,,,,,138,49,,,,,summary
+d9b8907,2,height change: sink while walking,12.2 to 18.2,,,,,,,,,,,,124,44,,,,,summary
+d9b8907,1,height change: sink while walking,12.2 to 18.2,,,,,,,,,,,,141,51,,,,,summary
+d9b8907,3,height change: rise while turning,12.2 to 18.2,,,,,,,,,,,,134,46,,,,,summary
+d9b8907,2,height change: rise while turning,12.2 to 18.2,,,,,,,,,,,,102,34,,,,,summary
+d9b8907,1,height change: rise while turning,12.2 to 18.2,,,,,,,,,,,,133,38,,,,,summary
+d9b8907,3,height change: only walking in the crouch,12.2 to 18.2,,,,,,,,,,,,138,54,,,,,summary
+d9b8907,2,height change: only walking in the crouch,12.2 to 18.2,,,,,,,,,,,,138,50,,,,,summary
+d9b8907,1,height change: only walking in the crouch,12.2 to 18.2,,,,,,,,,,,,124,44,,,,,summary
+6355fe1,3,stick,18.2,body acceleration limit or stick filter,,,,,,,,,,,162,111,170,51,0.1,,summary
+6355fe1,2,stick,18.2,body acceleration limit or stick filter,,,,,,,,,,,198,122,205,52,,,summary
+6355fe1,1,stick,18.2,body acceleration limit or stick filter,,,,,,,,,,,252,175,303,96,,,summary
+trial on d9b8907,3,stick,18.2,body acceleration limit or stick filter,no limit,,,,,,,,,,107,83,154,91,0.0,0.00,summary
+trial on d9b8907,2,stick,18.2,body acceleration limit or stick filter,no limit,,,,,,,,,,115,46,46,18,,,summary
+trial on d9b8907,1,stick,18.2,body acceleration limit or stick filter,no limit,,,,,,,,,,144,52,32,18,,,summary
+d9b8907,3,stick,18.2,body acceleration limit or stick filter,acceleration limit 200 cm/s²,,,,,,,,,,105,84,41,48,1.3,0.03,summary
+d9b8907,2,stick,18.2,body acceleration limit or stick filter,acceleration limit 200 cm/s²,,,,,,,,,,112,45,36,19,,,summary
+d9b8907,1,stick,18.2,body acceleration limit or stick filter,acceleration limit 200 cm/s²,,,,,,,,,,143,44,31,18,,,summary
+trial on d9b8907,3,stick,18.2,body acceleration limit or stick filter,acceleration limit 100 cm/s²,,,,,,,,,,106,93,43,47,2.4,0.17,summary
+trial on d9b8907,2,stick,18.2,body acceleration limit or stick filter,acceleration limit 100 cm/s²,,,,,,,,,,108,44,39,14,,,summary
+trial on d9b8907,1,stick,18.2,body acceleration limit or stick filter,acceleration limit 100 cm/s²,,,,,,,,,,143,44,30,16,,,summary
+trial on d9b8907,3,stick,18.2,body acceleration limit or stick filter,acceleration limit 60 cm/s²,,,,,,,,,,105,80,44,40,3.8,0.31,summary
+trial on d9b8907,2,stick,18.2,body acceleration limit or stick filter,acceleration limit 60 cm/s²,,,,,,,,,,105,34,36,16,,,summary
+trial on d9b8907,1,stick,18.2,body acceleration limit or stick filter,acceleration limit 60 cm/s²,,,,,,,,,,144,45,30,17,,,summary
+trial on d9b8907,3,stick,18.2,body acceleration limit or stick filter,acceleration limit 30 cm/s²,,,,,,,,,,104,70,44,39,7.8,0.75,summary
+trial on d9b8907,2,stick,18.2,body acceleration limit or stick filter,acceleration limit 30 cm/s²,,,,,,,,,,101,35,36,19,,,summary
+trial on d9b8907,1,stick,18.2,body acceleration limit or stick filter,acceleration limit 30 cm/s²,,,,,,,,,,142,45,33,15,,,summary
+trial on d9b8907,3,stick,18.2,body acceleration limit or stick filter,stick low-pass 0.05 s,,,,,,,,,,107,60,45,41,1.2,0.06,summary
+trial on d9b8907,2,stick,18.2,body acceleration limit or stick filter,stick low-pass 0.05 s,,,,,,,,,,115,48,40,17,,,summary
+trial on d9b8907,1,stick,18.2,body acceleration limit or stick filter,stick low-pass 0.05 s,,,,,,,,,,143,45,34,15,,,summary
+trial on d9b8907,3,stick,18.2,body acceleration limit or stick filter,stick low-pass 0.1 s,,,,,,,,,,106,60,41,38,2.3,0.08,summary
+trial on d9b8907,2,stick,18.2,body acceleration limit or stick filter,stick low-pass 0.1 s,,,,,,,,,,114,41,43,14,,,summary
+trial on d9b8907,1,stick,18.2,body acceleration limit or stick filter,stick low-pass 0.1 s,,,,,,,,,,144,45,37,25,,,summary
+trial on d9b8907,3,stick,18.2,body acceleration limit or stick filter,stick low-pass 0.2 s,,,,,,,,,,106,64,43,36,4.7,0.18,summary
+trial on d9b8907,2,stick,18.2,body acceleration limit or stick filter,stick low-pass 0.2 s,,,,,,,,,,114,41,40,21,,,summary
+trial on d9b8907,1,stick,18.2,body acceleration limit or stick filter,stick low-pass 0.2 s,,,,,,,,,,143,45,35,24,,,summary
+trial on d9b8907,3,stick,18.2,body acceleration limit or stick filter,stick low-pass 0.4 s,,,,,,,,,,106,57,40,30,9.6,0.38,summary
+trial on d9b8907,2,stick,18.2,body acceleration limit or stick filter,stick low-pass 0.4 s,,,,,,,,,,114,41,43,22,,,summary
+trial on d9b8907,1,stick,18.2,body acceleration limit or stick filter,stick low-pass 0.4 s,,,,,,,,,,145,45,32,18,,,summary
+trial on d9b8907,3,stick,18.2,body acceleration limit or stick filter,jerk limit 2000 cm/s³,,,,,,,,,,107,105,39,54,2.5,0.09,summary
+trial on d9b8907,2,stick,18.2,body acceleration limit or stick filter,jerk limit 2000 cm/s³,,,,,,,,,,109,38,37,18,,,summary
+trial on d9b8907,1,stick,18.2,body acceleration limit or stick filter,jerk limit 2000 cm/s³,,,,,,,,,,144,46,32,16,,,summary
+trial on d9b8907,3,stick,18.2,body acceleration limit or stick filter,jerk limit 1000 cm/s³,,,,,,,,,,106,100,43,52,3.2,0.19,summary
+trial on d9b8907,2,stick,18.2,body acceleration limit or stick filter,jerk limit 1000 cm/s³,,,,,,,,,,108,34,36,18,,,summary
+trial on d9b8907,1,stick,18.2,body acceleration limit or stick filter,jerk limit 1000 cm/s³,,,,,,,,,,144,46,32,15,,,summary
+trial on d9b8907,3,stick,18.2,body acceleration limit or stick filter,jerk limit 400 cm/s³,,,,,,,,,,106,93,47,45,4.8,0.42,summary
+trial on d9b8907,2,stick,18.2,body acceleration limit or stick filter,jerk limit 400 cm/s³,,,,,,,,,,103,39,36,19,,,summary
+trial on d9b8907,1,stick,18.2,body acceleration limit or stick filter,jerk limit 400 cm/s³,,,,,,,,,,142,48,32,16,,,summary

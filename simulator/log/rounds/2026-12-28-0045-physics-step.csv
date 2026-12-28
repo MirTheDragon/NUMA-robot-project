@@ -1,0 +1,9 @@
+code,legs,test,height_cm,setting,value,distance_cm,slip_cm_s,knee_load_pct,hip_vertical_load_pct,knee_total_Nm,knee_landing_hit_Nm,knee_jolt_Nm_s,power_W,foot_drift_cm,smallest_gap_cm,kept
+6355fe1,2,benchmark,18.2,physics step,0.5 ms,612.0,20.0,67.0,121.0,4.72,3.87,107.0,28.0,5.44,2.73,raw
+6355fe1,2,benchmark,18.2,physics step,1 ms,611.0,20.0,71.0,122.0,4.7,3.93,107.0,28.0,5.39,2.74,raw
+6355fe1,2,benchmark,18.2,physics step,2 ms,611.0,20.0,70.0,124.0,4.79,3.88,105.0,28.0,5.29,2.74,raw
+6355fe1,2,benchmark,18.2,physics step,8 ms,642.0,22.0,76.0,125.0,5.85,5.14,112.0,29.0,5.38,2.67,raw
+d9b8907,2,benchmark,18.2,physics step,0.5 ms,368.0,0.62,40.0,122.0,2.26,1.36,20.0,28.0,1.74,4.01,raw
+d9b8907,2,benchmark,18.2,physics step,1 ms,368.0,0.64,40.0,122.0,2.25,1.37,20.0,28.0,1.71,4.01,raw
+d9b8907,2,benchmark,18.2,physics step,2 ms,368.0,0.64,40.0,122.0,2.24,1.35,20.0,28.0,1.65,4.01,raw
+d9b8907,2,benchmark,18.2,physics step,8 ms,370.0,0.59,42.0,120.0,2.65,1.52,19.0,28.0,1.11,3.99,raw

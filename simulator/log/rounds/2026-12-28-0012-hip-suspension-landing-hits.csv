@@ -1,0 +1,87 @@
+code,legs,test,height_cm,setting,value,knee_steady_Nm,knee_landing_hit_Nm,knee_total_Nm,foot_drag_Nm,hip_vertical_load_pct,knee_load_pct,knee_jolt_Nm_s,hip_vertical_jolt_Nm_s,suspension_bend_max_deg,distance_cm,feet_moving_pct,feet_carrying_pct,feet_swinging_pct,feet_waiting_pct,circle_used_pct,pace_cm_s,kept
+d9b8907,3,benchmark,18.2,,,2.11,1.52,3.22,2.42,115.0,49.0,33.0,51.0,2.3,660.0,,,,,,,raw
+d9b8907,3,route,18.2,,,1.77,1.51,2.85,1.57,104.0,42.0,22.0,38.0,2.08,652.0,,,,,,,raw
+d9b8907,3,turning,18.2,,,1.64,1.49,2.1,0.82,103.0,39.0,19.0,38.0,2.07,1364.0,,,,,,,raw
+d9b8907,2,benchmark,18.2,,,1.72,1.35,2.23,1.1,122.0,40.0,20.0,45.0,2.43,368.0,,,,,,,raw
+d9b8907,2,route,18.2,,,1.4,1.33,1.7,0.53,105.0,33.0,15.0,35.0,2.1,380.0,,,,,,,raw
+d9b8907,2,turning,18.2,,,1.24,1.28,1.48,0.49,96.0,29.0,14.0,35.0,1.92,791.0,,,,,,,raw
+d9b8907,1,benchmark,18.2,,,1.67,1.51,2.28,1.26,137.0,39.0,17.0,41.0,2.73,144.0,,,,,,,raw
+d9b8907,1,route,18.2,,,1.65,1.35,1.91,0.6,125.0,39.0,13.0,33.0,2.5,164.0,,,,,,,raw
+d9b8907,1,turning,18.2,,,1.36,1.31,1.62,0.53,121.0,32.0,13.0,34.0,2.43,373.0,,,,,,,raw
+6355fe1,3,benchmark,18.2,,,3.63,3.21,4.7,2.25,111.0,85.0,49.0,89.0,2.22,568.0,,,,,,,raw
+6355fe1,3,route,18.2,,,3.27,3.92,4.91,3.14,117.0,77.0,70.0,80.0,2.34,546.0,,,,,,,raw
+6355fe1,3,turning,18.2,,,4.72,3.94,6.4,3.25,138.0,111.0,97.0,88.0,2.76,910.0,,,,,,,raw
+6355fe1,2,benchmark,18.2,,,3.07,3.89,4.81,2.95,122.0,72.0,106.0,158.0,2.45,611.0,,,,,,,raw
+6355fe1,2,route,18.2,,,2.66,3.98,5.77,2.73,127.0,63.0,105.0,95.0,2.54,642.0,,,,,,,raw
+6355fe1,2,turning,18.2,,,3.11,4.1,6.27,2.92,137.0,73.0,114.0,109.0,2.75,1200.0,,,,,,,raw
+6355fe1,1,benchmark,18.2,,,2.83,1.75,5.29,3.27,131.0,67.0,98.0,243.0,2.62,291.0,,,,,,,raw
+6355fe1,1,route,18.2,,,3.38,3.34,6.55,3.32,138.0,80.0,104.0,99.0,2.76,566.0,,,,,,,raw
+6355fe1,1,turning,18.2,,,3.47,4.04,6.45,3.21,131.0,81.0,110.0,105.0,2.61,1293.0,,,,,,,raw
+34e5380,3,benchmark,18.2,,,2.77,1.49,3.14,2.11,113.0,65.0,29.0,49.0,2.26,663.0,,,,,,,raw
+34e5380,3,route,18.2,,,2.5,1.29,3.01,0.79,104.0,59.0,24.0,37.0,2.08,635.0,,,,,,,raw
+34e5380,3,turning,18.2,,,1.86,1.01,2.23,0.74,103.0,44.0,20.0,38.0,2.06,1291.0,,,,,,,raw
+34e5380,2,benchmark,18.2,,,3.0,1.4,3.77,2.1,129.0,71.0,37.0,52.0,2.58,437.0,,,,,,,raw
+34e5380,2,route,18.2,,,2.31,1.19,3.01,1.13,102.0,54.0,23.0,36.0,2.04,441.0,,,,,,,raw
+34e5380,2,turning,18.2,,,1.94,1.02,2.21,0.72,92.0,46.0,22.0,35.0,1.83,884.0,,,,,,,raw
+34e5380,1,benchmark,18.2,,,3.8,1.6,4.31,1.71,152.0,89.0,29.0,45.0,3.04,201.0,,,,,,,raw
+34e5380,1,route,18.2,,,2.79,1.39,3.06,1.05,139.0,65.0,21.0,35.0,2.78,259.0,,,,,,,raw
+34e5380,1,turning,18.2,,,2.52,1.3,2.82,1.06,126.0,59.0,22.0,35.0,2.52,534.0,,,,,,,raw
+"trial: gentler landing, swing 54",3,benchmark,18.2,,,1.92,2.03,3.84,2.59,118.0,45.0,40.0,59.0,2.36,695.0,,,,,,,raw
+"trial: gentler landing, swing 54",3,route,18.2,,,1.81,2.03,3.3,1.53,105.0,43.0,26.0,45.0,2.1,681.0,,,,,,,raw
+"trial: gentler landing, swing 54",3,turning,18.2,,,1.62,2.17,2.51,1.13,103.0,38.0,20.0,43.0,2.07,1374.0,,,,,,,raw
+"trial: gentler landing, swing 54",2,benchmark,18.2,,,1.87,1.66,2.88,1.74,120.0,44.0,27.0,53.0,2.4,432.0,,,,,,,raw
+"trial: gentler landing, swing 54",2,route,18.2,,,1.43,1.67,1.96,0.67,104.0,34.0,17.0,42.0,2.07,438.0,,,,,,,raw
+"trial: gentler landing, swing 54",2,turning,18.2,,,1.17,1.64,1.63,0.51,93.0,27.0,15.0,41.0,1.87,924.0,,,,,,,raw
+"trial: gentler landing, swing 54",1,benchmark,18.2,,,1.6,1.63,2.13,1.21,122.0,38.0,20.0,44.0,2.43,170.0,,,,,,,raw
+"trial: gentler landing, swing 54",1,route,18.2,,,1.53,1.76,1.86,0.87,120.0,36.0,15.0,38.0,2.39,191.0,,,,,,,raw
+"trial: gentler landing, swing 54",1,turning,18.2,,,1.26,1.79,2.0,1.19,124.0,30.0,16.0,42.0,2.48,427.0,,,,,,,raw
+"trial: gentler landing, swing 54, circle 10 cm",3,benchmark,18.2,,,2.67,2.61,4.31,2.73,136.0,63.0,47.0,73.0,2.71,695.0,,,,,,,raw
+"trial: gentler landing, swing 54, circle 10 cm",3,route,18.2,,,2.8,2.92,3.77,1.92,107.0,66.0,34.0,46.0,2.14,679.0,,,,,,,raw
+"trial: gentler landing, swing 54, circle 10 cm",2,benchmark,18.2,,,2.26,2.19,3.12,1.79,124.0,53.0,34.0,62.0,2.48,478.0,,,,,,,raw
+"trial: gentler landing, swing 54, circle 10 cm",1,benchmark,18.2,,,2.32,2.25,2.97,1.51,150.0,55.0,26.0,50.0,3.01,185.0,,,,,,,raw
+"trial: gentler landing, swing 54, circle 10 cm",1,turning,18.2,,,1.58,2.17,2.14,1.21,136.0,37.0,20.0,44.0,2.72,459.0,,,,,,,raw
+d9b8907,3,benchmark (circle efficiency),18.2,,,,,,,,,,,,,88.0,58.0,31.0,2.0,84.0,22.0,raw
+d9b8907,3,turning (circle efficiency),18.2,,,,,,,,,,,,,92.0,59.0,33.0,1.0,107.0,24.6,raw
+d9b8907,3,turning on the spot (circle efficiency),18.2,,,,,,,,,,,,,95.0,62.0,33.0,1.0,106.0,16.7,raw
+d9b8907,2,benchmark (circle efficiency),18.2,,,,,,,,,,,,,92.0,71.0,21.0,1.0,82.0,12.5,raw
+d9b8907,2,turning (circle efficiency),18.2,,,,,,,,,,,,,93.0,71.0,23.0,1.0,104.0,14.4,raw
+d9b8907,2,turning on the spot (circle efficiency),18.2,,,,,,,,,,,,,94.0,70.0,23.0,0.0,104.0,14.0,raw
+d9b8907,1,benchmark (circle efficiency),18.2,,,,,,,,,,,,,89.0,76.0,13.0,7.0,69.0,4.8,raw
+d9b8907,1,turning (circle efficiency),18.2,,,,,,,,,,,,,88.0,76.0,12.0,9.0,100.0,6.4,raw
+d9b8907,1,turning on the spot (circle efficiency),18.2,,,,,,,,,,,,,87.0,72.0,15.0,11.0,100.0,5.2,raw
+6355fe1,3,benchmark (circle efficiency),18.2,,,,,,,,,,,,,85.0,41.0,44.0,13.0,78.0,19.0,raw
+6355fe1,3,turning (circle efficiency),18.2,,,,,,,,,,,,,59.0,33.0,27.0,22.0,44.0,11.0,raw
+6355fe1,3,turning on the spot (circle efficiency),18.2,,,,,,,,,,,,,95.0,52.0,44.0,3.0,43.0,16.4,raw
+6355fe1,2,benchmark (circle efficiency),18.2,,,,,,,,,,,,,84.0,63.0,20.0,9.0,42.0,19.2,raw
+6355fe1,2,turning (circle efficiency),18.2,,,,,,,,,,,,,58.0,47.0,11.0,35.0,14.0,11.7,raw
+6355fe1,2,turning on the spot (circle efficiency),18.2,,,,,,,,,,,,,93.0,70.0,23.0,5.0,40.0,15.9,raw
+6355fe1,1,benchmark (circle efficiency),18.2,,,,,,,,,,,,,69.0,60.0,9.0,25.0,8.0,4.5,raw
+6355fe1,1,turning (circle efficiency),18.2,,,,,,,,,,,,,74.0,63.0,10.0,21.0,19.0,13.1,raw
+6355fe1,1,turning on the spot (circle efficiency),18.2,,,,,,,,,,,,,85.0,72.0,12.0,11.0,29.0,11.8,raw
+34e5380,3,benchmark (circle efficiency),18.2,,,,,,,,,,,,,89.0,58.0,31.0,1.0,93.0,22.4,raw
+34e5380,3,turning (circle efficiency),18.2,,,,,,,,,,,,,91.0,59.0,32.0,1.0,96.0,23.5,raw
+34e5380,3,turning on the spot (circle efficiency),18.2,,,,,,,,,,,,,94.0,60.0,34.0,1.0,89.0,16.7,raw
+34e5380,2,benchmark (circle efficiency),18.2,,,,,,,,,,,,,89.0,69.0,20.0,3.0,92.0,14.6,raw
+34e5380,2,turning (circle efficiency),18.2,,,,,,,,,,,,,82.0,63.0,20.0,10.0,103.0,15.9,raw
+34e5380,2,turning on the spot (circle efficiency),18.2,,,,,,,,,,,,,94.0,71.0,23.0,0.0,101.0,14.1,raw
+34e5380,1,benchmark (circle efficiency),18.2,,,,,,,,,,,,,45.0,32.0,13.0,50.0,90.0,6.5,raw
+34e5380,1,turning (circle efficiency),18.2,,,,,,,,,,,,,61.0,49.0,12.0,35.0,133.0,9.0,raw
+34e5380,1,turning on the spot (circle efficiency),18.2,,,,,,,,,,,,,56.0,40.0,15.0,43.0,99.0,6.6,raw
+"trial: gentler landing, swing 54",3,benchmark (circle efficiency),18.2,,,,,,,,,,,,,90.0,59.0,31.0,2.0,85.0,23.3,raw
+"trial: gentler landing, swing 54",3,turning (circle efficiency),18.2,,,,,,,,,,,,,94.0,61.0,33.0,2.0,107.0,24.7,raw
+"trial: gentler landing, swing 54",3,turning on the spot (circle efficiency),18.2,,,,,,,,,,,,,97.0,61.0,36.0,1.0,106.0,16.7,raw
+"trial: gentler landing, swing 54",2,benchmark (circle efficiency),18.2,,,,,,,,,,,,,91.0,70.0,21.0,2.0,81.0,14.6,raw
+"trial: gentler landing, swing 54",2,turning (circle efficiency),18.2,,,,,,,,,,,,,94.0,71.0,23.0,1.0,104.0,16.8,raw
+"trial: gentler landing, swing 54",2,turning on the spot (circle efficiency),18.2,,,,,,,,,,,,,96.0,71.0,25.0,1.0,103.0,16.2,raw
+"trial: gentler landing, swing 54",1,benchmark (circle efficiency),18.2,,,,,,,,,,,,,93.0,80.0,13.0,4.0,76.0,5.8,raw
+"trial: gentler landing, swing 54",1,turning (circle efficiency),18.2,,,,,,,,,,,,,89.0,78.0,11.0,8.0,99.0,7.4,raw
+"trial: gentler landing, swing 54",1,turning on the spot (circle efficiency),18.2,,,,,,,,,,,,,90.0,75.0,15.0,9.0,97.0,6.0,raw
+"trial: gentler landing, swing 54, circle 10 cm",3,benchmark (circle efficiency),18.2,,,,,,,,,,,,,92.0,60.0,32.0,2.0,86.0,23.2,raw
+"trial: gentler landing, swing 54, circle 10 cm",3,turning (circle efficiency),18.2,,,,,,,,,,,,,95.0,63.0,32.0,2.0,105.0,24.7,raw
+"trial: gentler landing, swing 54, circle 10 cm",3,turning on the spot (circle efficiency),18.2,,,,,,,,,,,,,98.0,63.0,35.0,1.0,103.0,16.7,raw
+"trial: gentler landing, swing 54, circle 10 cm",2,benchmark (circle efficiency),18.2,,,,,,,,,,,,,92.0,70.0,22.0,2.0,85.0,16.2,raw
+"trial: gentler landing, swing 54, circle 10 cm",2,turning (circle efficiency),18.2,,,,,,,,,,,,,94.0,70.0,24.0,1.0,103.0,17.9,raw
+"trial: gentler landing, swing 54, circle 10 cm",2,turning on the spot (circle efficiency),18.2,,,,,,,,,,,,,96.0,68.0,28.0,1.0,101.0,16.6,raw
+"trial: gentler landing, swing 54, circle 10 cm",1,benchmark (circle efficiency),18.2,,,,,,,,,,,,,90.0,76.0,14.0,6.0,72.0,6.1,raw
+"trial: gentler landing, swing 54, circle 10 cm",1,turning (circle efficiency),18.2,,,,,,,,,,,,,90.0,78.0,12.0,8.0,99.0,7.9,raw
+"trial: gentler landing, swing 54, circle 10 cm",1,turning on the spot (circle efficiency),18.2,,,,,,,,,,,,,90.0,74.0,16.0,9.0,96.0,6.5,raw

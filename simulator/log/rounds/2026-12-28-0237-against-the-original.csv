@@ -1,0 +1,97 @@
+code,legs,test,height_cm,setting,value,part,knee_peak_pct,knee_p999_pct,knee_p99_pct,knee_mean_10_worst_parts_pct,parts_over_limit,hip_horizontal_p999_pct,hip_vertical_p999_pct,landing_hit_peak_Nm,landing_hit_p90_Nm,slip_cm_s,distance_cm,power_W,nearest_gap_cm,collisions,joint_jerk_p99_hipH_hipV_knee_1000deg_s3,body_speed_mean,body_speed_unit,hip_horizontal_p99_pct,hip_vertical_p99_pct,knee_load_with_landing_Nm,servo_speed_pct_hipH_hipV_knee,body_speed_low,body_speed_dip_pct,time_to_90pct_speed_ms,stop_time_ms,stop_distance_cm,top_speed_cm_s,body_acceleration_p99_cm_s2,body_jerk_p99_m_s3,knee_high_pct,knee_jerk_1000deg_s3,hip_horizontal_peak_pct,hip_horizontal_high_pct,hip_horizontal_jerk_1000deg_s3,hip_vertical_peak_pct,hip_vertical_high_pct,hip_vertical_jerk_1000deg_s3,kept
+6355fe1,3,benchmark,18.2,version,original,whole walk,107,97,85,41,1,51,143,3.9,3.21,0.5,568,37,2.66,0,563/1571/1016,,,,,,,,,,,,,,,,,,,,,,,raw
+6355fe1,3,pace,18.2,version,original,Stick 0.2,,,69,,,,,2.8,2.8,0,,36,2.66,0,,4.7,cm/s,28,105,3.4,40/78/82,,,,,,,,,,,,,,,,,raw
+6355fe1,3,pace,18.2,version,original,Stick 0.4,,,59,,,,,3,2.9,1,,36,2.66,0,,9.1,cm/s,26,102,3,52/81/96,,,,,,,,,,,,,,,,,raw
+6355fe1,3,pace,18.2,version,original,Stick 0.6,,,58,,,,,3.1,3,1,,37,2.66,0,,12.9,cm/s,26,102,3.2,71/82/96,,,,,,,,,,,,,,,,,raw
+6355fe1,3,pace,18.2,version,original,Stick 0.8,,,58,,,,,3.2,3.1,1,,37,2.66,0,,15.9,cm/s,26,103,3.7,89/83/96,,,,,,,,,,,,,,,,,raw
+6355fe1,3,pace,18.2,version,original,Stick 1,,,57,,,,,3.3,3.1,0,,37,2.66,0,,18.3,cm/s,27,104,4.1,90/83/96,,,,,,,,,,,,,,,,,raw
+6355fe1,3,long,18.2,version,original,Forward,,,,,,,,,,,,,2.66,0,,19.4,cm/s,,,,,4.2,78,,,,,,,,,,,,,,,raw
+6355fe1,3,long,18.2,version,original,Left,,,,,,,,,,,,,2.66,0,,19.4,cm/s,,,,,4.4,77,,,,,,,,,,,,,,,raw
+6355fe1,3,long,18.2,version,original,Curve left,,,,,,,,,,,,,2.66,0,,3.2,cm/s,,,,,0,99,,,,,,,,,,,,,,,raw
+6355fe1,3,long,18.2,version,original,Turn left on the spot,,,,,,,,,,,,,2.66,0,,28.8,deg/s,,,,,18.6,35,,,,,,,,,,,,,,,raw
+6355fe1,3,stick,18.2,version,original,whole walk,,,,,,,,,,,,,,,,,,,,,,,,52,52,0.1,19.5,330,161,,,,,,,,,raw
+6355fe1,3,route,18.2,version,original,whole walk,107,98,76,78,1,71,140,4.2,3.04,19.8,509,34,2.66,0,710/3031/2289,,,,,4.8,,,,,,,,,,76,2289,75,58,710,147,116,3031,raw
+6355fe1,3,sudden,18.2,version,original,whole walk,125,109,99,105,7,76,141,4.2,3.22,10,619,35,2.66,0,685/1939/1293,,,,,,,,,,,,,,,,,,,,,,,raw
+6355fe1,3,sudden2,18.2,version,original,whole walk,119,116,101,102,6,75,144,4.4,3.28,13.3,616,34,2.66,0,771/2969/1997,,,,,,,,,,,,,,,,,,,,,,,raw
+6355fe1,3,sudden3,18.2,version,original,whole walk,115,102,93,95,1,74,130,4.1,3.25,11.2,737,35,2.66,0,696/2875/2065,,,,,,,,,,,,,,,,,,,,,,,raw
+6355fe1,3,sudden4,18.2,version,original,whole walk,106,105,100,100,6,77,152,4.1,3.25,11.4,601,35,2.66,0,738/2989/1924,,,,,,,,,,,,,,,,,,,,,,,raw
+6355fe1,2,pace,18.2,version,original,Stick 0.2,,,52,,,,,2.5,2.5,1,,25,2.66,0,,4.6,cm/s,26,92,2.5,49/62/77,,,,,,,,,,,,,,,,,raw
+6355fe1,2,pace,18.2,version,original,Stick 0.4,,,50,,,,,3.2,3.2,3,,25,2.66,0,,9.1,cm/s,26,92,2.7,90/69/100,,,,,,,,,,,,,,,,,raw
+6355fe1,2,pace,18.2,version,original,Stick 0.6,,,52,,,,,3.8,3.7,14,,25,2.66,0,,12.7,cm/s,25,95,3.2,100/93/100,,,,,,,,,,,,,,,,,raw
+6355fe1,2,pace,18.2,version,original,Stick 0.8,,,50,,,,,4.3,4.2,16,,25,2.66,0,,16.2,cm/s,27,95,3.9,100/100/100,,,,,,,,,,,,,,,,,raw
+6355fe1,2,pace,18.2,version,original,Stick 1,,,50,,,,,3.9,3.7,17,,27,2.66,0,,19,cm/s,35,103,4.1,100/100/100,,,,,,,,,,,,,,,,,raw
+6355fe1,2,benchmark,18.2,version,original,whole walk,97,92,69,29,0,55,138,5.2,3.8,20.1,608,28,2.74,0,1546/3361/2364,,,,,,,,,,,,,,,,,,,,,,,raw
+6355fe1,2,route,18.2,version,original,whole walk,120,81,59,75,1,80,153,5.1,3.16,23.3,533,25,2.66,0,1637/4737/3210,,,,,4.5,,,,,,,,,,59,3210,88,53,1637,159,129,4737,raw
+6355fe1,2,stick,18.2,version,original,whole walk,,,,,,,,,,,,,,,,,,,,,,,,50,46,0.3,20,460,257,,,,,,,,,raw
+6355fe1,2,long,18.2,version,original,Forward,,,,,,,,,,,,,2.72,0,,20.5,cm/s,,,,,2.6,87,,,,,,,,,,,,,,,raw
+6355fe1,2,long,18.2,version,original,Left,,,,,,,,,,,,,2.72,0,,19.9,cm/s,,,,,1.6,92,,,,,,,,,,,,,,,raw
+6355fe1,2,long,18.2,version,original,Curve left,,,,,,,,,,,,,2.72,0,,5.1,cm/s,,,,,0.6,87,,,,,,,,,,,,,,,raw
+6355fe1,2,long,18.2,version,original,Turn left on the spot,,,,,,,,,,,,,2.72,0,,27.4,deg/s,,,,,14,49,,,,,,,,,,,,,,,raw
+6355fe1,2,sudden,18.2,version,original,whole walk,120,105,75,95,3,65,169,5,2.98,34.2,701,27,2.66,0,1908/3400/2477,,,,,,,,,,,,,,,,,,,,,,,raw
+6355fe1,2,sudden2,18.2,version,original,whole walk,138,114,79,108,5,85,171,5.3,3.33,37,719,27,2.67,0,1861/3671/2630,,,,,,,,,,,,,,,,,,,,,,,raw
+6355fe1,2,sudden3,18.2,version,original,whole walk,104,96,70,86,2,78,174,5.3,3.2,32.8,818,27,2.67,0,1916/3721/2695,,,,,,,,,,,,,,,,,,,,,,,raw
+6355fe1,2,sudden4,18.2,version,original,whole walk,132,115,85,104,4,68,175,5.6,3.4,33.4,717,28,2.66,0,1877/3541/2559,,,,,,,,,,,,,,,,,,,,,,,raw
+6355fe1,1,pace,18.2,version,original,Stick 0.2,,,62,,,,,4.2,2.5,5,,21,2.66,0,,4.2,cm/s,26,100,4.5,97/68/100,,,,,,,,,,,,,,,,,raw
+6355fe1,1,pace,18.2,version,original,Stick 0.4,,,59,,,,,4.4,3.3,41,,21,2.66,0,,6.1,cm/s,30,98,4.7,100/100/100,,,,,,,,,,,,,,,,,raw
+6355fe1,1,pace,18.2,version,original,Stick 0.6,,,59,,,,,3.3,2.3,50,,20,2.66,0,,7.1,cm/s,36,96,4.8,100/96/100,,,,,,,,,,,,,,,,,raw
+6355fe1,1,pace,18.2,version,original,Stick 0.8,,,61,,,,,2.5,1.7,62,,19,2.66,0,,5.5,cm/s,31,107,4.8,100/86/100,,,,,,,,,,,,,,,,,raw
+6355fe1,1,pace,18.2,version,original,Stick 1,,,48,,,,,2.3,1.5,66,,21,2.66,0,,4.5,cm/s,30,96,4.3,100/71/100,,,,,,,,,,,,,,,,,raw
+6355fe1,1,benchmark,18.2,version,original,whole walk,92,84,66,37,0,54,186,4,1.73,69.7,286,24,3.63,0,3082/4982/3193,,,,,,,,,,,,,,,,,,,,,,,raw
+6355fe1,1,route,18.2,version,original,whole walk,110,97,69,79,2,61,179,5.7,2.12,72.7,517,24,2.67,0,2846/4298/3286,,,,,6,,,,,,,,,,69,3286,82,48,2846,189,139,4298,raw
+6355fe1,1,long,18.2,version,original,Forward,,,,,,,,,,,,,3.63,0,,6.7,cm/s,,,,,0.1,98,,,,,,,,,,,,,,,raw
+6355fe1,1,long,18.2,version,original,Left,,,,,,,,,,,,,3.63,0,,6.9,cm/s,,,,,1.3,81,,,,,,,,,,,,,,,raw
+6355fe1,1,long,18.2,version,original,Curve left,,,,,,,,,,,,,3.63,0,,13.2,cm/s,,,,,2.4,82,,,,,,,,,,,,,,,raw
+6355fe1,1,long,18.2,version,original,Turn left on the spot,,,,,,,,,,,,,3.63,0,,4.2,cm/s,,,,,0.1,98,,,,,,,,,,,,,,,raw
+6355fe1,1,stick,18.2,version,original,whole walk,,,,,,,,,,,,,,,,,,,,,,,,40,70,1.1,3.8,387,279,,,,,,,,,raw
+6355fe1,1,sudden,18.2,version,original,whole walk,124,117,92,109,8,70,175,6,2.08,71.1,549,26,3.11,0,2643/4868/3469,,,,,,,,,,,,,,,,,,,,,,,raw
+6355fe1,1,sudden2,18.2,version,original,whole walk,113,102,77,95,3,58,170,7.1,2.05,73.5,566,26,2.76,0,2782/5064/3595,,,,,,,,,,,,,,,,,,,,,,,raw
+6355fe1,1,sudden3,18.2,version,original,whole walk,137,110,87,104,7,57,173,4.9,2.03,74.5,628,26,3.45,0,2717/4714/3571,,,,,,,,,,,,,,,,,,,,,,,raw
+6355fe1,1,sudden4,18.2,version,original,whole walk,120,109,89,106,6,68,186,8.9,2.05,70.1,578,28,2.78,0,2712/5134/3596,,,,,,,,,,,,,,,,,,,,,,,raw
+d1048fb + patch e12fa48,3,pace,18.2,version,base of this round,Stick 0.2,,,78,,,,,1.2,1.1,0,,32,4.1,0,,4.7,cm/s,31,107,3.7,25/53/52,,,,,,,,,,,,,,,,,raw
+d1048fb + patch e12fa48,3,pace,18.2,version,base of this round,Stick 0.4,,,67,,,,,1.9,1.9,0,,33,4.1,0,,9.5,cm/s,27,104,3.3,48/61/69,,,,,,,,,,,,,,,,,raw
+d1048fb + patch e12fa48,3,pace,18.2,version,base of this round,Stick 0.6,,,56,,,,,2.2,2.2,0,,35,4.1,0,,14.2,cm/s,23,103,2.7,71/69/99,,,,,,,,,,,,,,,,,raw
+d1048fb + patch e12fa48,3,pace,18.2,version,base of this round,Stick 0.8,,,57,,,,,2.4,2.3,0,,36,4.1,0,,19,cm/s,25,103,2.8,95/84/100,,,,,,,,,,,,,,,,,raw
+d1048fb + patch e12fa48,3,pace,18.2,version,base of this round,Stick 1,,,72,,,,,2.4,2.3,1,,38,4.1,0,,23.7,cm/s,31,106,3.6,100/86/100,,,,,,,,,,,,,,,,,raw
+d1048fb + patch e12fa48,3,benchmark,18.2,version,base of this round,whole walk,105,101,92,39,1,44,149,4,2.43,2,709,38,3.84,0,527/724/749,,,,,,,,,,,,,,,,,,,,,,,raw
+d1048fb + patch e12fa48,3,route,18.2,version,base of this round,whole walk,100,92,74,72,0,37,111,2.6,2.12,0.3,683,33,3.68,0,446/409/458,,,,,3.7,,,,,,,,,,74,458,44,31,446,113,106,409,raw
+d1048fb + patch e12fa48,3,long,18.2,version,base of this round,Forward,,,,,,,,,,,,,3.81,0,,24.9,cm/s,,,,,24.3,3,,,,,,,,,,,,,,,raw
+d1048fb + patch e12fa48,3,long,18.2,version,base of this round,Left,,,,,,,,,,,,,3.81,0,,24.8,cm/s,,,,,23.7,4,,,,,,,,,,,,,,,raw
+d1048fb + patch e12fa48,3,long,18.2,version,base of this round,Curve left,,,,,,,,,,,,,3.81,0,,14.9,cm/s,,,,,14.3,4,,,,,,,,,,,,,,,raw
+d1048fb + patch e12fa48,3,long,18.2,version,base of this round,Turn left on the spot,,,,,,,,,,,,,3.81,0,,30,deg/s,,,,,29.3,2,,,,,,,,,,,,,,,raw
+d1048fb + patch e12fa48,3,stick,18.2,version,base of this round,whole walk,,,,,,,,,,,,,,,,,,,,,,,,204,232,3.4,25,164,20,,,,,,,,,raw
+d1048fb + patch e12fa48,3,sudden,18.2,version,base of this round,whole walk,106,106,92,93,2,43,110,3.1,2.38,0.5,820,35,3.58,0,422/518/536,,,,,,,,,,,,,,,,,,,,,,,raw
+d1048fb + patch e12fa48,3,sudden2,18.2,version,base of this round,whole walk,114,112,87,93,2,46,113,4.1,2.29,0.7,840,34,3.67,0,523/445/522,,,,,,,,,,,,,,,,,,,,,,,raw
+d1048fb + patch e12fa48,3,sudden3,18.2,version,base of this round,whole walk,108,101,93,97,4,45,113,3.2,2.32,0.4,974,35,3.71,0,486/508/555,,,,,,,,,,,,,,,,,,,,,,,raw
+d1048fb + patch e12fa48,3,sudden4,18.2,version,base of this round,whole walk,113,111,88,93,1,51,112,3,2.31,0.5,860,35,3.63,0,521/496/583,,,,,,,,,,,,,,,,,,,,,,,raw
+d1048fb + patch e12fa48,2,pace,18.2,version,base of this round,Stick 0.2,,,46,,,,,2.1,1.3,0,,29,4.07,0,,2.4,cm/s,27,125,2.2,87/56/99,,,,,,,,,,,,,,,,,raw
+d1048fb + patch e12fa48,2,pace,18.2,version,base of this round,Stick 0.4,,,44,,,,,1.5,1.5,0,,29,4.07,0,,4.7,cm/s,25,112,2.1,36/56/60,,,,,,,,,,,,,,,,,raw
+d1048fb + patch e12fa48,2,pace,18.2,version,base of this round,Stick 0.6,,,47,,,,,1.8,1.7,0,,30,4.07,0,,7.1,cm/s,25,107,2.2,53/63/76,,,,,,,,,,,,,,,,,raw
+d1048fb + patch e12fa48,2,pace,18.2,version,base of this round,Stick 0.8,,,47,,,,,1.9,1.8,0,,31,4.07,0,,9.5,cm/s,24,105,2.2,71/69/99,,,,,,,,,,,,,,,,,raw
+d1048fb + patch e12fa48,2,pace,18.2,version,base of this round,Stick 1,,,48,,,,,2,1.9,0,,32,4.07,0,,11.9,cm/s,26,109,2.3,94/80/100,,,,,,,,,,,,,,,,,raw
+d1048fb + patch e12fa48,2,route,18.2,version,base of this round,whole walk,61,57,53,51,0,34,134,2.1,1.7,0.3,338,28,4,0,269/308/297,,,,,2.5,,,,,,,,,,53,297,36,29,269,136,126,308,raw
+d1048fb + patch e12fa48,2,benchmark,18.2,version,base of this round,whole walk,74,74,69,32,0,38,147,2.9,2.09,0.3,351,32,4,0,273/405/411,,,,,,,,,,,,,,,,,,,,,,,raw
+d1048fb + patch e12fa48,2,long,18.2,version,base of this round,Forward,,,,,,,,,,,,,3.94,0,,12.5,cm/s,,,,,12.3,2,,,,,,,,,,,,,,,raw
+d1048fb + patch e12fa48,2,long,18.2,version,base of this round,Left,,,,,,,,,,,,,3.94,0,,12.5,cm/s,,,,,12.3,2,,,,,,,,,,,,,,,raw
+d1048fb + patch e12fa48,2,long,18.2,version,base of this round,Curve left,,,,,,,,,,,,,3.94,0,,7.5,cm/s,,,,,7.3,2,,,,,,,,,,,,,,,raw
+d1048fb + patch e12fa48,2,long,18.2,version,base of this round,Turn left on the spot,,,,,,,,,,,,,3.94,0,,22.4,deg/s,,,,,21.9,2,,,,,,,,,,,,,,,raw
+d1048fb + patch e12fa48,2,stick,18.2,version,base of this round,whole walk,,,,,,,,,,,,,,,,,,,,,,,,154,206,1.5,12.5,94,15,,,,,,,,,raw
+d1048fb + patch e12fa48,2,sudden,18.2,version,base of this round,whole walk,77,76,64,65,0,32,137,2.5,2.03,0.2,367,30,4,0,310/340/354,,,,,,,,,,,,,,,,,,,,,,,raw
+d1048fb + patch e12fa48,2,sudden2,18.2,version,base of this round,whole walk,74,73,62,62,0,31,129,2.4,1.9,0.3,385,29,3.97,0,331/362/363,,,,,,,,,,,,,,,,,,,,,,,raw
+d1048fb + patch e12fa48,2,sudden3,18.2,version,base of this round,whole walk,75,71,60,63,0,31,134,2.4,1.97,0.3,472,29,4,0,287/339/360,,,,,,,,,,,,,,,,,,,,,,,raw
+d1048fb + patch e12fa48,2,sudden4,18.2,version,base of this round,whole walk,79,76,67,65,0,34,128,2.4,1.91,0.3,394,29,4,0,278/344/382,,,,,,,,,,,,,,,,,,,,,,,raw
+d1048fb + patch e12fa48,1,pace,18.2,version,base of this round,Stick 0.2,,,51,,,,,2.5,1.7,0,,18,4.07,0,,0.9,cm/s,25,94,2.5,100/48/100,,,,,,,,,,,,,,,,,raw
+d1048fb + patch e12fa48,1,pace,18.2,version,base of this round,Stick 0.4,,,52,,,,,2.5,1.8,0,,21,4.07,0,,1.9,cm/s,27,109,2.5,88/58/100,,,,,,,,,,,,,,,,,raw
+d1048fb + patch e12fa48,1,pace,18.2,version,base of this round,Stick 0.6,,,33,,,,,1.8,1.7,0,,26,4.07,0,,2.8,cm/s,19,129,1.7,100/53/99,,,,,,,,,,,,,,,,,raw
+d1048fb + patch e12fa48,1,pace,18.2,version,base of this round,Stick 0.8,,,33,,,,,2.2,2,0,,25,4.07,0,,3.7,cm/s,19,112,1.8,100/69/80,,,,,,,,,,,,,,,,,raw
+d1048fb + patch e12fa48,1,pace,18.2,version,base of this round,Stick 1,,,56,,,,,2.1,2.1,0,,25,4.07,0,,4.4,cm/s,36,118,2.7,100/70/100,,,,,,,,,,,,,,,,,raw
+d1048fb + patch e12fa48,1,benchmark,18.2,version,base of this round,whole walk,69,68,61,26,0,26,150,2.6,2.14,0.3,134,29,4,0,218/266/261,,,,,,,,,,,,,,,,,,,,,,,raw
+d1048fb + patch e12fa48,1,long,18.2,version,base of this round,Forward,,,,,,,,,,,,,4,0,,5,cm/s,,,,,4.8,4,,,,,,,,,,,,,,,raw
+d1048fb + patch e12fa48,1,long,18.2,version,base of this round,Left,,,,,,,,,,,,,4,0,,5,cm/s,,,,,4.7,5,,,,,,,,,,,,,,,raw
+d1048fb + patch e12fa48,1,long,18.2,version,base of this round,Curve left,,,,,,,,,,,,,4,0,,3,cm/s,,,,,2.8,6,,,,,,,,,,,,,,,raw
+d1048fb + patch e12fa48,1,long,18.2,version,base of this round,Turn left on the spot,,,,,,,,,,,,,4,0,,8.9,deg/s,,,,,8.7,3,,,,,,,,,,,,,,,raw
+d1048fb + patch e12fa48,1,route,18.2,version,base of this round,whole walk,59,56,52,43,0,35,130,2.4,1.89,0.3,125,25,4.01,0,294/259/234,,,,,2.5,,,,,,,,,,52,234,36,33,294,130,126,259,raw
+d1048fb + patch e12fa48,1,stick,18.2,version,base of this round,whole walk,,,,,,,,,,,,,,,,,,,,,,,,104,190,0.2,4.1,38,9,,,,,,,,,raw
+d1048fb + patch e12fa48,1,sudden,18.2,version,base of this round,whole walk,80,79,76,66,0,37,153,2.4,2.2,0.3,147,27,4,0,234/271/267,,,,,,,,,,,,,,,,,,,,,,,raw
+d1048fb + patch e12fa48,1,sudden2,18.2,version,base of this round,whole walk,79,79,69,63,0,30,162,2.4,1.97,0.3,165,28,4,0,230/271/293,,,,,,,,,,,,,,,,,,,,,,,raw
+d1048fb + patch e12fa48,1,sudden4,18.2,version,base of this round,whole walk,77,76,74,56,0,36,173,2.8,1.98,0.3,165,29,4.01,0,238/276/263,,,,,,,,,,,,,,,,,,,,,,,raw
+d1048fb + patch e12fa48,1,sudden3,18.2,version,base of this round,whole walk,60,59,52,52,0,32,151,2.7,2.04,0.3,197,26,3.96,0,271/278/271,,,,,,,,,,,,,,,,,,,,,,,raw

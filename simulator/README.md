@@ -66,3 +66,5 @@ stands still. `/dashboard.html` shows the results per round, from `web/results.j
 runs the larger set of conditions, as a check before code is proposed.
 
 What is still being worked on is in `ONGOING-IMPROVEMENTS.md`.
+
+Every test round, with its figures and what was decided, is kept in [`log/`](log/README.md).

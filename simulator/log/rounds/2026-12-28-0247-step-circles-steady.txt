@@ -1,0 +1,75 @@
+new06 c0
+   Stick 0.2 v=4.9 p99=26 p99start=36 win=26 38 26 26 29 25 27 26 26 peakOff=3.3 peakR=29.2 peakN=30 farLoaded=5.9 stepsPerMin=20 hit=0.6
+   Stick 0.4 v=9.9 p99=26 p99start=33 win=35 27 29 26 27 26 26 27 26 peakOff=3.4 peakR=29.1 peakN=29 farLoaded=6.3 stepsPerMin=37 hit=1.1
+   Stick 0.6 v=15 p99=27 p99start=31 win=33 30 28 28 27 27 28 28 28 peakOff=3.6 peakR=29 peakN=29 farLoaded=6.7 stepsPerMin=47 hit=1.2
+   Stick 1 v=21.6 p99=34 p99start=36 win=42 35 34 35 35 35 35 35 35 peakOff=5.2 peakR=27.6 peakN=31 farLoaded=7.2 stepsPerMin=60 hit=1.3
+new08 c0
+   Stick 0.2 v=4.9 p99=37 p99start=52 win=33 54 37 28 35 40 36 37 36 peakOff=4.6 peakR=28.1 peakN=32 farLoaded=7.9 stepsPerMin=17 hit=0.8
+   Stick 0.4 v=9.9 p99=36 p99start=46 win=39 48 35 39 36 36 36 36 36 peakOff=4.5 peakR=28.2 peakN=31 farLoaded=8.3 stepsPerMin=30 hit=1.4
+   Stick 0.6 v=15 p99=35 p99start=53 win=58 35 39 36 35 35 36 36 36 peakOff=4.5 peakR=28.2 peakN=30 farLoaded=8.7 stepsPerMin=37 hit=1.6
+   Stick 1 v=24.3 p99=52 p99start=52 win=54 52 52 52 52 52 52 52 52 peakOff=7 peakR=26.2 peakN=33 farLoaded=9.4 stepsPerMin=50 hit=1.8
+new10 c0
+   Stick 0.2 v=5 p99=49 p99start=70 win=41 41 71 50 36 46 53 48 49 peakOff=5.9 peakR=27 peakN=34 farLoaded=9.9 stepsPerMin=13 hit=1
+   Stick 0.4 v=9.9 p99=47 p99start=78 win=81 63 38 52 44 47 46 46 45 peakOff=5.7 peakR=27.2 peakN=33 farLoaded=10.3 stepsPerMin=23 hit=1.7
+   Stick 0.6 v=15 p99=45 p99start=53 win=57 47 48 45 46 45 44 46 46 peakOff=5.5 peakR=27.4 peakN=32 farLoaded=10.7 stepsPerMin=30 hit=2
+   Stick 1 v=24.6 p99=69 p99start=70 win=72 70 70 70 70 70 70 69 69 peakOff=8.7 peakR=24.8 peakN=36 farLoaded=11.3 stepsPerMin=40 hit=2.3
+new12 c0
+   Stick 0.2 v=5 p99=55 p99start=78 win=50 60 80 50 41 38 60 52 54 peakOff=6.5 peakR=26.6 peakN=35 farLoaded=10.9 stepsPerMin=13 hit=1.2
+   Stick 0.4 v=10 p99=53 p99start=88 win=91 70 40 58 55 48 53 51 50 peakOff=6.3 peakR=26.7 peakN=34 farLoaded=11.3 stepsPerMin=20 hit=1.9
+   Stick 0.6 v=15 p99=49 p99start=58 win=59 61 49 52 51 50 49 50 50 peakOff=6 peakR=26.9 peakN=33 farLoaded=11.8 stepsPerMin=30 hit=2.2
+   Stick 1 v=24.9 p99=72 p99start=71 win=70 74 72 71 74 74 72 74 72 peakOff=8.9 peakR=24.7 peakN=36 farLoaded=12.5 stepsPerMin=40 hit=2.3
+orig c0
+   Stick 0.2 v=4.9 p99=58 p99start=77 win=78 75 50 61 53 57 58 58 58 peakOff=6.7 peakR=26.4 peakN=35 farLoaded=9 stepsPerMin=10 hit=2.8
+   Stick 0.4 v=9.6 p99=58 p99start=76 win=79 51 62 59 57 60 59 59 59 peakOff=6.4 peakR=26.7 peakN=35 farLoaded=9 stepsPerMin=20 hit=2.9
+   Stick 0.6 v=13.5 p99=57 p99start=76 win=79 59 58 58 58 58 58 58 58 peakOff=6.2 peakR=26.8 peakN=35 farLoaded=9.1 stepsPerMin=30 hit=2.9
+   Stick 1 v=19.5 p99=55 p99start=74 win=84 58 56 57 56 56 56 56 56 peakOff=6 peakR=26.9 peakN=35 farLoaded=9.1 stepsPerMin=40 hit=3.1
+new06 c1
+   Stick 0.2 v=2.5 p99=25 p99start=25 win=18 17 25 27 23 16 24 25 24 peakOff=4.6 peakR=28.1 peakN=22 farLoaded=5.7 stepsPerMin=10 hit=0.6
+   Stick 0.4 v=5 p99=24 p99start=25 win=24 26 24 24 25 25 24 25 25 peakOff=4.6 peakR=28.1 peakN=22 farLoaded=6 stepsPerMin=23 hit=0.8
+   Stick 0.6 v=7.5 p99=25 p99start=26 win=27 26 24 26 26 24 26 25 25 peakOff=4.7 peakR=28 peakN=21 farLoaded=6.2 stepsPerMin=30 hit=1
+   Stick 1 v=11.4 p99=28 p99start=28 win=30 28 29 29 28 29 29 29 29 peakOff=5.8 peakR=27.1 peakN=21 farLoaded=6.6 stepsPerMin=40 hit=1.1
+new08 c1
+   Stick 0.2 v=2.5 p99=35 p99start=34 win=25 23 35 30 20 38 30 32 25 peakOff=6.4 peakR=26.6 peakN=23 farLoaded=7.7 stepsPerMin=7 hit=0.8
+   Stick 0.4 v=5 p99=33 p99start=36 win=33 36 28 33 32 33 33 34 33 peakOff=6.1 peakR=26.9 peakN=22 farLoaded=8 stepsPerMin=17 hit=1.1
+   Stick 0.6 v=7.5 p99=33 p99start=34 win=32 32 36 31 32 34 33 34 34 peakOff=6.2 peakR=26.8 peakN=22 farLoaded=8.1 stepsPerMin=23 hit=1.3
+   Stick 1 v=12.5 p99=38 p99start=38 win=39 38 39 38 38 38 39 39 39 peakOff=7.4 peakR=25.9 peakN=22 farLoaded=8.6 stepsPerMin=33 hit=1.4
+new10 c1
+   Stick 0.2 v=2.5 p99=45 p99start=31 win=20 31 27 43 33 18 48 33 41 peakOff=8.5 peakR=25 peakN=23 farLoaded=9.7 stepsPerMin=7 hit=1
+   Stick 0.4 v=5 p99=43 p99start=41 win=29 42 37 45 38 41 39 43 42 peakOff=7.9 peakR=25.5 peakN=23 farLoaded=9.9 stepsPerMin=13 hit=1.4
+   Stick 0.6 v=7.5 p99=42 p99start=40 win=41 36 40 44 39 42 42 43 42 peakOff=7.8 peakR=25.5 peakN=23 farLoaded=10.2 stepsPerMin=17 hit=1.6
+   Stick 1 v=12.5 p99=47 p99start=45 win=43 45 48 47 48 48 47 47 47 peakOff=9.1 peakR=24.6 peakN=23 farLoaded=10.6 stepsPerMin=27 hit=1.8
+new12 c1
+   Stick 0.2 v=2.5 p99=50 p99start=34 win=22 34 33 47 44 28 51 42 46 peakOff=9.4 peakR=24.3 peakN=23 farLoaded=10.8 stepsPerMin=7 hit=1.1
+   Stick 0.4 v=5 p99=46 p99start=48 win=48 29 48 33 47 45 47 47 43 peakOff=8.4 peakR=25.1 peakN=24 farLoaded=11 stepsPerMin=10 hit=1.5
+   Stick 0.6 v=7.5 p99=46 p99start=48 win=46 49 36 45 35 46 46 46 47 peakOff=8.6 peakR=24.9 peakN=23 farLoaded=11.2 stepsPerMin=17 hit=1.7
+   Stick 1 v=12.5 p99=47 p99start=52 win=54 51 47 46 48 48 49 47 49 peakOff=9.3 peakR=24.4 peakN=23 farLoaded=11.7 stepsPerMin=23 hit=2
+orig c1
+   Stick 0.2 v=4.9 p99=52 p99start=53 win=49 46 54 41 46 53 46 53 53 peakOff=8.7 peakR=24.9 peakN=26 farLoaded=9.6 stepsPerMin=20 hit=2.5
+   Stick 0.4 v=9.6 p99=50 p99start=50 win=42 51 44 50 50 49 50 50 50 peakOff=8.3 peakR=25.1 peakN=25 farLoaded=9.6 stepsPerMin=43 hit=3.3
+   Stick 0.6 v=13.4 p99=54 p99start=54 win=55 54 55 54 55 54 55 55 55 peakOff=8.2 peakR=25.2 peakN=25 farLoaded=9.8 stepsPerMin=60 hit=3.6
+   Stick 1 v=20 p99=50 p99start=49 win=48 51 51 51 51 48 51 51 51 peakOff=6.8 peakR=26.3 peakN=23 farLoaded=9.9 stepsPerMin=103 hit=3.7
+new06 c2
+   Stick 0.2 v=1 p99=17 p99start=21 win=17 21 17 16 17 16 14 17 17 peakOff=5.3 peakR=27.5 peakN=14 farLoaded=5.6 stepsPerMin=3 hit=0.3
+   Stick 0.4 v=2 p99=17 p99start=21 win=22 17 17 13 17 17 18 17 17 peakOff=5.4 peakR=27.5 peakN=13 farLoaded=5.9 stepsPerMin=7 hit=0.7
+   Stick 0.6 v=3 p99=18 p99start=19 win=20 16 19 18 19 18 18 19 19 peakOff=5.8 peakR=27.1 peakN=14 farLoaded=6 stepsPerMin=13 hit=0.9
+   Stick 1 v=4.7 p99=19 p99start=32 win=34 22 19 19 19 19 19 19 19 peakOff=6.1 peakR=26.9 peakN=14 farLoaded=6.4 stepsPerMin=20 hit=1.1
+new08 c2
+   Stick 0.2 v=1 p99=23 p99start=30 win=24 31 25 23 22 12 23 20 23 peakOff=7.3 peakR=25.9 peakN=14 farLoaded=8 stepsPerMin=7 hit=1
+   Stick 0.4 v=2 p99=23 p99start=31 win=32 31 20 23 17 23 23 23 22 peakOff=7.2 peakR=26 peakN=14 farLoaded=7.7 stepsPerMin=7 hit=1
+   Stick 0.6 v=3 p99=24 p99start=24 win=23 24 23 24 23 24 24 24 24 peakOff=7.6 peakR=25.7 peakN=14 farLoaded=8 stepsPerMin=10 hit=1.3
+   Stick 1 v=5 p99=24 p99start=41 win=42 31 22 24 24 24 24 24 24 peakOff=7.8 peakR=25.5 peakN=14 farLoaded=8 stepsPerMin=17 hit=1.5
+new10 c2
+   Stick 0.2 v=1 p99=28 p99start=40 win=27 31 40 27 27 26 28 28 24 peakOff=9.1 peakR=24.5 peakN=14 farLoaded=10 stepsPerMin=3 hit=1.2
+   Stick 0.4 v=2 p99=28 p99start=40 win=29 40 26 19 28 21 29 29 25 peakOff=9.2 peakR=24.5 peakN=14 farLoaded=9.7 stepsPerMin=7 hit=1.3
+   Stick 0.6 v=3 p99=28 p99start=30 win=28 30 24 27 25 29 28 29 28 peakOff=9.2 peakR=24.4 peakN=14 farLoaded=9.9 stepsPerMin=10 hit=1.6
+   Stick 1 v=5 p99=29 p99start=33 win=32 34 26 29 29 29 29 29 29 peakOff=9.7 peakR=24.1 peakN=14 farLoaded=10.1 stepsPerMin=13 hit=1.8
+new12 c2
+   Stick 0.2 v=1 p99=32 p99start=51 win=8 37 51 33 31 29 17 32 24 peakOff=9.9 peakR=23.9 peakN=15 farLoaded=11 stepsPerMin=3 hit=0.6
+   Stick 0.4 v=2 p99=31 p99start=32 win=17 32 27 31 30 21 31 30 29 peakOff=10.2 peakR=23.7 peakN=14 farLoaded=10.8 stepsPerMin=7 hit=1.4
+   Stick 0.6 v=3 p99=31 p99start=44 win=44 45 29 32 22 30 31 31 31 peakOff=10.2 peakR=23.8 peakN=14 farLoaded=11 stepsPerMin=7 hit=1.7
+   Stick 1 v=5 p99=31 p99start=51 win=47 52 31 32 30 30 31 32 32 peakOff=10.6 peakR=23.4 peakN=14 farLoaded=11.3 stepsPerMin=13 hit=2
+orig c2
+   Stick 0.2 v=2.6 p99=61 p99start=56 win=46 57 56 62 64 64 61 58 58 peakOff=9.2 peakR=24.4 peakN=28 farLoaded=10 stepsPerMin=147 hit=1.8
+   Stick 0.4 v=5.4 p99=53 p99start=62 win=58 63 64 57 54 54 54 54 54 peakOff=7.2 peakR=26 peakN=29 farLoaded=10.2 stepsPerMin=177 hit=1.9
+   Stick 0.6 v=6.7 p99=53 p99start=59 win=65 60 56 53 53 53 53 53 53 peakOff=6.3 peakR=26.8 peakN=29 farLoaded=10.4 stepsPerMin=180 hit=1.9
+   Stick 1 v=4.2 p99=51 p99start=62 win=66 63 51 51 51 51 51 51 51 peakOff=8.4 peakR=25.1 peakN=20 farLoaded=10 stepsPerMin=180 hit=1.4

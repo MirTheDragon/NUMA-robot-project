@@ -1,0 +1,22 @@
+code,legs,test,height_cm,setting,value,knee_99_pct,hip_vertical_99_pct,hip_horizontal_99_pct,knee_jolt_Nm_s,hip_vertical_jolt_Nm_s,hip_horizontal_jolt_Nm_s,knee_pulses,hip_vertical_pulses,hip_horizontal_pulses,worst_hip_vertical_pct,worst_knee_pct,kept
+6355fe1,3,"16 standard tests, average",,,,60,125,49,82,153,70,,,,,,summary
+34e5380,3,"16 standard tests, average",,,,50,117,29,44,90,32,,,,,,summary
+"round 3, unfinished",3,"16 standard tests, average",,,,51,126,29,49,91,35,,,,,,summary
+6355fe1,2,"16 standard tests, average",,,,100,154,53,162,214,125,,,,,,summary
+34e5380,2,"16 standard tests, average",,,,53,128,27,37,71,27,,,,,,summary
+"round 3, unfinished",2,"16 standard tests, average",,,,49,113,25,31,70,23,,,,,,summary
+6355fe1,1,"16 standard tests, average",,,,92,163,58,177,271,166,,,,,,summary
+34e5380,1,"16 standard tests, average",,,,67,137,31,31,61,22,,,,,,summary
+"round 3, unfinished",1,"16 standard tests, average",,,,47,133,21,23,54,15,,,,,,summary
+6355fe1,3,"turning, average",,,,80,103,50,,,,,,,,,summary
+34e5380,3,"turning, average",,,,35,88,21,,,,,,,,,summary
+"round 3, unfinished",3,"turning, average",,,,35,88,23,,,,,,,,,summary
+6355fe1,2,"turning, average",,,,65,150,50,,,,,,,,,summary
+34e5380,2,"turning, average",,,,33,78,20,,,,,,,,,summary
+"round 3, unfinished",2,"turning, average",,,,32,79,18,,,,,,,,,summary
+6355fe1,1,"turning, average",,,,72,163,54,,,,,,,,,summary
+34e5380,1,"turning, average",,,,40,103,31,,,,,,,,,summary
+"round 3, unfinished",1,"turning, average",,,,38,99,21,,,,,,,,,summary
+6355fe1,,all tests and turns together,,,,,,,,,,20,1049,20,196,194,summary
+34e5380,,all tests and turns together,,,,,,,,,,1,241,0,191,134,summary
+"round 3, unfinished",,all tests and turns together,,,,,,,,,,0,243,0,192,80,summary

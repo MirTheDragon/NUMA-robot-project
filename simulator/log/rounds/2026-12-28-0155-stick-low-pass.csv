@@ -1,0 +1,155 @@
+code,legs,test,height_cm,setting,value,part,knee_peak_pct,knee_p999_pct,knee_p99_pct,knee_mean_10_worst_parts_pct,parts_over_limit,hip_horizontal_p999_pct,hip_vertical_p999_pct,landing_hit_peak_Nm,landing_hit_p90_Nm,slip_cm_s,distance_cm,power_W,nearest_gap_cm,collisions,joint_jerk_p99_hipH_hipV_knee_1000deg_s3,time_to_90pct_speed_ms,stop_time_ms,stop_distance_cm,top_speed_cm_s,body_acceleration_p99_cm_s2,body_jerk_p99_m_s3,kept
+d1048fb + patch a26a6d5,3,sudden4,18.2,"stick low-pass, speeding up / slowing down",none,whole walk,129,128,109,106,6,57,113,2.9,2.3,0.3,866,35,3.53,0,474/521/546,,,,,,,raw
+d1048fb + patch a26a6d5,3,sudden3,18.2,"stick low-pass, speeding up / slowing down",none,whole walk,173,169,92,103,3,60,110,2.8,2.3,0.3,998,35,3.76,0,516/506/534,,,,,,,raw
+d1048fb + patch a26a6d5,3,sudden2,18.2,"stick low-pass, speeding up / slowing down",none,whole walk,129,124,86,90,1,45,113,3.2,2.31,0.5,848,34,3.59,0,519/467/546,,,,,,,raw
+d1048fb + patch a26a6d5,3,sudden,18.2,"stick low-pass, speeding up / slowing down",none,whole walk,119,110,92,93,2,50,111,2.7,2.34,0.3,821,35,3.78,0,481/513/552,,,,,,,raw
+d1048fb + patch a26a6d5,3,stick,18.2,"stick low-pass, speeding up / slowing down",none,whole walk,,,,,,,,,,,,,,,,204,206,3,24.9,175,20,raw
+d1048fb + patch a26a6d5,3,route,18.2,"stick low-pass, speeding up / slowing down",none,whole walk,101,94,74,72,1,37,110,2.6,2.13,0.3,681,33,3.68,0,449/411/458,,,,,,,raw
+d1048fb + patch a26a6d5,2,sudden,18.2,"stick low-pass, speeding up / slowing down",none,whole walk,74,71,60,64,0,31,133,2.7,2.12,0.3,380,29,3.93,0,275/339/389,,,,,,,raw
+d1048fb + patch a26a6d5,2,sudden2,18.2,"stick low-pass, speeding up / slowing down",none,whole walk,72,70,64,64,0,37,130,2.5,1.95,0.3,384,29,4,0,281/356/360,,,,,,,raw
+d1048fb + patch a26a6d5,2,stick,18.2,"stick low-pass, speeding up / slowing down",none,whole walk,,,,,,,,,,,,,,,,154,152,1.1,12.5,112,15,raw
+d1048fb + patch a26a6d5,2,route,18.2,"stick low-pass, speeding up / slowing down",none,whole walk,56,55,51,49,0,34,129,2.1,1.75,0.3,339,27,3.95,0,262/309/294,,,,,,,raw
+d1048fb + patch a26a6d5,1,sudden,18.2,"stick low-pass, speeding up / slowing down",none,whole walk,69,69,63,57,0,35,142,2.6,1.96,0.3,159,26,4,0,246/276/280,,,,,,,raw
+d1048fb + patch a26a6d5,1,sudden2,18.2,"stick low-pass, speeding up / slowing down",none,whole walk,76,75,67,68,0,47,167,2.6,2.06,0.3,160,26,3.99,0,246/279/274,,,,,,,raw
+d1048fb + patch a26a6d5,1,stick,18.2,"stick low-pass, speeding up / slowing down",none,whole walk,,,,,,,,,,,,,,,,92,58,0,4,43,10,raw
+d1048fb + patch a26a6d5,1,route,18.2,"stick low-pass, speeding up / slowing down",none,whole walk,66,62,51,47,0,35,142,2.6,1.95,0.3,128,24,3.98,0,263/254/236,,,,,,,raw
+d1048fb + patch e09e53c,3,sudden4,18.2,"stick low-pass, speeding up / slowing down",50 ms,whole walk,139,138,109,101,3,60,113,3,2.36,0.4,856,35,3.71,0,455/582/584,,,,,,,raw
+d1048fb + patch e09e53c,3,sudden,18.2,"stick low-pass, speeding up / slowing down",50 ms,whole walk,112,112,90,92,1,52,111,3,2.4,0.4,811,35,3.87,0,421/512/529,,,,,,,raw
+d1048fb + patch e09e53c,3,sudden2,18.2,"stick low-pass, speeding up / slowing down",50 ms,whole walk,128,128,106,101,3,57,113,3.3,2.31,0.7,848,34,3.45,0,455/529/536,,,,,,,raw
+d1048fb + patch e09e53c,3,sudden3,18.2,"stick low-pass, speeding up / slowing down",50 ms,whole walk,111,105,89,94,1,60,111,3.2,2.32,0.4,993,35,3.78,0,481/518/542,,,,,,,raw
+d1048fb + patch e09e53c,3,stick,18.2,"stick low-pass, speeding up / slowing down",50 ms,whole walk,,,,,,,,,,,,,,,,206,212,3.1,25,174,18,raw
+d1048fb + patch e09e53c,3,route,18.2,"stick low-pass, speeding up / slowing down",50 ms,whole walk,100,94,74,72,0,36,110,2.6,2.13,0.3,682,33,3.7,0,440/405/464,,,,,,,raw
+d1048fb + patch e09e53c,2,sudden,18.2,"stick low-pass, speeding up / slowing down",50 ms,whole walk,78,77,60,63,0,39,132,2.4,2.05,0.3,372,29,4,0,278/338/365,,,,,,,raw
+d1048fb + patch e09e53c,2,sudden2,18.2,"stick low-pass, speeding up / slowing down",50 ms,whole walk,77,77,63,63,0,33,128,2.6,1.92,0.2,382,29,4,0,275/344/365,,,,,,,raw
+d1048fb + patch e09e53c,2,stick,18.2,"stick low-pass, speeding up / slowing down",50 ms,whole walk,,,,,,,,,,,,,,,,168,172,1.2,12.5,108,14,raw
+d1048fb + patch e09e53c,2,route,18.2,"stick low-pass, speeding up / slowing down",50 ms,whole walk,63,59,51,49,0,29,129,2.1,1.75,0.3,339,27,3.96,0,265/312/303,,,,,,,raw
+d1048fb + patch e09e53c,1,sudden,18.2,"stick low-pass, speeding up / slowing down",50 ms,whole walk,85,83,72,68,0,37,154,2.5,2.06,0.3,154,26,3.98,0,222/283/288,,,,,,,raw
+d1048fb + patch e09e53c,1,sudden2,18.2,"stick low-pass, speeding up / slowing down",50 ms,whole walk,79,77,63,60,0,36,151,2.4,1.83,0.3,166,28,4,0,245/269/264,,,,,,,raw
+d1048fb + patch e09e53c,1,stick,18.2,"stick low-pass, speeding up / slowing down",50 ms,whole walk,,,,,,,,,,,,,,,,110,148,0.1,4.1,37,9,raw
+d1048fb + patch e09e53c,1,route,18.2,"stick low-pass, speeding up / slowing down",50 ms,whole walk,67,67,53,44,0,40,127,2.4,1.81,0.3,126,25,3.98,0,240/257/230,,,,,,,raw
+d1048fb + patch 9953499,3,sudden,18.2,"stick low-pass, speeding up / slowing down",80 ms,whole walk,116,111,96,94,2,49,110,3,2.38,0.4,819,35,3.81,0,459/503/515,,,,,,,raw
+d1048fb + patch 9953499,3,sudden2,18.2,"stick low-pass, speeding up / slowing down",80 ms,whole walk,116,114,91,97,2,55,110,2.9,2.31,0.4,847,35,3.56,0,493/508/543,,,,,,,raw
+d1048fb + patch 9953499,3,sudden3,18.2,"stick low-pass, speeding up / slowing down",80 ms,whole walk,114,112,94,95,1,45,113,2.9,2.34,0.4,986,36,3.69,0,458/498/541,,,,,,,raw
+d1048fb + patch 9953499,3,sudden4,18.2,"stick low-pass, speeding up / slowing down",80 ms,whole walk,131,130,104,101,4,51,111,3,2.3,0.4,860,35,3.78,0,442/562/562,,,,,,,raw
+d1048fb + patch 9953499,3,stick,18.2,"stick low-pass, speeding up / slowing down",80 ms,whole walk,,,,,,,,,,,,,,,,238,238,3.4,24.9,169,18,raw
+d1048fb + patch 9953499,3,route,18.2,"stick low-pass, speeding up / slowing down",80 ms,whole walk,100,95,76,72,0,35,110,2.7,2.14,0.3,679,34,3.6,0,453/410/458,,,,,,,raw
+d1048fb + patch 9953499,2,sudden,18.2,"stick low-pass, speeding up / slowing down",80 ms,whole walk,68,66,59,60,0,31,137,2.4,1.96,0.3,377,30,4,0,303/335/349,,,,,,,raw
+d1048fb + patch 9953499,2,sudden2,18.2,"stick low-pass, speeding up / slowing down",80 ms,whole walk,62,61,58,59,0,34,129,2.4,1.9,0.2,387,29,4,0,331/345/344,,,,,,,raw
+d1048fb + patch 9953499,2,route,18.2,"stick low-pass, speeding up / slowing down",80 ms,whole walk,56,55,51,50,0,34,127,2.1,1.72,0.3,339,28,3.95,0,261/309/283,,,,,,,raw
+d1048fb + patch 9953499,2,stick,18.2,"stick low-pass, speeding up / slowing down",80 ms,whole walk,,,,,,,,,,,,,,,,218,222,1.4,12.5,97,14,raw
+d1048fb + patch 9953499,1,sudden2,18.2,"stick low-pass, speeding up / slowing down",80 ms,whole walk,80,80,77,67,0,37,153,2.6,1.99,0.3,157,27,4,0,236/270/272,,,,,,,raw
+d1048fb + patch 9953499,1,sudden,18.2,"stick low-pass, speeding up / slowing down",80 ms,whole walk,62,61,58,54,0,32,157,2.5,1.99,0.3,159,30,4.01,0,235/262/260,,,,,,,raw
+d1048fb + patch 9953499,1,stick,18.2,"stick low-pass, speeding up / slowing down",80 ms,whole walk,,,,,,,,,,,,,,,,150,216,0.2,4.2,34,9,raw
+d1048fb + patch 9953499,1,route,18.2,"stick low-pass, speeding up / slowing down",80 ms,whole walk,64,63,55,45,0,39,176,2.4,1.76,0.3,130,26,4,0,243/255/233,,,,,,,raw
+d1048fb + patch 8fd375c,3,sudden,18.2,"stick low-pass, speeding up / slowing down",120 ms,whole walk,112,110,102,92,3,48,114,3.1,2.4,0.4,815,35,3.99,0,402/521/543,,,,,,,raw
+d1048fb + patch 8fd375c,3,sudden4,18.2,"stick low-pass, speeding up / slowing down",120 ms,whole walk,123,119,105,98,3,51,113,3.9,2.33,0.7,856,35,3.98,0,437/516/571,,,,,,,raw
+d1048fb + patch 8fd375c,3,sudden3,18.2,"stick low-pass, speeding up / slowing down",120 ms,whole walk,105,99,85,92,1,43,109,2.8,2.34,0.4,981,35,3.74,0,449/488/535,,,,,,,raw
+d1048fb + patch 8fd375c,3,sudden2,18.2,"stick low-pass, speeding up / slowing down",120 ms,whole walk,116,116,96,94,4,48,111,3.7,2.26,0.5,838,35,3.47,0,445/495/537,,,,,,,raw
+d1048fb + patch 8fd375c,3,stick,18.2,"stick low-pass, speeding up / slowing down",120 ms,whole walk,,,,,,,,,,,,,,,,308,308,4,25,164,19,raw
+d1048fb + patch 8fd375c,3,route,18.2,"stick low-pass, speeding up / slowing down",120 ms,whole walk,97,93,74,69,0,35,109,2.6,2.16,0.3,678,34,3.71,0,440/403/459,,,,,,,raw
+d1048fb + patch 8fd375c,2,sudden2,18.2,"stick low-pass, speeding up / slowing down",120 ms,whole walk,69,68,63,64,0,30,133,2.5,1.86,0.3,387,29,4,0,287/332/340,,,,,,,raw
+d1048fb + patch 8fd375c,2,sudden,18.2,"stick low-pass, speeding up / slowing down",120 ms,whole walk,62,60,58,58,0,37,138,2.3,1.89,0.3,365,30,4,0,300/330/328,,,,,,,raw
+d1048fb + patch 8fd375c,2,stick,18.2,"stick low-pass, speeding up / slowing down",120 ms,whole walk,,,,,,,,,,,,,,,,296,326,1.7,12.5,82,13,raw
+d1048fb + patch 8fd375c,2,route,18.2,"stick low-pass, speeding up / slowing down",120 ms,whole walk,58,58,52,50,0,34,126,2.2,1.72,0.3,338,28,3.99,0,261/306/287,,,,,,,raw
+d1048fb + patch 8fd375c,1,sudden2,18.2,"stick low-pass, speeding up / slowing down",120 ms,whole walk,77,76,63,60,0,38,155,2.8,1.98,0.3,162,29,4,0,248/252/266,,,,,,,raw
+d1048fb + patch 8fd375c,1,sudden,18.2,"stick low-pass, speeding up / slowing down",120 ms,whole walk,81,80,63,62,0,36,161,2.5,1.92,0.3,156,28,4,0,239/265/264,,,,,,,raw
+d1048fb + patch 8fd375c,1,stick,18.2,"stick low-pass, speeding up / slowing down",120 ms,whole walk,,,,,,,,,,,,,,,,234,312,0.3,4.4,32,9,raw
+d1048fb + patch 8fd375c,1,route,18.2,"stick low-pass, speeding up / slowing down",120 ms,whole walk,53,53,48,42,0,44,163,2.4,1.8,0.3,131,26,3.95,0,284/246/228,,,,,,,raw
+d1048fb + patch 3cd7048,3,sudden4,18.2,"stick low-pass, speeding up / slowing down",180 ms,whole walk,125,119,87,92,1,41,110,2.7,2.32,0.6,849,35,4,0,429/565/555,,,,,,,raw
+d1048fb + patch 3cd7048,3,sudden,18.2,"stick low-pass, speeding up / slowing down",180 ms,whole walk,117,111,97,94,2,46,109,3,2.37,0.4,798,35,4,0,381/495/519,,,,,,,raw
+d1048fb + patch 3cd7048,3,sudden2,18.2,"stick low-pass, speeding up / slowing down",180 ms,whole walk,108,107,93,93,2,44,112,2.6,2.27,0.4,824,35,3.58,0,453/473/505,,,,,,,raw
+d1048fb + patch 3cd7048,3,sudden3,18.2,"stick low-pass, speeding up / slowing down",180 ms,whole walk,124,122,85,92,1,48,109,2.8,2.31,0.3,978,35,3.96,0,462/496/523,,,,,,,raw
+d1048fb + patch 3cd7048,3,stick,18.2,"stick low-pass, speeding up / slowing down",180 ms,whole walk,,,,,,,,,,,,,,,,444,442,5.1,25,136,18,raw
+d1048fb + patch 3cd7048,3,route,18.2,"stick low-pass, speeding up / slowing down",180 ms,whole walk,93,83,68,68,0,37,108,2.5,2.13,0.3,674,34,4,0,447/389/453,,,,,,,raw
+d1048fb + patch 3cd7048,2,sudden2,18.2,"stick low-pass, speeding up / slowing down",180 ms,whole walk,76,72,61,62,0,31,128,2.2,1.77,0.3,387,29,4,0,288/342/333,,,,,,,raw
+d1048fb + patch 3cd7048,2,sudden,18.2,"stick low-pass, speeding up / slowing down",180 ms,whole walk,66,64,60,62,0,32,133,2.2,1.85,0.3,369,29,4,0,287/317/333,,,,,,,raw
+d1048fb + patch 3cd7048,2,route,18.2,"stick low-pass, speeding up / slowing down",180 ms,whole walk,61,60,51,49,0,30,124,2.3,1.81,0.3,337,28,4,0,248/303/287,,,,,,,raw
+d1048fb + patch 3cd7048,2,stick,18.2,"stick low-pass, speeding up / slowing down",180 ms,whole walk,,,,,,,,,,,,,,,,432,446,2.4,12.5,67,11,raw
+d1048fb + patch 3cd7048,1,sudden,18.2,"stick low-pass, speeding up / slowing down",180 ms,whole walk,92,92,65,58,0,36,148,2.4,1.8,0.3,152,29,4.01,0,232/249/250,,,,,,,raw
+d1048fb + patch 3cd7048,1,sudden2,18.2,"stick low-pass, speeding up / slowing down",180 ms,whole walk,62,62,59,56,0,37,150,2.3,1.88,0.3,163,28,4,0,260/257/251,,,,,,,raw
+d1048fb + patch 3cd7048,1,stick,18.2,"stick low-pass, speeding up / slowing down",180 ms,whole walk,,,,,,,,,,,,,,,,362,358,0.4,4.7,31,9,raw
+d1048fb + patch 3cd7048,1,route,18.2,"stick low-pass, speeding up / slowing down",180 ms,whole walk,75,73,63,53,0,38,158,2.3,1.88,0.3,123,25,4.01,0,272/241/216,,,,,,,raw
+d1048fb + patch 2ddcdc2,3,sudden2,18.2,"stick low-pass, speeding up / slowing down",280 ms,whole walk,119,110,92,93,2,44,113,3,2.25,0.5,787,35,4,0,398/388/473,,,,,,,raw
+d1048fb + patch 2ddcdc2,3,sudden3,18.2,"stick low-pass, speeding up / slowing down",280 ms,whole walk,93,88,79,84,0,38,109,2.8,2.3,0.3,953,36,4,0,425/470/523,,,,,,,raw
+d1048fb + patch 2ddcdc2,3,sudden,18.2,"stick low-pass, speeding up / slowing down",280 ms,whole walk,109,108,95,88,2,40,108,2.7,2.29,0.4,787,35,3.93,0,401/426/496,,,,,,,raw
+d1048fb + patch 2ddcdc2,3,sudden4,18.2,"stick low-pass, speeding up / slowing down",280 ms,whole walk,113,108,88,92,1,44,112,2.7,2.25,0.5,828,35,3.99,0,422/491/509,,,,,,,raw
+d1048fb + patch 2ddcdc2,3,stick,18.2,"stick low-pass, speeding up / slowing down",280 ms,whole walk,,,,,,,,,,,,,,,,676,658,7.4,24.9,109,16,raw
+d1048fb + patch 2ddcdc2,3,route,18.2,"stick low-pass, speeding up / slowing down",280 ms,whole walk,104,98,72,68,1,38,108,2.5,2.18,0.3,665,35,4,0,406/403/450,,,,,,,raw
+d1048fb + patch 2ddcdc2,2,sudden,18.2,"stick low-pass, speeding up / slowing down",280 ms,whole walk,72,71,64,61,0,34,127,2.3,1.92,0.3,357,29,4,0,255/315/342,,,,,,,raw
+d1048fb + patch 2ddcdc2,2,stick,18.2,"stick low-pass, speeding up / slowing down",280 ms,whole walk,,,,,,,,,,,,,,,,688,686,3.6,12.5,56,12,raw
+d1048fb + patch 2ddcdc2,1,sudden,18.2,"stick low-pass, speeding up / slowing down",280 ms,whole walk,75,74,65,63,0,34,156,2.5,1.75,0.6,147,29,3.98,0,230/262/253,,,,,,,raw
+d1048fb + patch 2ddcdc2,2,sudden2,18.2,"stick low-pass, speeding up / slowing down",280 ms,whole walk,66,65,59,60,0,36,131,2.4,1.84,0.3,374,30,4,0,272/314/315,,,,,,,raw
+d1048fb + patch 2ddcdc2,2,route,18.2,"stick low-pass, speeding up / slowing down",280 ms,whole walk,63,60,52,50,0,35,136,2.2,1.79,0.3,330,29,4,0,245/301/284,,,,,,,raw
+d1048fb + patch 2ddcdc2,1,stick,18.2,"stick low-pass, speeding up / slowing down",280 ms,whole walk,,,,,,,,,,,,,,,,626,526,0.8,5,22,9,raw
+d1048fb + patch 2ddcdc2,1,sudden2,18.2,"stick low-pass, speeding up / slowing down",280 ms,whole walk,79,79,76,61,0,32,159,2.6,1.77,0.3,153,28,4,0,220/244/245,,,,,,,raw
+d1048fb + patch 2ddcdc2,1,route,18.2,"stick low-pass, speeding up / slowing down",280 ms,whole walk,53,52,51,43,0,37,161,2.6,1.79,0.3,129,25,4,0,211/244/214,,,,,,,raw
+d1048fb + patch e4db5de,3,sudden,18.2,"stick low-pass, speeding up / slowing down",120/40 ms,whole walk,121,121,93,90,1,52,111,3.1,2.37,0.4,809,35,3.99,0,402/497/539,,,,,,,raw
+d1048fb + patch e4db5de,3,sudden3,18.2,"stick low-pass, speeding up / slowing down",120/40 ms,whole walk,139,132,85,95,2,45,107,2.9,2.32,0.3,988,35,3.65,0,459/501/550,,,,,,,raw
+d1048fb + patch e4db5de,3,sudden2,18.2,"stick low-pass, speeding up / slowing down",120/40 ms,whole walk,117,114,87,93,2,56,110,3.3,2.31,0.5,839,34,3.23,0,476/489/523,,,,,,,raw
+d1048fb + patch e4db5de,3,sudden4,18.2,"stick low-pass, speeding up / slowing down",120/40 ms,whole walk,140,138,108,102,4,55,114,4.2,2.32,0.5,855,35,3.72,0,438/573/571,,,,,,,raw
+d1048fb + patch e4db5de,3,stick,18.2,"stick low-pass, speeding up / slowing down",120/40 ms,whole walk,,,,,,,,,,,,,,,,308,208,3.1,25,167,19,raw
+d1048fb + patch e4db5de,3,route,18.2,"stick low-pass, speeding up / slowing down",120/40 ms,whole walk,111,108,80,73,1,52,110,2.6,2.14,0.3,673,33,3.72,0,449/409/463,,,,,,,raw
+d1048fb + patch e4db5de,2,sudden,18.2,"stick low-pass, speeding up / slowing down",120/40 ms,whole walk,71,69,59,63,0,29,133,2.3,1.89,0.3,373,29,4,0,280/328/341,,,,,,,raw
+d1048fb + patch e4db5de,2,sudden2,18.2,"stick low-pass, speeding up / slowing down",120/40 ms,whole walk,70,67,59,61,0,37,130,2.3,1.93,0.3,389,29,4,0,300/337/346,,,,,,,raw
+d1048fb + patch e4db5de,2,stick,18.2,"stick low-pass, speeding up / slowing down",120/40 ms,whole walk,,,,,,,,,,,,,,,,296,166,1.2,12.5,98,13,raw
+d1048fb + patch e4db5de,2,route,18.2,"stick low-pass, speeding up / slowing down",120/40 ms,whole walk,65,60,53,50,0,29,128,2.1,1.78,0.3,337,27,3.95,0,261/314/293,,,,,,,raw
+d1048fb + patch e4db5de,1,sudden,18.2,"stick low-pass, speeding up / slowing down",120/40 ms,whole walk,68,67,62,58,0,35,155,2.4,1.9,0.3,157,28,4,0,216/267/254,,,,,,,raw
+d1048fb + patch e4db5de,1,sudden2,18.2,"stick low-pass, speeding up / slowing down",120/40 ms,whole walk,70,69,59,56,0,32,137,2.4,1.96,0.3,161,26,4,0,250/268/258,,,,,,,raw
+d1048fb + patch e4db5de,1,stick,18.2,"stick low-pass, speeding up / slowing down",120/40 ms,whole walk,,,,,,,,,,,,,,,,234,122,0.1,4.4,33,9,raw
+d1048fb + patch e4db5de,1,route,18.2,"stick low-pass, speeding up / slowing down",120/40 ms,whole walk,66,66,54,46,0,41,126,2.4,1.8,0.3,127,24,3.97,0,231/250/220,,,,,,,raw
+d1048fb + patch 372c090,3,sudden2,18.2,"stick low-pass, speeding up / slowing down",80/0 ms,whole walk,99,99,88,94,0,58,114,2.9,2.24,0.4,845,34,3.44,0,471/527/543,,,,,,,raw
+d1048fb + patch 372c090,3,sudden,18.2,"stick low-pass, speeding up / slowing down",80/0 ms,whole walk,127,124,102,101,4,52,112,2.9,2.33,0.4,815,35,3.58,0,455/491/537,,,,,,,raw
+d1048fb + patch 372c090,3,sudden4,18.2,"stick low-pass, speeding up / slowing down",80/0 ms,whole walk,136,134,109,104,5,60,113,3.1,2.25,0.3,863,35,3.49,0,469/524/561,,,,,,,raw
+d1048fb + patch 372c090,3,sudden3,18.2,"stick low-pass, speeding up / slowing down",80/0 ms,whole walk,172,169,95,107,4,62,111,2.8,2.28,0.3,996,35,3.61,0,497/506/565,,,,,,,raw
+d1048fb + patch 372c090,3,stick,18.2,"stick low-pass, speeding up / slowing down",80/0 ms,whole walk,,,,,,,,,,,,,,,,238,202,3,24.9,175,18,raw
+d1048fb + patch 372c090,3,route,18.2,"stick low-pass, speeding up / slowing down",80/0 ms,whole walk,95,90,72,68,0,37,110,2.7,2.18,0.3,681,33,3.59,0,455/411/455,,,,,,,raw
+d1048fb + patch 372c090,2,sudden,18.2,"stick low-pass, speeding up / slowing down",80/0 ms,whole walk,76,73,59,63,0,34,133,2.4,2.04,0.3,381,29,4,0,274/346/381,,,,,,,raw
+d1048fb + patch 372c090,2,sudden2,18.2,"stick low-pass, speeding up / slowing down",80/0 ms,whole walk,74,73,59,62,0,32,135,2.5,1.89,0.3,398,29,4,0,292/339/359,,,,,,,raw
+d1048fb + patch 372c090,2,stick,18.2,"stick low-pass, speeding up / slowing down",80/0 ms,whole walk,,,,,,,,,,,,,,,,218,156,1.1,12.5,111,14,raw
+d1048fb + patch 372c090,2,route,18.2,"stick low-pass, speeding up / slowing down",80/0 ms,whole walk,61,60,51,50,0,32,128,2.1,1.8,0.3,338,27,3.95,0,257/316/297,,,,,,,raw
+d1048fb + patch 372c090,1,sudden,18.2,"stick low-pass, speeding up / slowing down",80/0 ms,whole walk,79,77,68,64,0,37,147,2.8,2.1,0.3,159,26,4,0,225/272/275,,,,,,,raw
+d1048fb + patch 372c090,1,sudden2,18.2,"stick low-pass, speeding up / slowing down",80/0 ms,whole walk,73,72,64,56,0,36,160,2.2,1.86,0.3,165,29,4.01,0,264/272/290,,,,,,,raw
+d1048fb + patch 372c090,1,stick,18.2,"stick low-pass, speeding up / slowing down",80/0 ms,whole walk,,,,,,,,,,,,,,,,150,64,0,4.2,37,10,raw
+d1048fb + patch 372c090,1,route,18.2,"stick low-pass, speeding up / slowing down",80/0 ms,whole walk,54,54,44,43,0,32,137,2.4,1.85,0.3,127,24,3.99,0,260/266/238,,,,,,,raw
+d1048fb + patch eaecc4d,3,sudden2,18.2,"stick low-pass, speeding up / slowing down",40/120 ms,whole walk,118,117,88,95,3,50,113,3,2.28,0.4,847,35,3.75,0,500/490/536,,,,,,,raw
+d1048fb + patch eaecc4d,3,sudden4,18.2,"stick low-pass, speeding up / slowing down",40/120 ms,whole walk,118,115,97,93,2,54,111,2.9,2.27,0.6,861,35,3.74,0,498/494/562,,,,,,,raw
+d1048fb + patch eaecc4d,3,sudden3,18.2,"stick low-pass, speeding up / slowing down",40/120 ms,whole walk,105,99,87,94,1,44,109,2.8,2.34,0.4,990,35,3.7,0,469/499/552,,,,,,,raw
+d1048fb + patch eaecc4d,3,sudden,18.2,"stick low-pass, speeding up / slowing down",40/120 ms,whole walk,103,103,94,90,1,40,110,3,2.41,0.4,820,35,3.73,0,417/500/547,,,,,,,raw
+d1048fb + patch eaecc4d,3,stick,18.2,"stick low-pass, speeding up / slowing down",40/120 ms,whole walk,,,,,,,,,,,,,,,,204,318,4,25,175,20,raw
+d1048fb + patch eaecc4d,2,sudden,18.2,"stick low-pass, speeding up / slowing down",40/120 ms,whole walk,72,69,59,60,0,38,140,2.5,1.92,0.3,374,30,4,0,295/342/348,,,,,,,raw
+d1048fb + patch eaecc4d,3,route,18.2,"stick low-pass, speeding up / slowing down",40/120 ms,whole walk,94,83,68,69,0,37,111,3.2,2.17,0.3,684,34,4,0,448/397/458,,,,,,,raw
+d1048fb + patch eaecc4d,2,sudden2,18.2,"stick low-pass, speeding up / slowing down",40/120 ms,whole walk,79,78,63,65,0,30,131,2.5,2.01,0.3,385,29,4,0,308/343/356,,,,,,,raw
+d1048fb + patch eaecc4d,2,stick,18.2,"stick low-pass, speeding up / slowing down",40/120 ms,whole walk,,,,,,,,,,,,,,,,164,326,1.8,12.5,98,14,raw
+d1048fb + patch eaecc4d,2,route,18.2,"stick low-pass, speeding up / slowing down",40/120 ms,whole walk,61,56,51,48,0,29,128,2.1,1.8,0.3,341,28,4,0,267/308/286,,,,,,,raw
+d1048fb + patch eaecc4d,1,sudden,18.2,"stick low-pass, speeding up / slowing down",40/120 ms,whole walk,66,64,59,57,0,32,143,2.2,1.81,0.3,155,29,4.01,0,226/250/234,,,,,,,raw
+d1048fb + patch eaecc4d,1,sudden2,18.2,"stick low-pass, speeding up / slowing down",40/120 ms,whole walk,60,59,55,52,0,36,161,2.6,1.97,0.3,164,28,4,0,254/260/257,,,,,,,raw
+d1048fb + patch eaecc4d,1,stick,18.2,"stick low-pass, speeding up / slowing down",40/120 ms,whole walk,,,,,,,,,,,,,,,,104,294,0.3,4.1,38,9,raw
+d1048fb + patch eaecc4d,1,route,18.2,"stick low-pass, speeding up / slowing down",40/120 ms,whole walk,73,71,56,50,0,41,127,2.8,1.83,0.3,133,24,4,0,240/250/227,,,,,,,raw
+d1048fb + patch ecc9cb1,3,sudden,18.2,"stick low-pass, speeding up / slowing down","50 ms, body jerk 40 m/s3",whole walk,118,117,92,94,2,54,110,2.9,2.38,0.5,816,35,3.65,0,406/515/536,,,,,,,raw
+d1048fb + patch ecc9cb1,3,sudden4,18.2,"stick low-pass, speeding up / slowing down","50 ms, body jerk 40 m/s3",whole walk,128,125,102,97,3,54,111,2.8,2.3,0.6,868,35,3.73,0,476/544/582,,,,,,,raw
+d1048fb + patch ecc9cb1,3,sudden2,18.2,"stick low-pass, speeding up / slowing down","50 ms, body jerk 40 m/s3",whole walk,125,125,102,101,5,53,112,3,2.29,0.6,843,34,3.34,0,457/529/547,,,,,,,raw
+d1048fb + patch ecc9cb1,3,sudden3,18.2,"stick low-pass, speeding up / slowing down","50 ms, body jerk 40 m/s3",whole walk,109,103,89,96,2,54,110,3.3,2.32,0.5,987,35,3.88,0,497/517/530,,,,,,,raw
+d1048fb + patch ecc9cb1,3,route,18.2,"stick low-pass, speeding up / slowing down","50 ms, body jerk 40 m/s3",whole walk,92,82,69,67,0,37,111,3.3,2.13,0.3,677,33,4,0,450/399/461,,,,,,,raw
+d1048fb + patch ecc9cb1,3,stick,18.2,"stick low-pass, speeding up / slowing down","50 ms, body jerk 40 m/s3",whole walk,,,,,,,,,,,,,,,,176,182,2.5,25,179,24,raw
+d1048fb + patch ecc9cb1,2,sudden,18.2,"stick low-pass, speeding up / slowing down","50 ms, body jerk 40 m/s3",whole walk,72,67,60,62,0,30,136,2.4,2,0.3,377,30,4,0,328/342/344,,,,,,,raw
+d1048fb + patch ecc9cb1,2,sudden2,18.2,"stick low-pass, speeding up / slowing down","50 ms, body jerk 40 m/s3",whole walk,76,73,63,63,0,36,131,2.7,2.04,0.3,374,29,3.95,0,270/336/359,,,,,,,raw
+d1048fb + patch ecc9cb1,2,stick,18.2,"stick low-pass, speeding up / slowing down","50 ms, body jerk 40 m/s3",whole walk,,,,,,,,,,,,,,,,152,158,1,12.5,115,17,raw
+d1048fb + patch ecc9cb1,2,route,18.2,"stick low-pass, speeding up / slowing down","50 ms, body jerk 40 m/s3",whole walk,62,61,53,52,0,32,129,2.3,1.8,0.3,338,28,3.98,0,245/304/306,,,,,,,raw
+d1048fb + patch ecc9cb1,1,sudden,18.2,"stick low-pass, speeding up / slowing down","50 ms, body jerk 40 m/s3",whole walk,76,73,61,57,0,34,152,2.8,2.12,0.3,158,28,4,0,226/278/276,,,,,,,raw
+d1048fb + patch ecc9cb1,1,sudden2,18.2,"stick low-pass, speeding up / slowing down","50 ms, body jerk 40 m/s3",whole walk,79,77,65,62,0,38,150,2.4,1.93,0.3,165,26,3.98,0,235/266/267,,,,,,,raw
+d1048fb + patch ecc9cb1,1,stick,18.2,"stick low-pass, speeding up / slowing down","50 ms, body jerk 40 m/s3",whole walk,,,,,,,,,,,,,,,,102,154,0.1,4,38,10,raw
+d1048fb + patch ecc9cb1,1,route,18.2,"stick low-pass, speeding up / slowing down","50 ms, body jerk 40 m/s3",whole walk,71,71,55,46,0,40,127,2.4,1.81,0.3,127,25,3.98,0,253/254/233,,,,,,,raw
+d1048fb + patch d03b0f0,3,sudden,18.2,"stick low-pass, speeding up / slowing down","100 ms, body jerk 40 m/s3",whole walk,113,109,97,91,2,47,111,3,2.39,0.4,807,35,4,0,413/505/537,,,,,,,raw
+d1048fb + patch d03b0f0,3,sudden2,18.2,"stick low-pass, speeding up / slowing down","100 ms, body jerk 40 m/s3",whole walk,117,117,97,98,5,49,113,4.3,2.28,0.6,839,35,3.63,0,444/507/533,,,,,,,raw
+d1048fb + patch d03b0f0,3,sudden3,18.2,"stick low-pass, speeding up / slowing down","100 ms, body jerk 40 m/s3",whole walk,103,102,94,96,3,46,112,2.8,2.35,0.5,977,35,3.62,0,466/509/544,,,,,,,raw
+d1048fb + patch d03b0f0,3,sudden4,18.2,"stick low-pass, speeding up / slowing down","100 ms, body jerk 40 m/s3",whole walk,118,113,98,94,2,52,110,2.8,2.28,0.8,853,35,3.75,0,489/527/561,,,,,,,raw
+d1048fb + patch d03b0f0,3,stick,18.2,"stick low-pass, speeding up / slowing down","100 ms, body jerk 40 m/s3",whole walk,,,,,,,,,,,,,,,,256,272,3.1,24.9,175,24,raw
+d1048fb + patch d03b0f0,2,sudden,18.2,"stick low-pass, speeding up / slowing down","100 ms, body jerk 40 m/s3",whole walk,68,65,59,62,0,30,133,2.3,1.91,0.3,371,29,3.97,0,277/334/352,,,,,,,raw
+d1048fb + patch d03b0f0,3,route,18.2,"stick low-pass, speeding up / slowing down","100 ms, body jerk 40 m/s3",whole walk,101,93,76,72,1,36,110,2.6,2.13,0.3,680,34,3.78,0,432/402/460,,,,,,,raw
+d1048fb + patch d03b0f0,2,sudden2,18.2,"stick low-pass, speeding up / slowing down","100 ms, body jerk 40 m/s3",whole walk,80,79,68,66,0,34,129,2.5,1.95,0.3,375,29,3.92,0,270/350/356,,,,,,,raw
+d1048fb + patch d03b0f0,2,stick,18.2,"stick low-pass, speeding up / slowing down","100 ms, body jerk 40 m/s3",whole walk,,,,,,,,,,,,,,,,266,270,1.4,12.5,91,15,raw
+d1048fb + patch d03b0f0,2,route,18.2,"stick low-pass, speeding up / slowing down","100 ms, body jerk 40 m/s3",whole walk,60,59,53,49,0,33,130,2.2,1.82,0.2,337,28,3.99,0,256/308/307,,,,,,,raw
+d1048fb + patch d03b0f0,1,sudden,18.2,"stick low-pass, speeding up / slowing down","100 ms, body jerk 40 m/s3",whole walk,61,61,56,52,0,49,158,2.4,1.88,0.3,148,27,4.01,0,235/253/250,,,,,,,raw
+d1048fb + patch d03b0f0,1,sudden2,18.2,"stick low-pass, speeding up / slowing down","100 ms, body jerk 40 m/s3",whole walk,86,85,60,53,0,35,155,2.4,1.99,0.3,165,27,4,0,243/263/251,,,,,,,raw
+d1048fb + patch d03b0f0,1,stick,18.2,"stick low-pass, speeding up / slowing down","100 ms, body jerk 40 m/s3",whole walk,,,,,,,,,,,,,,,,168,260,0.2,4.2,33,9,raw
+d1048fb + patch d03b0f0,1,route,18.2,"stick low-pass, speeding up / slowing down","100 ms, body jerk 40 m/s3",whole walk,65,65,53,43,0,46,138,2.4,1.86,0.3,131,25,4,0,281/253/230,,,,,,,raw

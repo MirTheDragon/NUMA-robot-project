@@ -1,0 +1,4 @@
+code,legs,test,height_cm,setting,value,distance_cm,energy_J_per_m,knee_joint_Nm,knee_jolt_Nm_s,foot_drift_cm,kept
+6355fe1,3,walk 10 s forward,12.2,,,194,61,0.54,20,2.3,summary
+6355fe1,2,walk 10 s forward,12.2,,,212,50,0.91,25,4.9,summary
+6355fe1,1,walk 10 s forward,12.2,,,32,554,1.07,40,11.3,summary

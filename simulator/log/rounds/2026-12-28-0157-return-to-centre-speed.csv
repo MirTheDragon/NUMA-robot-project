@@ -1,0 +1,37 @@
+code,legs,test,height_cm,setting,value,part,knee_peak_pct,knee_p999_pct,knee_p99_pct,knee_mean_10_worst_parts_pct,parts_over_limit,hip_horizontal_p999_pct,hip_vertical_p999_pct,landing_hit_peak_Nm,landing_hit_p90_Nm,slip_cm_s,distance_cm,power_W,nearest_gap_cm,collisions,joint_jerk_p99_hipH_hipV_knee_1000deg_s3,kept
+d1048fb + patch c6013f4,3,benchmark,18.2,speed of the feet back to their centre after a stop,as before,whole walk,103,98,89,38,1,44,151,4,2.33,1.6,710,38,3.82,0,512/734/722,raw
+d1048fb + patch c6013f4,3,sudden,18.2,speed of the feet back to their centre after a stop,as before,whole walk,103,103,94,90,1,40,110,3,2.41,0.4,820,35,3.73,0,417/500/547,raw
+d1048fb + patch c6013f4,3,route,18.2,speed of the feet back to their centre after a stop,as before,whole walk,94,83,68,69,0,37,111,3.2,2.17,0.3,684,34,4,0,448/397/458,raw
+d1048fb + patch c6013f4,3,sudden2,18.2,speed of the feet back to their centre after a stop,as before,whole walk,118,117,88,95,3,50,113,3,2.28,0.4,847,35,3.75,0,500/490/536,raw
+d1048fb + patch c6013f4,3,sudden3,18.2,speed of the feet back to their centre after a stop,as before,whole walk,105,99,87,94,1,44,109,2.8,2.34,0.4,990,35,3.7,0,469/499/552,raw
+d1048fb + patch c6013f4,2,benchmark,18.2,speed of the feet back to their centre after a stop,as before,whole walk,84,81,77,35,0,38,139,2.8,2.04,0.3,352,32,4,0,263/399/401,raw
+d1048fb + patch c6013f4,3,sudden4,18.2,speed of the feet back to their centre after a stop,as before,whole walk,118,115,97,93,2,54,111,2.9,2.27,0.6,861,35,3.74,0,498/494/562,raw
+d1048fb + patch c6013f4,2,route,18.2,speed of the feet back to their centre after a stop,as before,whole walk,61,56,51,48,0,29,128,2.1,1.8,0.3,341,28,4,0,267/308/286,raw
+d1048fb + patch c6013f4,2,sudden,18.2,speed of the feet back to their centre after a stop,as before,whole walk,72,69,59,60,0,38,140,2.5,1.92,0.3,374,30,4,0,295/342/348,raw
+d1048fb + patch c6013f4,1,benchmark,18.2,speed of the feet back to their centre after a stop,as before,whole walk,69,68,59,26,0,30,150,2.5,2.2,0.3,134,29,4,0,211/266/269,raw
+d1048fb + patch c6013f4,1,route,18.2,speed of the feet back to their centre after a stop,as before,whole walk,73,71,56,50,0,41,127,2.8,1.83,0.3,133,24,4,0,240/250/227,raw
+d1048fb + patch c6013f4,1,sudden,18.2,speed of the feet back to their centre after a stop,as before,whole walk,66,64,59,57,0,32,143,2.2,1.81,0.3,155,29,4.01,0,226/250/234,raw
+d1048fb + patch 0863824,3,benchmark,18.2,speed of the feet back to their centre after a stop,twice as fast,whole walk,99,97,92,45,0,40,148,3.1,2.43,0.6,711,37,4,0,522/727/730,raw
+d1048fb + patch 0863824,3,sudden,18.2,speed of the feet back to their centre after a stop,twice as fast,whole walk,116,113,92,96,2,44,110,3.3,2.39,0.3,811,35,3.79,0,407/508/543,raw
+d1048fb + patch 0863824,3,route,18.2,speed of the feet back to their centre after a stop,twice as fast,whole walk,100,93,74,71,0,36,109,2.6,2.14,0.3,684,34,3.66,0,433/407/465,raw
+d1048fb + patch 0863824,3,sudden2,18.2,speed of the feet back to their centre after a stop,twice as fast,whole walk,114,110,103,101,5,55,113,3,2.32,0.5,851,34,3.53,0,451/518/543,raw
+d1048fb + patch 0863824,3,sudden3,18.2,speed of the feet back to their centre after a stop,twice as fast,whole walk,98,95,86,89,0,44,112,2.7,2.3,0.4,989,35,4,0,490/512/538,raw
+d1048fb + patch 0863824,3,sudden4,18.2,speed of the feet back to their centre after a stop,twice as fast,whole walk,118,115,97,94,2,54,111,2.9,2.27,0.6,859,35,3.74,0,505/494/555,raw
+d1048fb + patch 0863824,2,benchmark,18.2,speed of the feet back to their centre after a stop,twice as fast,whole walk,72,70,61,29,0,34,149,2.8,2.17,0.2,352,33,4,0,286/409/387,raw
+d1048fb + patch 0863824,2,route,18.2,speed of the feet back to their centre after a stop,twice as fast,whole walk,60,58,51,49,0,34,130,2.2,1.8,0.3,341,28,4,0,291/316/308,raw
+d1048fb + patch 0863824,1,benchmark,18.2,speed of the feet back to their centre after a stop,twice as fast,whole walk,65,65,60,25,0,33,182,2.8,2.09,0.3,135,28,4,0,200/273/249,raw
+d1048fb + patch 0863824,2,sudden,18.2,speed of the feet back to their centre after a stop,twice as fast,whole walk,73,71,60,63,0,35,142,2.3,1.97,0.3,368,30,3.94,0,292/339/360,raw
+d1048fb + patch 0863824,1,route,18.2,speed of the feet back to their centre after a stop,twice as fast,whole walk,51,51,45,41,0,39,159,2.4,1.72,0.3,133,25,4,0,240/252/233,raw
+d1048fb + patch 0863824,1,sudden,18.2,speed of the feet back to their centre after a stop,twice as fast,whole walk,77,76,69,65,0,38,146,2.6,2.16,0.3,157,25,3.98,0,238/280/276,raw
+d1048fb + patch 33bdf38,3,benchmark,18.2,speed of the feet back to their centre after a stop,maxSwingSpeed,whole walk,100,95,87,37,0,41,133,3.1,2.27,0.8,711,38,3.81,0,548/708/749,raw
+d1048fb + patch 33bdf38,3,sudden,18.2,speed of the feet back to their centre after a stop,maxSwingSpeed,whole walk,102,102,94,90,1,40,114,3.8,2.39,0.3,822,35,3.82,0,442/520/562,raw
+d1048fb + patch 33bdf38,3,route,18.2,speed of the feet back to their centre after a stop,maxSwingSpeed,whole walk,94,83,68,69,0,37,109,3.2,2.17,0.3,683,34,4,0,458/397/462,raw
+d1048fb + patch 33bdf38,3,sudden2,18.2,speed of the feet back to their centre after a stop,maxSwingSpeed,whole walk,113,110,102,99,4,53,113,3.6,2.23,0.7,853,34,3.55,0,469/517/552,raw
+d1048fb + patch 33bdf38,3,sudden3,18.2,speed of the feet back to their centre after a stop,maxSwingSpeed,whole walk,129,126,93,97,1,44,112,2.8,2.36,0.3,990,35,3.7,0,487/502/543,raw
+d1048fb + patch 33bdf38,3,sudden4,18.2,speed of the feet back to their centre after a stop,maxSwingSpeed,whole walk,101,99,90,95,2,43,110,2.9,2.33,0.3,859,35,3.46,0,486/485/572,raw
+d1048fb + patch 33bdf38,2,benchmark,18.2,speed of the feet back to their centre after a stop,maxSwingSpeed,whole walk,72,70,61,29,0,34,148,2.8,2.19,0.3,352,33,4,0,290/421/400,raw
+d1048fb + patch 33bdf38,2,route,18.2,speed of the feet back to their centre after a stop,maxSwingSpeed,whole walk,60,58,51,49,0,34,130,2.3,1.82,0.3,341,28,4,0,288/311/308,raw
+d1048fb + patch 33bdf38,2,sudden,18.2,speed of the feet back to their centre after a stop,maxSwingSpeed,whole walk,73,71,59,63,0,35,142,2.3,1.97,0.3,369,30,4.01,0,288/330/346,raw
+d1048fb + patch 33bdf38,1,benchmark,18.2,speed of the feet back to their centre after a stop,maxSwingSpeed,whole walk,69,68,59,26,0,29,148,2.5,2.11,0.3,134,29,4,0,210/270/271,raw
+d1048fb + patch 33bdf38,1,route,18.2,speed of the feet back to their centre after a stop,maxSwingSpeed,whole walk,73,71,56,50,0,41,127,2.8,1.87,0.3,133,24,4,0,236/258/218,raw
+d1048fb + patch 33bdf38,1,sudden,18.2,speed of the feet back to their centre after a stop,maxSwingSpeed,whole walk,86,85,75,66,0,41,148,2.7,1.87,0.3,153,29,4.01,0,249/253/234,raw

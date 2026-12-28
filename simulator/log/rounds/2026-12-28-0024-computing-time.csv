@@ -1,0 +1,18 @@
+code,legs,test,height_cm,setting,value,update_us,update_thousand_cycles,kept
+6355fe1,,walking,,,,2.5,,summary
+d9b8907,,walking,,,,2.5,,summary
+6355fe1,,turning on the spot,,,,22,,summary
+d9b8907,,turning on the spot,,,,2.4,,summary
+6355fe1,,standing,,,,53,,summary
+d9b8907,,standing,,,,2.1,,summary
+6355fe1,,standing (cycles),,,,,89.2,summary
+34e5380,,standing (cycles),,,,,92.7,summary
+d9b8907,,standing (cycles),,,,,3.3,summary
+6355fe1,,"walking, average (cycles)",,,,,4.7,summary
+34e5380,,"walking, average (cycles)",,,,,10.9,summary
+d9b8907,,"walking, average (cycles)",,,,,4.3,summary
+6355fe1,,"walking, worst (cycles)",,,,,13.1,summary
+34e5380,,"walking, worst (cycles)",,,,,22.8,summary
+d9b8907,,"walking, worst (cycles)",,,,,5.4,summary
+6355fe1,,turning on the spot (cycles),,,,,38.5,summary
+d9b8907,,turning on the spot (cycles),,,,,4.2,summary
