@@ -73,7 +73,7 @@ Every test round of the walking code: what was asked, how it was tested, what ca
 | 28 Dec 18:47 | [Face change on X + Up](rounds/2026-12-28-1847-face-button.md) | Never stops the robot by accident. Pushed as 7880ca5 |
 | 28 Dec 18:53 | [Happy and sad emotes](rounds/2026-12-28-1853-emotes.md) | Never stop the robot, same drawing time as the normal eyes. Pushed as 37db630 |
 | 28 Dec 19:57 | [Frozen and stray legs on the real robot](rounds/2026-12-28-1957-frozen-and-stray-legs.md) | Servo boards could get stuck, legs were asked beyond their reach. Fixed and pushed as 2d32a90 |
-| 28 Dec 19:45 | [Sprint at 40 cm/s with servo speed to spare](rounds/2026-12-28-1945-sprint-40.md) | The real servos are too slow for 67. 40 cm/s proposed, still 36 with servos 30% slower |
+| 28 Dec 19:45 | [Sprint at 40 cm/s with servo speed to spare](rounds/2026-12-28-1945-sprint-40.md) | The real servos are too slow for 67. 40 cm/s pushed as 8d7e1f0, still 36 with servos 30% slower |
 
 ## Versions
 
@@ -99,6 +99,7 @@ Every test round of the walking code: what was asked, how it was tested, what ca
 | 7880ca5 | Face change on X + Up instead of double tap Minus. The walk is the same as fddcad8 |
 | 37db630 | Happy and sad emotes on X + Right and X + Down. The walk is the same as fddcad8 |
 | 2d32a90 | Servo boards recover by themselves, legs stay within reach, no leg hangs in the air |
+| 8d7e1f0 | Sprint slowed to 40 cm/s at 18.2 cm height |
 
 "Trial" and "patch" mean code that was only tried out and is not in this repository, so it cannot be looked up.
 From 28 December 01:11 UTC on, a column `part` says which section of a walk a row covers. "whole walk" is the total.
