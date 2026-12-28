@@ -37,6 +37,7 @@ std::vector<ComboEvent> comboDefs = {
 };
 
 std::atomic<bool> running(true);
+std::atomic<bool> redEyes(false);  // red eyes chosen on the gamepad
 
 std::mutex ikTimingMutex;
 uint64_t ikDurationUs = 0;
@@ -289,7 +290,8 @@ void ikThread(RobotController& robot) {
 
         pathPlanner->update(joystickCopy, turnInput, ikLoopInterval.count() / 1000.0f);
         // pathPlanner->printDebugStatus(); // Debug print for foot status
-        setEyeMode(pathPlanner->isFasterThanWalk() ? EyeMode::Sprint : EyeMode::Normal);  // squint at high speed
+        // Squint at high speed, except with the red eyes
+        setEyeMode(redEyes ? EyeMode::Red : pathPlanner->isFasterThanWalk() ? EyeMode::Sprint : EyeMode::Normal);
 
         robot.updateKinematicsAndApply();
 
@@ -502,6 +504,12 @@ int main() {
                     std::lock_guard<std::mutex> lk(stateMutex);
                     sharedState.sprintLocked = !sharedState.sprintLocked;
                     std::cout << "[Sprint] " << (sharedState.sprintLocked ? "Stays on\n" : "Only while B is held\n");
+                }
+
+                // ── Red eyes toggle: double tap Minus ──
+                if (ev.type == "double" && ev.name == "Minus") {
+                    redEyes = !redEyes;
+                    std::cout << "[Eyes] " << (redEyes ? "Red\n" : "Blue\n");
                 }
 
                 // ── Look lock toggle ──
