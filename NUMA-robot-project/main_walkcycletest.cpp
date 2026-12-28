@@ -256,6 +256,35 @@ void updateBodyLook(RobotController& robot, const Joystick& lookJoy, bool walkin
     robot.Body.targetTiltPolarDeg   = -lookJoy.y_raw * maxTilt;
 }
 
+// Two taps on the height buttons within this are a double tap
+constexpr auto kHeightDoubleTap = std::chrono::milliseconds(500);
+
+// One tap on a height button: the body goes one step up or down. Exactly two quick taps go to the preset
+// height, if that lies in the direction of the taps. More quick taps are plain steps again, so tapping
+// fast never turns the body around. Returns whether it went to the preset.
+bool changeHeight(RobotBody& body, float step, float presetHeight) {
+    static int taps = 0;              // quick taps in a row in the same direction
+    static float lastStep = 0.0f;
+    static float startHeight = 0.0f;  // target height before the first of them
+    static std::chrono::steady_clock::time_point lastTap;
+
+    const auto now = std::chrono::steady_clock::now();
+    if (step != lastStep || now - lastTap > kHeightDoubleTap) {
+        taps = 0;
+        startHeight = body.targetPosition.z;
+        // Going down starts from where the body is when it could not go as high as asked
+        if (step < 0.0f && body.heightLimited) startHeight = std::min(startHeight, body.position.z);
+    }
+    ++taps;
+    lastStep = step;
+    lastTap = now;
+
+    const bool toPreset = taps == 2 && (presetHeight - startHeight) * step > 0.0f;
+    const float height = toPreset ? presetHeight : startHeight + taps * step;
+    body.targetPosition.z = std::clamp(height, body.minHeight, body.maxHeight);
+    return toPreset;
+}
+
 void ikThread(RobotController& robot) {
     const int ikLoopHz = 120;
     const auto ikLoopInterval = std::chrono::milliseconds(1000 / ikLoopHz);  // whole ms: 8 ms, so 125 Hz.
@@ -489,24 +518,15 @@ int main() {
 
                 // Arrow key clicks handle stance opperations
                 if (ev.type == "combo" && ev.name == "A+Up") {
-                    // Body 3 cm higher
-                    robot.Body.targetPosition.z = std::min(robot.Body.targetPosition.z + 3.0f, robot.Body.maxHeight);
+                    // Body one step higher. Double tap → default standing height
+                    changeHeight(robot.Body, robot.Body.heightStep, robot.Body.standingHeight);
                 }
 
                 if (ev.type == "combo" && ev.name == "A+Down") {
-                    // Body 3 cm lower
-                    robot.Body.targetPosition.z = std::max(robot.Body.targetPosition.z - 3.0f, robot.Body.minHeight);
-                }
-
-                // Hold A and double tap Up → default standing height
-                if (ev.type == "double" && ev.name == "A+Up") {
-                    robot.Body.targetPosition.z = robot.Body.standingHeight;
-                }
-
-                // Hold A and double tap Down → the crouch the robot boots in
-                if (ev.type == "double" && ev.name == "A+Down") {
-                    robot.Body.targetPosition.z = robot.Body.originStartingHeight;
-                    pathPlanner->stanceAdjustment = 0.0f;
+                    // Body one step lower. Double tap → the crouch the robot boots in
+                    if (changeHeight(robot.Body, -robot.Body.heightStep, robot.Body.originStartingHeight)) {
+                        pathPlanner->stanceAdjustment = 0.0f;
+                    }
                 }
 
                 if (ev.type == "combo" && ev.name == "A+Right") {

@@ -81,7 +81,10 @@ void PathPlanner::followSticks(const Vec2& directionInput, float turningInput, f
 }
 
 void PathPlanner::update(const Vec2& stickDirection, float stickTurning, float deltaTimeSeconds) {
-    followSticks(stickDirection, stickTurning, deltaTimeSeconds);
+    // Standing up high the legs are almost stretched: come down first, then walk
+    const bool sticksUsed = stickDirection.length() > 0.01f || std::abs(stickTurning) > 0.01f;
+    comingDown_ = sticksUsed && robot_.Body.position.z > robot_.Body.maxWalkingHeight + 0.5f;
+    followSticks(comingDown_ ? Vec2{0.f, 0.f} : stickDirection, comingDown_ ? 0.f : stickTurning, deltaTimeSeconds);
     const Vec2 directionInput = followedDirection_;
     const float turningInput = followedTurning_;
 
@@ -240,11 +243,11 @@ bool PathPlanner::canReachAhead(size_t legIndex, float leadCm) const {
 float PathPlanner::reachableLift(size_t legIndex, float wantedHeight) const {
     // Low to the ground, a foot close to the body cannot come up all the way: the hip and knee fold no further
     const Vec3& foot = footStatuses_[legIndex].currentPosition;
-    for (float height = wantedHeight; height > 0.f; height -= 0.5f) {
+    for (float height = wantedHeight; height > clearHeight; height -= 0.5f) {
         Vec3 inBody = robot_.Body.worldToLegPlaneCoords({foot.x, foot.y, height});
         if (robot_.legs[legIndex].degreesPastTravel(inBody) <= reachToleranceDeg) return height;
     }
-    return std::min(wantedHeight, 0.5f);
+    return std::min(wantedHeight, clearHeight);  // always ask for this much, or the foot drags along the ground
 }
 
 void PathPlanner::updateStepRadius(float dt) {
@@ -337,12 +340,14 @@ Vec2 PathPlanner::sprintCenter(size_t legIndex) const {
 bool PathPlanner::updateSprint(const Vec2& directionInput, float turningInput, float dt) {
     const bool wanted = sprintRequested && !returnToZeroRequested_ && robot_.Body.position.z >= sprintMinHeight
                         && directionInput.length() > 0.01f;
-    // Stand taller for as long as the button is held, and never too low to lift the feet while they step
-    const bool stepping = !returnToZeroRequested_ || pickNextResetGroup() != -1
+    // Stand taller for as long as the button is held. While the feet step, the body is never too low to lift
+    // them and never so high that the legs are stretched
+    const bool stepping = comingDown_ || !returnToZeroRequested_ || pickNextResetGroup() != -1
                           || std::any_of(footStatuses_.begin(), footStatuses_.end(), [](const FootStatusInternal& foot) {
                                  return foot.state == FootState::Lifted;
                              });
     robot_.Body.raisedHeight = sprintRequested ? sprintHeight : stepping ? robot_.Body.walkingHeight : 0.f;
+    robot_.Body.loweredHeight = stepping ? robot_.Body.maxWalkingHeight : robot_.Body.maxHeight;
     if (!sprinting_) {
         // Take over from the walk cycle when all feet stand and the body is straight again after a look
         const bool straight = std::abs(robot_.Body.headingDeg) < 3.f && std::abs(robot_.Body.tiltPolarDeg) < 3.f;

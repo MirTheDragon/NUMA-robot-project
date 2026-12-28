@@ -93,9 +93,10 @@ public:
             
     // Hardcoded collision geometry parameters, all in cm now
     float originStartingHeight = 12.2f;      // 12.2 cm above ground (was 0.122 m)
-    float standingHeight = 18.2f;            // default standing height, 6 cm above the crouch it boots in
+    float standingHeight = 25.0f;            // default standing height, chosen on the robot
     float minHeight = 9.2f;                  // lowest the buttons go: the belly rests on the floor, as at the start
-    float maxHeight = 30.0f;                 // highest the buttons go, the knees still have room to walk
+    float maxHeight = 45.0f;                 // highest the buttons go. The body stops where the legs are stretched, about 38 cm
+    float heightStep = 5.0f;                 // cm per tap on the height buttons
     float bodyBottomFromOrigin = -11.6f;     // bottom plate is 11.6 cm below origin (was -0.116 m)
     float bottomPlateRadius = 14.6f;         // 14.6 cm radius bottom plate (was 0.146 m)
     float legPlaneFromOrigin = -6.74f;     // 6.74 cm from origin to hip plane (was 0.0674 m)
@@ -107,6 +108,11 @@ public:
     // cm the body stands at least, whatever the target height. A sprint raises the body with it
     float raisedHeight = 0.f;
     float walkingHeight = 12.2f;             // the legs cannot lift their feet when the body is lower than this
+
+    // cm the body stands at most, whatever the target height. Steps need legs that are not stretched yet
+    float loweredHeight = maxHeight;
+    float maxWalkingHeight = 30.0f;
+    bool heightLimited = false;              // the body cannot go as high as asked right now
 
     // Heading (yaw)
     float headingDeg = 0.f;

@@ -106,7 +106,8 @@ void RobotBody::updateSmoothedPose() {
     tiltPolarDeg   = smooth(tiltPolarDeg, targetTiltPolarDeg, maxTiltVelocityDegPerSec, dt);
 
     // — smooth Z position —
-    float heightDelta    = std::max(targetPosition.z, raisedHeight) - position.z;
+    float heightDelta    = std::clamp(targetPosition.z, raisedHeight, std::max(raisedHeight, loweredHeight)) - position.z;
+    heightLimited = targetPosition.z > loweredHeight;
     float maxHeightStep  = maxPositionVelocityCmPerSec * dt;
     if (heightDelta >  maxHeightStep)      heightDelta =  maxHeightStep;
     else if (heightDelta < -maxHeightStep) heightDelta = -maxHeightStep;

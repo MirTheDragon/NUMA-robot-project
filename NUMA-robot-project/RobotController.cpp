@@ -295,7 +295,10 @@ void RobotController::keepPoseWithinReach(const RobotBody& before) {
     worst = std::max(kPoseToleranceDeg, worstDegreesPastTravel());
 
     Body.position.z = moved.position.z;
-    if (worstDegreesPastTravel() > worst) Body.position.z = before.position.z;
+    if (worstDegreesPastTravel() > worst) {
+        Body.position.z = before.position.z;
+        if (moved.position.z > before.position.z) Body.heightLimited = true;
+    }
     Body.headingDeg = moved.headingDeg;
     if (worstDegreesPastTravel() > worst) Body.headingDeg = before.headingDeg;
     Body.tiltPolarDeg = moved.tiltPolarDeg;

@@ -103,6 +103,7 @@ public:
         return std::clamp(36.f - (heightCm - 12.2f) * 4.f / 3.f, 32.f, 36.f);
     }
     bool returnToZeroRequested_ = false;
+    bool comingDown_ = false;            // the walk waits for the body to come down to maxWalkingHeight
     float returnToZeroSpacingDistance = 1.0f;
     
 
@@ -112,7 +113,7 @@ public:
     float maxRobotSteeringDeltaDegperSec = 45; // reached with 3 legs at a time. With 2 or 1 the servos limit it to 25 or 8
     float RobotSpeedCmPerSec = 0.0f; // Current speed based on joystick input
 
-    float stepHeight = 4.0f; // Default step height in cm, adjustable on the fly
+    float stepHeight = 5.0f; // Default step height in cm, adjustable on the fly. On the robot 4 cm made the feet drag
 
     // Soft lift and landing, to spare the knees
     float maxVerticalSpeed = 50.0f;     // cm/s while the foot is well clear of the ground

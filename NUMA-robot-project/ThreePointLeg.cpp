@@ -97,8 +97,12 @@ float ThreePointLeg::degreesPastTravel(const Vec3& footInBody) const {
     ThreePointLeg trial = *this;  // solve on a copy
     trial.footTarget = footInBody;
     trial.solveIK();
+    // Beyond the stretched leg the angles stay the same, so count the missing distance too
+    const Vec3& foot = trial.footInLegTarget;
+    const float distance = std::hypot(std::hypot(foot.x, foot.y) - hipOffsetX_, foot.z);
+    const float missingCm = std::max(0.0f, distance - femurLength_ - tibiaLength_);
     return std::max({0.0f,
                      std::abs(rad2deg(trial.servoHipHorizontalRad)) - hipHorizontalTravelDeg_,
                      std::abs(rad2deg(trial.servoHipVerticalRad)) - hipVerticalTravelDeg_,
-                     std::abs(rad2deg(trial.servoKneeRad)) - kneeTravelDeg_});
+                     std::abs(rad2deg(trial.servoKneeRad)) - kneeTravelDeg_ + missingCm * 10.0f});
 }

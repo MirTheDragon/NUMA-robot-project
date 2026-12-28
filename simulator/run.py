@@ -282,7 +282,7 @@ def route_script(cycle, look=0.0, route="route", height=0, stance=0, look_x=0.0,
             step = 1 if presses > 0 else -1
             for wait, numbers in ((0, (1, 304, 1)), (100, (3, hat, step)), (200, (3, hat, 0)), (300, (1, 304, 0))):
                 event(ms + wait, *numbers)
-            ms += 500
+            ms += 600  # slow enough not to be a double tap
     if look_x or look_y:
         event(ms, 3, 3, round(look_x * 32767)); event(ms, 3, 4, round(-look_y * 32767))
     settle()
