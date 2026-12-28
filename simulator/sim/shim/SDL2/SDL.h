@@ -21,7 +21,7 @@ enum { SDL_WINDOWPOS_UNDEFINED = 0, SDL_WINDOWPOS_CENTERED = 0 };
 enum { SDL_RENDERER_ACCELERATED = 2, SDL_RENDERER_PRESENTVSYNC = 4 };
 enum { SDL_DISABLE = 0, SDL_ENABLE = 1 };
 enum { SDL_QUIT = 0x100, SDL_KEYDOWN = 0x300, SDL_KEYUP = 0x301, SDL_JOYBUTTONDOWN = 0x603 };
-enum { SDLK_ESCAPE = 27, SDLK_x = 'x', SDLK_y = 'y' };
+enum { SDLK_ESCAPE = 27, SDLK_a = 'a', SDLK_b = 'b', SDLK_x = 'x', SDLK_y = 'y' };
 enum SDL_BlendMode { SDL_BLENDMODE_NONE = 0, SDL_BLENDMODE_BLEND = 1 };
 
 int SDL_Init(Uint32); void SDL_Quit(); const char* SDL_GetError();

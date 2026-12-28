@@ -215,18 +215,21 @@ class Robot:
                     kind = line[6:line.index('"', 6)]
                     send(kind, line, keep=kind in ("model", "face"))
                     if not booted and kind == "face":
-                        booted = True  # the boot prompt is up: press Y, as on the real pad
-                        threading.Thread(target=self.press_y, daemon=True).start()
+                        booted = True  # the boot prompt is up: get past it, as on the real pad
+                        threading.Thread(target=self.pass_boot_prompt, daemon=True).start()
             except (OSError, ValueError):
                 pass
         code = proc.wait()
         if self.proc is proc:
             status("stopped", f"The robot program ended with code {code}")
 
-    def press_y(self):
-        self.command("ev 1 308 1")
-        time.sleep(0.12)
-        self.command("ev 1 308 0")
+    def pass_boot_prompt(self):
+        """Press A, then Y for older versions of the code. The new code still ignores the pad by then."""
+        for button in (304, 308):
+            self.command(f"ev 1 {button} 1")
+            time.sleep(0.12)
+            self.command(f"ev 1 {button} 0")
+            time.sleep(0.08)
 
     def read_log(self, proc):
         """The planner prints thousands of lines a second when idle, so forward a sample."""
@@ -246,6 +249,12 @@ robot = Robot()
 
 
 # ---------------- test route ----------------
+# Past the boot prompt with A, or with Y in older versions of the code: (ms, gamepad event).
+# The new code ignores the pad for its first second, so it does not see the Y, and tests start after BOOT_MS.
+BOOT_PRESSES = ((0, (1, 304, 1)), (150, (1, 304, 0)), (200, (1, 308, 1)), (350, (1, 308, 0)))
+BOOT_MS = 1400
+
+
 def route_script(cycle, look=0.0, route="route", height=0, stance=0, look_x=0.0, look_y=0.0):
     """Turn sim/route.txt into timed gamepad events. `cycle` is how often to press X+Left first.
     `look` is how far the look stick swings from side to side meanwhile, from 0 to 1.
@@ -260,8 +269,10 @@ def route_script(cycle, look=0.0, route="route", height=0, stance=0, look_x=0.0,
         """Go on as soon as the robot stands still, so no load of one test leaks into the next."""
         event(ms, "settle", longest)
 
-    event(ms, 1, 308, 1); event(ms + 150, 1, 308, 0)  # Y: past the boot prompt
-    settle(2000)                                      # time to stand up
+    for wait, numbers in BOOT_PRESSES:
+        event(ms + wait, *numbers)
+    ms += BOOT_MS
+    settle(2000)  # time to stand up
     for _ in range(cycle):
         for wait, numbers in ((0, (1, 307, 1)), (100, (3, 16, -1)), (200, (3, 16, 0)), (300, (1, 307, 0))):
             event(ms + wait, *numbers)
@@ -379,7 +390,9 @@ def tour_script(tests):
     def part(test, name):
         event(0, "mark", len(names)); names.append([test, name])
 
-    event(0, 1, 308, 1); event(150, 1, 308, 0)  # Y: past the boot prompt
+    for wait, numbers in BOOT_PRESSES:
+        event(wait, *numbers)
+    ms += BOOT_MS
     event(0, "settle", 2000)
     for number, test in enumerate(tests):
         part(number, "Changing height, stance or walk cycle" if number else "Standing")

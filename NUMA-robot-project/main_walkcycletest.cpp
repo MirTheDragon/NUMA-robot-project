@@ -92,7 +92,7 @@ bool showBootPrompt(SDL_Joystick*& joystick) {
     }
 
     // — 4) Prepare prompt texture —
-    const char* msg = "Press Y to boot NUMA hexapod\nPress X to exit";
+    const char* msg = "Press A to boot NUMA hexapod\nPress B to exit";
     SDL_Color white = {255,255,255,255};
     int wrapWidth = dm.w * 8 / 10;
     SDL_Surface* surf = TTF_RenderText_Blended_Wrapped(font, msg, white, wrapWidth);
@@ -133,19 +133,19 @@ bool showBootPrompt(SDL_Joystick*& joystick) {
                 done = true;
             }
             if (e.type == SDL_KEYDOWN) {
-                if (e.key.keysym.sym == SDLK_x) {
+                if (e.key.keysym.sym == SDLK_b) {
                     boot = false; done = true;
                 }
-                if (e.key.keysym.sym == SDLK_y && padReady) {
+                if (e.key.keysym.sym == SDLK_a && padReady) {
                     boot = true; done = true;
                 }
             }
             if (e.type == SDL_JOYBUTTONDOWN && padReady) {
                 // adjust these indices for your controller
-                if (e.jbutton.button == 3) { // Y
+                if (e.jbutton.button == 0) { // A
                     boot = true; done = true;
                 }
-                if (e.jbutton.button == 2) { // X
+                if (e.jbutton.button == 1) { // B, the circle position
                     boot = false; done = true;
                 }
             }
@@ -155,10 +155,10 @@ bool showBootPrompt(SDL_Joystick*& joystick) {
         pad.update(sharedState);
         auto evs = pad.pollEvents();
         for (auto& ev : evs) {
-            if (ev.type == "click" && ev.name == "X") {
+            if (ev.type == "click" && ev.name == "B") {
                 boot = false; done = true;
             }
-            if (ev.type == "click" && ev.name == "Y" && padReady) {
+            if (ev.type == "click" && ev.name == "A" && padReady) {
                 boot = true;  done = true;
             }
         }
@@ -189,8 +189,22 @@ bool showBootPrompt(SDL_Joystick*& joystick) {
 }
 
 
+// The gamepad is ignored for this long after the robot starts, so nothing pressed while booting moves it.
+constexpr auto kBootInputLock = std::chrono::milliseconds(1000);
+
 void gamepadPollingThread() {
+    const auto unlockTime = std::chrono::steady_clock::now() + kBootInputLock;
+
     while (running) {
+        // Still booting: read the pad to stay up to date, but throw the input away
+        if (std::chrono::steady_clock::now() < unlockTime) {
+            GamepadState ignored;
+            pad.update(ignored);
+            pad.pollEvents();
+            std::this_thread::sleep_for(std::chrono::milliseconds(5));
+            continue;
+        }
+
         pad.update(sharedState);
         auto events = pad.pollEvents();
 
@@ -331,7 +345,7 @@ int main() {
         std::cout << "User exited before boot.\n";
         return 0;
     }
-    // At this point you have a window‐based prompt, user pressed Y,
+    // At this point you have a window‐based prompt, user pressed A,
     // and SDL is still initialized for video/joystick.
     
     {   // 1) Drain raw SDL events
@@ -344,6 +358,7 @@ int main() {
     // 2) Purge GamepadController’s queued clicks
     pad.update(sharedState);
     pad.pollEvents();  // drop them on the floor
+    sharedState = GamepadState{};  // forget the sticks and buttons of the boot prompt
 
     // 3) Empty your main queue of any boot‐phase events
     {
