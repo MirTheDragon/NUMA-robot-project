@@ -1,0 +1,40 @@
+# Sudden stick moves at uneven moments, so that they meet the walk in every phase of its steps. A peak that
+# only shows when a foot happens to stand far out is found here. Columns as in route.txt.
+2      0      0     0    Stand
+1.48   -1     0     0    1 left
+1.67   0      0     0    2 stop
+1.86   0      1     1    3 curve left
+1.27   0      1     -1   4 curve right
+1.81   0      -1    0    5 backward
+1.43   0      1     0    6 forward
+1.49   0      0     1    7 turn on the spot
+1.81   -1     0     0    8 left
+1.93   0      -1    0    9 backward
+1.49   0      1     0    10 forward
+1.65   0      0     0    11 stop
+1.96   0      1     0    12 forward
+1.55   0      1     -1   13 curve right
+1.68   1      0     0    14 right
+1.12   -0.7   0.7   0    15 diagonal left
+1.21   1      0     0    16 right
+1.51   0      1     0    17 forward
+1.76   0      1     -1   18 curve right
+1.54   0      0     0    19 stop
+1.70   -1     0     0    20 left
+1.88   0      1     1    21 curve left
+1.17   0      -1    0    22 backward
+1.99   0      0     1    23 turn on the spot
+1.21   1      0     0    24 right
+1.60   0      1     1    25 curve left
+1.28   0      0     0    26 stop
+1.90   -1     0     0    27 left
+1.36   0      0     0    28 stop
+1.55   0      1     1    29 curve left
+2.00   -0.7   0.7   0    30 diagonal left
+1.34   0      0     0    31 stop
+1.24   1      0     0    32 right
+1.10   0      1     1    33 curve left
+1.60   1      0     0    34 right
+1.30   0      1     -1   35 curve right
+1.39   0      0     1    36 turn on the spot
+2      0      0     0    Stop

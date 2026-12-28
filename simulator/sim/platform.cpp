@@ -10,19 +10,32 @@
 #include <algorithm>
 #include <atomic>
 #include <sstream>
+#ifdef _WIN32
 #include <winsock2.h>
 #include <ws2tcpip.h>
 #include <timeapi.h>
+static void startNetwork() { WSADATA w; WSAStartup(MAKEWORD(2, 2), &w); }
+#else
+// Linux: the same calls under slightly different names
+#include <arpa/inet.h>
+#include <netinet/in.h>
+#include <netinet/tcp.h>
+#include <sys/socket.h>
+using SOCKET = int;
+#define SD_SEND SHUT_WR
+static void startNetwork() {}
+static void timeBeginPeriod(int) {}  // Linux sleeps are precise enough without it
+#endif
 
 // ---------- link to the web server ----------
 // Telemetry goes over a local TCP connection, one JSON message per line, which leaves the
 // program's own stdout and stderr free for the messages the robot code prints.
 static SOCKET linkSocket() {
     static SOCKET s = [] {
-        WSADATA w; WSAStartup(MAKEWORD(2, 2), &w);
+        startNetwork();
         const char* port = std::getenv("NUMA_SIM_PORT");
         SOCKET k = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
-        sockaddr_in a{}; a.sin_family = AF_INET; a.sin_port = htons((u_short)atoi(port ? port : "0"));
+        sockaddr_in a{}; a.sin_family = AF_INET; a.sin_port = htons((uint16_t)atoi(port ? port : "0"));
         a.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
         if (connect(k, (sockaddr*)&a, sizeof a) != 0) { fprintf(stderr, "[sim] no server\n"); _exit(3); }
         int one = 1; setsockopt(k, IPPROTO_TCP, TCP_NODELAY, (char*)&one, sizeof one);

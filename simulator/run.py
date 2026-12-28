@@ -50,7 +50,11 @@ if args.ref:
     ROBOT, BUILD = unpack(args.ref, "live-")
 
 import ziglang  # noqa: E402  (installed by start-simulator.bat)
-ZIG = str(Path(ziglang.__file__).parent / "zig.exe")
+WINDOWS = os.name == "nt"
+EXE = ".exe" if WINDOWS else ""
+TARGET = "x86_64-windows-gnu" if WINDOWS else "x86_64-linux-gnu"
+LIBRARIES = ["-lws2_32", "-lwinmm"] if WINDOWS else ["-lpthread"]
+ZIG = str(Path(ziglang.__file__).parent / f"zig{EXE}")
 
 
 # ---------------- broadcast to pages ----------------
@@ -100,7 +104,7 @@ def watched():
 def compile_one(src, headers, ROBOT, BUILD):
     """Compile one file, or reuse the object from last time if nothing that affects it changed."""
     BUILD.mkdir(parents=True, exist_ok=True)
-    flags = ["-c", "-O2", "-Wall", "-fno-sanitize=undefined", "-target", "x86_64-windows-gnu",
+    flags = ["-c", "-O2", "-Wall", "-fno-sanitize=undefined", "-target", TARGET,
              "-I", str(SIM / "shim"), "-I", str(ROBOT)]
     if src.suffix == ".cpp":
         flags += ["-std=gnu++20"]
@@ -145,9 +149,9 @@ def build(ROBOT=ROBOT, BUILD=BUILD, quiet=False):
             send("build", json.dumps({"t": "build", "text": text}), keep=True)
         if not all(ok for *_, ok in results):
             raise RuntimeError("\n".join(t for _, t, ok in results if not ok))
-        exe = BUILD / f"numa-{int(time.time() * 1000)}.exe"
-        p = subprocess.run([ZIG, "c++", "-O2", "-target", "x86_64-windows-gnu", *[str(o) for o, *_ in results],
-                            "-lws2_32", "-lwinmm", "-o", str(exe)], capture_output=True, text=True,
+        exe = BUILD / f"numa-{int(time.time() * 1000)}{EXE}"
+        p = subprocess.run([ZIG, "c++", "-O2", "-target", TARGET, *[str(o) for o, *_ in results],
+                            *LIBRARIES, "-o", str(exe)], capture_output=True, text=True,
                            encoding="utf-8", errors="replace", env=zig_env(), creationflags=NO_WINDOW)
         if p.returncode:
             raise RuntimeError(p.stderr)
@@ -173,7 +177,7 @@ class Robot:
     def start(self, exe):
         with self.lock:
             self.stop()
-            for old in BUILD.glob("numa-*.*"):
+            for old in BUILD.glob("numa-*"):
                 if old.stem != exe.stem:
                     try:
                         old.unlink()

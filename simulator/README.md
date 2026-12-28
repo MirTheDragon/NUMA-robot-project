@@ -1,8 +1,9 @@
 # NUMA simulator
 
-Runs the robot program (`main_walkcycletest`) on a Windows PC and shows it on a 3D robot in the browser.
+Runs the robot program (`main_walkcycletest`) on a Windows or Linux PC and shows it on a 3D robot in the browser.
 
 Double-click `start-simulator.bat`, then open http://localhost:8137 if it does not open by itself.
+On Linux: `pip install ziglang`, then `python3 run.py` in this folder.
 The first run downloads a C++ compiler (about 100 MB) into `.toolchain`. Python 3 is needed.
 
 Save any robot source file and the program is rebuilt and restarted. If it does not compile, the
