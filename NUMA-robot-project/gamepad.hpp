@@ -121,6 +121,7 @@ private:
     void simulateRelease(const std::string& name, const std::chrono::steady_clock::time_point& now,
     std::unordered_map<std::string, std::chrono::steady_clock::time_point>& lastEventTimes);
     void handleEvent(const input_event& ev);
+    void forgetInput(GamepadState& state);
     void applyButton(const std::string& name, bool down);
     void updateDpad();
     void updateJoysticks();

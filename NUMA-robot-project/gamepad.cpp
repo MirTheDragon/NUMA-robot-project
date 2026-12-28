@@ -171,6 +171,7 @@ void GamepadController::update(GamepadState &state) {
         std::cerr << "⚠️ Controller disconnected.";
         close(fd);
         fd = -1;
+        forgetInput(state);
         return;
     }
 
@@ -193,6 +194,18 @@ void GamepadController::update(GamepadState &state) {
     state.sprintHeld = buttonStates["B"];
 }
 
+
+// Let go of every stick, button and lock. Without a gamepad the robot would otherwise keep walking on
+// the last input, also after a reconnect, because the pad only reports changes.
+void GamepadController::forgetInput(GamepadState& state) {
+    std::fill(std::begin(absState), std::end(absState), 0);
+    buttonStates.clear();
+    rawButtonStates.clear();
+    pendingEvents.clear();
+    leftStick = rightStick = Joystick{};
+    triggers = Triggers{};
+    state = GamepadState{};
+}
 
 // Update one button, unless its last change was less than DEBOUNCE_MS ago.
 // Called again on every update, so a held back change goes through as soon as it may.

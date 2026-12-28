@@ -1,0 +1,9 @@
+# Compiled files: made on the robot by make
+*.o
+*.d
+main
+main_walkcycletest
+PCA9685_test
+RobotController_test
+ServoController_test
+ServoController_servotester

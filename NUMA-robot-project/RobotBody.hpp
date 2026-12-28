@@ -94,6 +94,8 @@ public:
     // Hardcoded collision geometry parameters, all in cm now
     float originStartingHeight = 12.2f;      // 12.2 cm above ground (was 0.122 m)
     float standingHeight = 18.2f;            // default standing height, 6 cm above the crouch it boots in
+    float minHeight = 9.2f;                  // lowest the buttons go: the belly rests on the floor, as at the start
+    float maxHeight = 30.0f;                 // highest the buttons go, the knees still have room to walk
     float bodyBottomFromOrigin = -11.6f;     // bottom plate is 11.6 cm below origin (was -0.116 m)
     float bottomPlateRadius = 14.6f;         // 14.6 cm radius bottom plate (was 0.146 m)
     float legPlaneFromOrigin = -6.74f;     // 6.74 cm from origin to hip plane (was 0.0674 m)

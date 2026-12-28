@@ -244,7 +244,8 @@ void updateBodyLook(RobotController& robot, const Joystick& lookJoy, bool walkin
 
 void ikThread(RobotController& robot) {
     const int ikLoopHz = 120;
-    const auto ikLoopInterval = std::chrono::milliseconds(1000 / ikLoopHz);
+    const auto ikLoopInterval = std::chrono::milliseconds(1000 / ikLoopHz);  // whole ms: 8 ms, so 125 Hz.
+    // The walk counts 8 ms per round. If the servo bus makes a round take longer, the robot walks slower
 
     while (running) {
         auto start = std::chrono::steady_clock::now();
@@ -260,7 +261,7 @@ void ikThread(RobotController& robot) {
             }
         }
 
-        // Set face pan to ±60° scaled by right stick X
+        // Set face pan to ±70 servo degrees scaled by right stick X, about ±60° on the robot
         robot.Face.pan.value = robot.Face.pan.restDeg - lookJoy.x_raw * 70.0f;
         // Set face tilt scaled by right stick Y (invert Y if natural)
         robot.Face.tilt.value = robot.Face.tilt.restDeg + lookJoy.y_raw * kFaceTiltDeg * kFaceTiltServoScale;
@@ -290,7 +291,7 @@ void ikThread(RobotController& robot) {
             rt = sharedState.triggers.right;  // assume 0…1
             pathPlanner->sprintRequested = sharedState.sprintHeld || sharedState.sprintLocked;  // hold B to sprint, or double tap it
         }
-        // differential: RT=1, LT=0 → +1 turn right; RT=0, LT=1 → ‑1 turn left
+        // differential: LT=1, RT=0 → +1 turn left; LT=0, RT=1 → -1 turn right
         float turnInput = lt - rt;
         // clamp in case
         turnInput = std::max(-1.0f, std::min(1.0f, turnInput));
@@ -386,7 +387,8 @@ int main() {
 
     robot.Face.lightBrightness = 0.2f;
 
-    robot.Body.position = { 0.f, 0.f, robot.Body.originStartingHeight - 3.0f};
+    // Start with the belly on the floor. From there the body rises to the crouch
+    robot.Body.position = { 0.f, 0.f, robot.Body.minHeight};
     pathPlanner = new PathPlanner(robot);
     pathPlanner->currentWalkCycle_ = walkCycles[0];
     currentWalkCycleIndex = 0;
@@ -409,8 +411,11 @@ int main() {
             while (!gamepadEventQueue.empty()) {
                 const auto& ev = gamepadEventQueue.front();
 
-                // Return to zero on X Click
+                // Stop on X Click: let go of the locked walk and sprint, and put the feet back to zero
                 if (ev.type == "click" && ev.name == "X"){
+                    std::lock_guard<std::mutex> lk(stateMutex);
+                    sharedState.movementLocked = false;
+                    sharedState.sprintLocked = false;
                     pathPlanner->requestReturnToZero(true);
                 }
 
@@ -468,15 +473,13 @@ int main() {
 
                 // Arrow key clicks handle stance opperations
                 if (ev.type == "combo" && ev.name == "A+Up") {
-                    // TODO: handle Up arrow click
-                    if( robot.Body.targetPosition.z < 45)
-                        robot.Body.targetPosition.z += 3.0f;
+                    // Body 3 cm higher
+                    robot.Body.targetPosition.z = std::min(robot.Body.targetPosition.z + 3.0f, robot.Body.maxHeight);
                 }
 
                 if (ev.type == "combo" && ev.name == "A+Down") {
-                    // TODO: handle Down arrow click
-                    if( robot.Body.targetPosition.z > -robot.Body.originStartingHeight)
-                        robot.Body.targetPosition.z -= 3.0f;
+                    // Body 3 cm lower
+                    robot.Body.targetPosition.z = std::max(robot.Body.targetPosition.z - 3.0f, robot.Body.minHeight);
                 }
 
                 // Hold A and double tap Up → default standing height
@@ -491,12 +494,12 @@ int main() {
                 }
 
                 if (ev.type == "combo" && ev.name == "A+Right") {
-                    // TODO: handle Left arrow click
+                    // Feet 4 cm further out
                     pathPlanner->stanceAdjustment += 4.0f;
                 }
 
                 if (ev.type == "combo" && ev.name == "A+Left") {
-                    // TODO: handle Right arrow click
+                    // Feet 4 cm closer in
                     pathPlanner->stanceAdjustment -= 4.0f;
                 }
 

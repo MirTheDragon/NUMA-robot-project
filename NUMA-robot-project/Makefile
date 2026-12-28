@@ -2,8 +2,9 @@ CC       = gcc
 CXX      = g++
 PKG_CFLAGS   = $(shell pkg-config --cflags sdl2 SDL2_ttf)
 PKG_LIBS     = $(shell pkg-config --libs   sdl2 SDL2_ttf)
-CFLAGS   = -Wall -O2
-CXXFLAGS = -Wall -O2 -I/usr/include/libevdev-1.0 $(PKG_CFLAGS)
+# -MMD -MP: note which headers each file uses, so a changed header rebuilds it
+CFLAGS   = -Wall -O2 -MMD -MP
+CXXFLAGS = -Wall -O2 -MMD -MP -I/usr/include/libevdev-1.0 $(PKG_CFLAGS)
 LDFLAGS  = -lrt -lpthread -lSDL2 -lSDL2_gfx -levdev $(PKG_LIBS)
 
 # Define all targets and their source files here
@@ -61,4 +62,6 @@ ServoController_servotester: $(OBJS_ServoController_servotester)
 	$(CXX) $^ -o $@ $(LDFLAGS)
 
 clean:
-	rm -f *.o $(TARGETS)
+	rm -f *.o *.d $(TARGETS)
+
+-include $(wildcard *.d)

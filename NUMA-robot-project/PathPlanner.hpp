@@ -375,7 +375,7 @@ public:
 
     // Array of leg groups, each group contains indices of legs
     std::vector<std::vector<size_t>> legGroups_;
-    float liftedSpeedMultiplier_;
+    float liftedSpeedMultiplier_;  // how much faster a lifted foot moves than the feet on the ground
     float maxRobotSpeedCmPerSec = 5.f;  // max desired speed of grounded legs
     float fractionAhead_;  // fraction of step area radius for spacing
     float speedFraction_;  // top speed of this walk cycle, as a fraction of the robot's top speed

@@ -12,7 +12,7 @@ PathPlanner::PathPlanner(RobotController& robot)
         throw std::runtime_error("RobotController must have exactly 6 legs for PathPlanner");
     }
 
-    // Initialize your walk cycles somewhere (or inject them)
+    // Only a fallback: main sets the walk cycles that are really used
     static WalkCycle walkCycle3Set({ {0, 2, 4}, {1, 3, 5} }, 1.f, 2.0f, 1.0f);
     static WalkCycle walkCycle2Set({ {0, 3}, {1, 4}, {2, 5} }, 3.f, 2.0f, 0.5f);
     static WalkCycle walkCycle1Set({ {0}, {1}, {2}, {3}, {4}, {5} }, 6.f, 3.0f, 0.2f);
@@ -20,6 +20,9 @@ PathPlanner::PathPlanner(RobotController& robot)
     // Set a default walk cycle
     currentWalkCycle_ = &walkCycle3Set;
 
+
+    // Start in the stance of the boot height, so the feet do not have to step outward right after booting
+    stepAreaPlacementDistance = stanceForHeight(robot_.Body.position.z);
 
     // Initialize foot statuses with current foot positions (Vec3)
     for (size_t i = 0; i < kNumLegs; ++i) {
