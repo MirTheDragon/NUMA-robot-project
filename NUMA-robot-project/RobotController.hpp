@@ -54,6 +54,11 @@ public:
     void keepPoseWithinReach(const RobotBody& before);
     float worstDegreesPastTravel() const;  // over all legs, for the pose the body has now
 
+    // Extra body and foot moves of a dance, on top of the pose the body and the walk ask for
+    DancePose dancePose;
+    bool dancing = false;  // dancePose is only used while this is on
+    bool canReachDance(const DancePose& dance);  // can every leg reach this pose as the robot stands now?
+
     void setFootTarget(size_t legIndex, const Vec3& target);
     const ServoMapping& getServoMapping(size_t legIndex, size_t jointIndex);
 
@@ -66,6 +71,8 @@ public:
 
 
 private:
+    void addDancePose(const DancePose& dance);
+
     static constexpr size_t kJointsPerLeg = 3;
     static constexpr size_t kNumControllers = 3;
     static constexpr size_t kChannelsPerController = 16;

@@ -114,3 +114,12 @@ void RobotBody::updateSmoothedPose() {
     position.z += heightDelta;
 }
 
+void RobotBody::addDancePose(const DancePose& dance) {
+    position = {position.x + dance.shift.x, position.y + dance.shift.y, position.z + dance.shift.z};
+    headingDeg += dance.headingDeg;
+    // Add both tilts as arrows on the floor that point to the side that goes down
+    const float x = tiltPolarDeg * std::cos(deg2rad(tiltAzimuthDeg)) + dance.dipDeg.x;
+    const float y = tiltPolarDeg * std::sin(deg2rad(tiltAzimuthDeg)) + dance.dipDeg.y;
+    tiltPolarDeg = std::hypot(x, y);
+    if (tiltPolarDeg > 0.001f) tiltAzimuthDeg = std::atan2(y, x) * 180.f / PI;
+}

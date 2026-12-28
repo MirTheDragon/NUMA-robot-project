@@ -250,6 +250,11 @@ void RobotController::updateKinematicsAndApply() {
     Body.updateSmoothedPose();
     keepPoseWithinReach(before);
 
+    // A dance only counts for this update, so the robot always comes back to the pose it had
+    const RobotBody standing = Body;
+    const FaceState face = Face;
+    const auto standingFeet = footTargetsWorld_;
+    if (dancing) addDancePose(dancePose);
 
     // Update all inverse kinematics based on current foot targets and body pose
     updateAllIK();
@@ -263,12 +268,39 @@ void RobotController::updateKinematicsAndApply() {
         printf("Error applying servo commands: %d\n", ret);
     }
 
+    Body = standing;
+    Face.pan.value = face.pan.value;
+    Face.tilt.value = face.tilt.value;
+    footTargetsWorld_ = standingFeet;
+
     // Update last pushed foot targets with the current world foot targets
     for (size_t i = 0; i < legCount_; ++i) {
         footTargetsLastPushedWorld_[i] = footTargetsWorld_[i];
     }
 }
 
+
+void RobotController::addDancePose(const DancePose& dance) {
+    Body.addDancePose(dance);
+    Face.pan.value += dance.headPanDeg;
+    Face.tilt.value += dance.headTiltDeg;
+    for (size_t i = 0; i < legCount_; ++i) {
+        Vec3& foot = footTargetsWorld_[i];
+        foot = {foot.x + dance.feet[i].x, foot.y + dance.feet[i].y, foot.z + dance.feet[i].z};
+    }
+}
+
+bool RobotController::canReachDance(const DancePose& dance) {
+    const RobotBody standing = Body;
+    const FaceState face = Face;
+    const auto standingFeet = footTargetsWorld_;
+    addDancePose(dance);
+    const bool reached = worstDegreesPastTravel() <= kPoseToleranceDeg;
+    Body = standing;
+    Face = face;
+    footTargetsWorld_ = standingFeet;
+    return reached;
+}
 
 float RobotController::worstDegreesPastTravel() const {
     float worst = 0.f;

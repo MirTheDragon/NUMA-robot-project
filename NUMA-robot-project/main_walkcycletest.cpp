@@ -1,6 +1,7 @@
 #include "face_renderer.hpp"
 #include "gamepad.hpp"
 #include "PathPlanner.hpp"
+#include "Dancer.hpp"
 #include <vector>
 #include <string>
 #include <SDL2/SDL.h>
@@ -16,6 +17,7 @@
 #include <cstdlib>
 
 PathPlanner* pathPlanner = nullptr;
+Dancer dancer;
 std::vector<WalkCycle*> walkCycles;
 size_t currentWalkCycleIndex = 0;
 
@@ -36,7 +38,19 @@ std::vector<ComboEvent> comboDefs = {
     {"Y", {"Up"}, "Y+Up"},
     {"Y", {"Down"}, "Y+Down"},
     {"Y", {"Left"}, "Y+Left"},
-    {"Y", {"Right"}, "Y+Right"}
+    {"Y", {"Right"}, "Y+Right"},
+    {"Plus", {"Up"}, "Plus+Up"},
+    {"Plus", {"Down"}, "Plus+Down"},
+    {"Plus", {"Left"}, "Plus+Left"},
+    {"Plus", {"Right"}, "Plus+Right"}
+};
+
+// Dances on the gamepad: hold Plus and tap an arrow
+const std::vector<std::pair<std::string, Dance>> danceButtons = {
+    {"Plus+Up", Dance::Bop},
+    {"Plus+Down", Dance::Corkscrew},
+    {"Plus+Left", Dance::Wave},
+    {"Plus+Right", Dance::TippyTaps}
 };
 
 std::atomic<bool> running(true);
@@ -219,7 +233,10 @@ void gamepadPollingThread() {
             sharedState.rightStick = padState.rightStick;
             sharedState.triggers   = padState.triggers;
             sharedState.sprintHeld = padState.sprintHeld;
-            if (wasConnected && !pad.isConnected()) sharedState = GamepadState{};  // let go of the locks too
+            if (wasConnected && !pad.isConnected()) {
+                sharedState = GamepadState{};  // let go of the locks too
+                dancer.stop();
+            }
         }
 
         {
@@ -300,6 +317,14 @@ void ikThread(RobotController& robot) {
                 lookJoy = sharedState.rightStick;
             }
         }
+        // Moving the look stick ends a dance. The body looks along again once that is over
+        static Joystick danceLook;
+        if (!dancer.isPlaying()) {
+            danceLook = lookJoy;
+        } else {
+            if (std::hypot(lookJoy.x_raw - danceLook.x_raw, lookJoy.y_raw - danceLook.y_raw) > 0.1f) dancer.stop();
+            lookJoy = danceLook;
+        }
 
         // Set face pan to ±70 servo degrees scaled by right stick X, about ±60° on the robot
         robot.Face.pan.value = robot.Face.pan.restDeg - lookJoy.x_raw * 70.0f;
@@ -338,6 +363,14 @@ void ikThread(RobotController& robot) {
         // A trigger that does not rest exactly at zero must not start a turn
         if (std::abs(turnInput) < 0.05f) turnInput = 0.0f;
 
+        // A dance ends when a stick is moved. The sticks work again once the robot stands as before
+        const bool sticksUsed = joystickCopy.length() > 0.01f || std::abs(turnInput) > 0.01f;
+        if (sticksUsed) dancer.stop();
+        if (dancer.isPlaying()) {
+            joystickCopy = {0.f, 0.f};
+            turnInput = 0.0f;
+        }
+
         // Body orientation: joins in with the look, except in a sprint
         const bool walking = joystickCopy.length() > 0.01f || std::abs(turnInput) > 0.01f;
         updateBodyLook(robot, lookJoy, walking && pathPlanner->sprintRequested);
@@ -346,6 +379,7 @@ void ikThread(RobotController& robot) {
         auto pathStart = std::chrono::steady_clock::now();
 
         pathPlanner->update(joystickCopy, turnInput, ikLoopInterval.count() / 1000.0f);
+        dancer.update(robot, pathPlanner->isStanding() && !sticksUsed, ikLoopInterval.count() / 1000.0f);
         // pathPlanner->printDebugStatus(); // Debug print for foot status
         // Squint at high speed, except with the red eyes
         setEyeMode(redEyes ? EyeMode::Red : pathPlanner->isFasterThanWalk() ? EyeMode::Sprint : EyeMode::Normal);
@@ -459,6 +493,7 @@ int main() {
                     sharedState.movementLocked = false;
                     sharedState.sprintLocked = false;
                     pathPlanner->requestReturnToZero(true);
+                    dancer.stop();
                 }
 
                 // Combo X + Left Walkcycle mode cycler
@@ -511,6 +546,18 @@ int main() {
                     robot.Face.lightBrightness = 0.0f;
                     robot.Face.lightMode = LightMode::Steady;
                     std::cout << "[Light] Reset brightness to 0%, mode to STEADY\n";
+                }
+
+                // ── Dances ──
+                if (ev.type == "combo") {
+                    for (const auto& [buttons, dance] : danceButtons) if (ev.name == buttons) dancer.play(dance);
+                }
+
+                // A change of height or stance ends a dance. Press again for the change itself
+                if (ev.type == "combo" && ev.name.rfind("A+", 0) == 0 && dancer.isPlaying()) {
+                    dancer.stop();
+                    gamepadEventQueue.pop();
+                    continue;
                 }
 
                 // Arrow key clicks handle stance opperations

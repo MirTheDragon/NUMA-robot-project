@@ -196,6 +196,9 @@ public:
     // True while the body moves faster than the normal walk can, whatever moves the feet
     bool isFasterThanWalk() const { return fasterThanWalk_; }
 
+    // All feet are down in their places and the sticks are idle
+    bool isStanding() const;
+
     // Update planner state with joystick input and elapsed time (seconds)
     void update(const Vec2& stickDirection, float stickTurning, float deltaTimeSeconds);
     void requestWalkCycleSwitch(WalkCycle* newCycle) {

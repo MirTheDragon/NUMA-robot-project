@@ -12,7 +12,7 @@ TARGETS = main ServoController_test RobotController_test PCA9685_test ServoContr
 
 # Sources for each target
 SRCS_main                  = main.cpp face_renderer.cpp gamepad.cpp PathPlanner.cpp RobotController.cpp RobotBody.cpp ServoController.cpp ThreePointLeg.cpp PCA9685.c
-SRCS_main_walkcycletest    = main_walkcycletest.cpp face_renderer.cpp gamepad.cpp PathPlanner.cpp RobotController.cpp RobotBody.cpp ServoController.cpp ThreePointLeg.cpp PCA9685.c
+SRCS_main_walkcycletest    = main_walkcycletest.cpp Dancer.cpp face_renderer.cpp gamepad.cpp PathPlanner.cpp RobotController.cpp RobotBody.cpp ServoController.cpp ThreePointLeg.cpp PCA9685.c
 SRCS_ServoController_test  = PCA9685.c ServoController.cpp ServoController_test.cpp
 SRCS_RobotController_test  = PCA9685.c ServoController.cpp ThreePointLeg.cpp RobotBody.cpp RobotController.cpp RobotController_test.cpp
 SRCS_PCA9685_test          = PCA9685.c PCA9685_test.cpp

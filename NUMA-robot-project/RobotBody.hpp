@@ -88,6 +88,17 @@ struct FaceState {
 };
 
 
+// What a dance adds to the way the robot stands, for one tick. See Dancer
+struct DancePose {
+    Vec3 shift;                 // cm the body moves
+    float headingDeg = 0.f;     // turn to the left
+    Vec3 dipDeg;                // degrees the body leans: x to the right, y to the front. z is not used
+    float headPanDeg = 0.f;     // servo degrees, + is to the left. The head turns about a third of it
+    float headTiltDeg = 0.f;    // servo degrees, + is up
+    std::array<Vec3, 6> feet{}; // cm each foot moves from where it stands
+};
+
+
 class RobotBody {
 public:
             
@@ -141,6 +152,7 @@ public:
     Vec3 worldToBodyCoords(const Vec3& worldPos) const;
     Vec3 worldToLegPlaneCoords(const Vec3& footWorld) const;
     void updateSmoothedPose();
+    void addDancePose(const DancePose& dance);
 
     RobotBody() = default;
 };

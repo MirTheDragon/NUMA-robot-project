@@ -1047,6 +1047,13 @@ bool PathPlanner::needsReset(size_t legIndex) const {
 }
 
 
+bool PathPlanner::isStanding() const {
+    if (sprinting_ || followedDirection_.length() > 0.01f || std::abs(followedTurning_) > 0.01f) return false;
+    if (bodyVelocity_.length() > 0.1f || std::abs(turnRate_) > 0.1f) return false;
+    return allFeetDownTime_ > 0.1f && pickNextResetGroup() == -1;
+}
+
+
 int PathPlanner::pickNextResetGroup() const {
     if (!currentWalkCycle_) return -1;
 

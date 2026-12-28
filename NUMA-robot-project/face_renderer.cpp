@@ -85,6 +85,7 @@ EmotePlan getEmote(Emote emote) {
     switch (emote) {
         case Emote::Happy: return {{0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f}, 66, 26.0f};     // smiling eyes that hop
         case Emote::Sad:   return {{0.40f, 0.10f, 0.0f, 0.95f, 0.2f, 0.0f, 34.0f}, 75, 0.0f};  // lids hang outwards, looks down
+        case Emote::Cool:  return {{0.42f, 0.42f, 0.08f, 1.05f, 0.6f}, 75, 0.0f};              // lids half down
         default:           return {getEyeShape(EyeMode::Normal), 0, 0.0f};
     }
 }
@@ -129,6 +130,7 @@ static std::atomic<EyeMode> eyeMode{EyeMode::Normal};  // set from the walking t
 static EyeShape eyeShape = getEyeShape(EyeMode::Normal);  // shape on screen now
 static EyeShape eyeShapeSpeed{0, 0, 0, 0, 0};             // change per frame
 static EmotePlan emote = getEmote(Emote::None);           // emote playing now
+static std::atomic<Emote> heldEmote{Emote::None};         // stays on, set from the walking thread
 static int emoteFrame = 0;                                // frames since it began. Over from emote.frames on
 static float redLevel = 0;                                // 0 = blue eyes, 1 = red eyes, glitching in between
 static SDL_Window* window = nullptr;
@@ -196,11 +198,16 @@ void playEmote(Emote chosen) {
     emoteFrame = 0;
 }
 
+void holdEmote(Emote chosen) {
+    heldEmote = chosen;
+}
+
 // Move the shape on screen a step towards the shape of the emote, or else of the chosen mode
 void updateEyeShape() {
     if (emoteFrame < emote.frames) ++emoteFrame;
     if (eyeMode == EyeMode::Red && redLevel < 1.0f) return;  // keep the shape the blue eyes had
-    const EyeShape target = emoteFrame < emote.frames ? emote.shape : getEyeShape(eyeMode);
+    const EyeShape target = emoteFrame < emote.frames ? emote.shape
+                          : heldEmote != Emote::None ? getEmote(heldEmote).shape : getEyeShape(eyeMode);
     for (float EyeShape::*part : {&EyeShape::topLidOuter, &EyeShape::topLidInner, &EyeShape::bottomLid,
                                   &EyeShape::widthScale, &EyeShape::gazeScale, &EyeShape::closed,
                                   &EyeShape::lower}) {
@@ -437,7 +444,7 @@ void updateAndDrawEyes() {
     const std::vector<GlitchBand>& glitchBands = updateGlitch();
 
     // The red eyes never blink, and no eyes blink in the middle of an emote
-    if (redLevel <= 0.0f && emoteFrame >= emote.frames && --blinkTimer <= 0 && !blinkingL && !blinkingR) {
+    if (redLevel <= 0.0f && emoteFrame >= emote.frames && heldEmote == Emote::None && --blinkTimer <= 0 && !blinkingL && !blinkingR) {
         blinkingL = blinkingR = true;
         blinkFrame = 0;
         blinkTimer = blinkTimerDist(rng) * 60;
