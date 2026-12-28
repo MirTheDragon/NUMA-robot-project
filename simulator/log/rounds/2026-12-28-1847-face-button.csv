@@ -1,0 +1,7 @@
+code,legs,test,height_cm,setting,value,face_changes,robot_stops,kept
+7880ca5,3,normal order,12.2,face button,X + Up,2,0,summary
+7880ca5,3,arrow pressed first,12.2,face button,X + Up,1,0,summary
+7880ca5,3,X let go first,12.2,face button,X + Up,0,0,summary
+7880ca5,3,all within 90 ms,12.2,face button,X + Up,0,0,summary
+7880ca5,3,arrow first and last,12.2,face button,X + Up,0,0,summary
+7880ca5,3,X alone,12.2,face button,X + Up,0,1,summary

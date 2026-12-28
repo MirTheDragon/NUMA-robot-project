@@ -70,6 +70,7 @@ Every test round of the walking code: what was asked, how it was tested, what ca
 | 28 Dec 15:59 | [Middle feet further out, present gears, and servo power](rounds/2026-12-28-1559-wider-middle-feet.md) | 60 to 72 cm/s from 32 to 47 cm, slips from 44 cm. 67 cm/s at 38 cm, pushed as 068ea7c. Limited by servo speed, not power |
 | 28 Dec 16:49 | [Boot buttons and input lock](rounds/2026-12-28-1649-boot-input-lock.md) | A boots, B exits, input ignored for 1 s. Pushed as dc3ed76 |
 | 28 Dec 18:29 | [Check before the first run on the real robot](rounds/2026-12-28-1829-before-first-robot-run.md) | Walk is ready to try, sprint later. Tweaks pushed as fddcad8 |
+| 28 Dec 18:47 | [Face change on X + Up](rounds/2026-12-28-1847-face-button.md) | Never stops the robot by accident. Pushed as 7880ca5 |
 
 ## Versions
 
@@ -92,6 +93,7 @@ Every test round of the walking code: what was asked, how it was tested, what ca
 | 068ea7c | Sprint at 67 cm/s, body at 24.2 cm while the button is held, middle feet at 38 cm |
 | dc3ed76 | Boot with A, exit with B, 1 s input lock. The walk is the same as 068ea7c |
 | fddcad8 | Stops when the gamepad drops out, X stops, height limits, no steps at boot. The walk is practically the same as 068ea7c |
+| 7880ca5 | Face change on X + Up instead of double tap Minus. The walk is the same as fddcad8 |
 
 "Trial" and "patch" mean code that was only tried out and is not in this repository, so it cannot be looked up.
 From 28 December 01:11 UTC on, a column `part` says which section of a walk a row covers. "whole walk" is the total.
