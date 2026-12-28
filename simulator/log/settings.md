@@ -29,6 +29,10 @@ In use = in 068ea7c on `simulated-walk-cycle-improvements`. The links name the r
 | Turning speed | 45 °/s with 3 legs, 25 and 8 with 2 and 1 legs | 30, 45 °/s | 45 reached with 3 legs. The servos allow 25 with 2 legs and 8 with 1 | Mir | [28-0408](rounds/2026-12-28-0408-sprint-best.md) |
 | Stick follower in the sprint | same as the walk | 0.1 / 0.2 to 0.5 / 0.8 s | Slower does not lower the loads | Claude, accepted by Mir | [28-0327](rounds/2026-12-28-0327-sprint-load.md) |
 | Order of recentring after a stop | furthest feet first | nearest or furthest first | Furthest first lowers the worst knee peaks with 3 legs and the average with 1 leg. No difference with 2 | Mir | [28-0333](rounds/2026-12-28-0333-stop-order.md), [28-0345](rounds/2026-12-28-0345-stop-order-all-cycles.md) |
+| Servo travel a step may ask for | 2° past the end | 30° for the hips and 2° for the knee, 2° for all | 30° sent lifted feet several cm astray when low | Claude, in the push asked for by Mir | [28-1957](rounds/2026-12-28-1957-frozen-and-stray-legs.md) |
+| Slowest foot swing, longest time in the air | 25 cm/s, 1.5 s | none | Without them legs hung in the air for up to 19 s | Claude, in the push asked for by Mir | [28-1957](rounds/2026-12-28-1957-frozen-and-stray-legs.md) |
+| Stance by hand | 28 to 40 cm | no limit | Beyond it the legs run out of reach | Claude, in the push asked for by Mir | [28-1957](rounds/2026-12-28-1957-frozen-and-stray-legs.md) |
+| Lowest body height while stepping | 12.2 cm | 9.2 cm and up | Lower, the feet cannot lift 4 cm | Claude, in the push asked for by Mir | [28-1957](rounds/2026-12-28-1957-frozen-and-stray-legs.md) |
 
 ## Settings of the model
 
@@ -48,6 +52,7 @@ In use = in 068ea7c on `simulated-walk-cycle-improvements`. The links name the r
 ## Open
 
 - What breaks in the real knee, and when.
-- Nothing has been measured on the real robot, including the timing on the Raspberry Pi.
+- First run on the real robot on 28 December: no loads or timing measured. Noise or low voltage at the servo boards is the open question, see [28-1957](rounds/2026-12-28-1957-frozen-and-stray-legs.md).
+- Mir (28 December): full sprint is too fast for the real servos, so the servo speeds of the model are too optimistic.
 - The simulator has not been started on Windows since the Linux change.
 - The fixed beat of the sprint for the normal 3-leg walk: not tested as such.

@@ -72,6 +72,7 @@ Every test round of the walking code: what was asked, how it was tested, what ca
 | 28 Dec 18:29 | [Check before the first run on the real robot](rounds/2026-12-28-1829-before-first-robot-run.md) | Walk is ready to try, sprint later. Tweaks pushed as fddcad8 |
 | 28 Dec 18:47 | [Face change on X + Up](rounds/2026-12-28-1847-face-button.md) | Never stops the robot by accident. Pushed as 7880ca5 |
 | 28 Dec 18:53 | [Happy and sad emotes](rounds/2026-12-28-1853-emotes.md) | Never stop the robot, same drawing time as the normal eyes. Pushed as 37db630 |
+| 28 Dec 19:57 | [Frozen and stray legs on the real robot](rounds/2026-12-28-1957-frozen-and-stray-legs.md) | Servo boards could get stuck, legs were asked beyond their reach. Fixed and pushed as 2d32a90 |
 
 ## Versions
 
@@ -96,6 +97,7 @@ Every test round of the walking code: what was asked, how it was tested, what ca
 | fddcad8 | Stops when the gamepad drops out, X stops, height limits, no steps at boot. The walk is practically the same as 068ea7c |
 | 7880ca5 | Face change on X + Up instead of double tap Minus. The walk is the same as fddcad8 |
 | 37db630 | Happy and sad emotes on X + Right and X + Down. The walk is the same as fddcad8 |
+| 2d32a90 | Servo boards recover by themselves, legs stay within reach, no leg hangs in the air |
 
 "Trial" and "patch" mean code that was only tried out and is not in this repository, so it cannot be looked up.
 From 28 December 01:11 UTC on, a column `part` says which section of a walk a row covers. "whole walk" is the total.

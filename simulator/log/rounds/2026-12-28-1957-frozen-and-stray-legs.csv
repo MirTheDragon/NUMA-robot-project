@@ -1,0 +1,17 @@
+code,legs,test,height_cm,setting,value,knee_peak_pct,knee_99_9_pct,knee_99_pct,knee_mean_10_parts_pct,parts_over_limit,hip_vertical_99_9_pct,hip_horizontal_99_9_pct,slip_cm_s,distance_cm,power_w,collisions,kept
+2d32a90,3,route,18.2,version,after,92,85,69,68,0,110,34,0.3,647,35,0,summary
+2d32a90,3,sprint,18.2,version,after,87,83,78,79,0,131,115,5.9,1573,39,0,summary
+2d32a90,3,sudden,12.2,version,after,59,56,49,55,0,133,33,16,721,50,0,summary
+2d32a90,3,sudden,18.2,version,after,112,112,88,90,1,111,42,0.4,789,35,0,summary
+2d32a90,2,sudden,12.2,version,after,53,53,50,50,0,145,26,0.9,333,51,0,summary
+2d32a90,2,sudden,18.2,version,after,67,65,57,61,0,120,29,0.2,383,29,0,summary
+2d32a90,1,sudden,12.2,version,after,56,56,54,52,0,156,26,3.8,145,46,0,summary
+2d32a90,1,sudden,18.2,version,after,77,76,66,60,0,144,31,0.3,167,28,0,summary
+1b8313f,3,route,18.2,version,before,95,91,69,69,0,110,35,0.3,646,35,0,summary
+1b8313f,3,sprint,18.2,version,before,87,83,78,79,0,131,115,5.9,1572,39,0,summary
+1b8313f,3,sudden,12.2,version,before,73,69,52,62,0,170,37,25.7,757,50,0,summary
+1b8313f,3,sudden,18.2,version,before,112,112,89,90,2,111,42,0.3,787,35,0,summary
+1b8313f,2,sudden,12.2,version,before,57,56,53,54,0,151,28,10.4,364,52,0,summary
+1b8313f,2,sudden,18.2,version,before,69,67,57,63,0,120,28,0.3,376,28,0,summary
+1b8313f,1,sudden,12.2,version,before,63,63,61,58,0,174,36,5.5,158,47,0,summary
+1b8313f,1,sudden,18.2,version,before,64,62,56,55,0,145,29,0.3,166,25,0,summary
