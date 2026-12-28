@@ -19,7 +19,11 @@ In use = in 12b816c on `simulated-walk-cycle-improvements`. The links name the r
 | Tilt / twist, walking | 0° / 10° | full, half, none | Tilting while legs are lifted overloads the hips | Approved in the code | [27-2006](rounds/2026-12-27-2006-round-1-turning.md), [27-2353](rounds/2026-12-27-2353-full-evaluation.md) |
 | Standing height | 12.2 cm at boot, 18.2 cm by A + double tap Up | 12.2 to 24.2 cm | Higher spares the knees and gives room to tilt | Mir | [27-2018](rounds/2026-12-27-2018-large-benchmark.md), [27-2353](rounds/2026-12-27-2353-full-evaluation.md) |
 | 1-leg lift order | fixed, even pauses | 7 variants | Overlap looked good in the first test, but gave no clear gain later | Accepted by Mir | [28-0056](rounds/2026-12-28-0056-one-leg-lift-order.md), [28-0142](rounds/2026-12-28-0142-tried-and-dropped.md) |
-| Sprint speed | not in the code yet | 30 to 65 cm/s asked | 50 reached at 53.5 asked, vertical hip at 158% | Mir: 50 cm/s | [28-0321](rounds/2026-12-28-0321-sprint-mode.md) |
+| Sprint speed | not in the code yet | 30 to 65 cm/s asked | 50 reached at 53.5 asked, vertical hip at 158% | Mir: 50 cm/s | [28-0321](rounds/2026-12-28-0321-sprint-mode.md), [28-0327](rounds/2026-12-28-0327-sprint-load.md) |
+| Sprint foot places | not in the code yet | middle feet 29 to 42 cm, corner feet 11 to 28 cm to the side | Closer spares the vertical hip, but slips more and loads the knee. 35 / 19 cm chosen | Claude, waits for Mir | [28-0327](rounds/2026-12-28-0327-sprint-load.md) |
+| Sprint acceleration | not in the code yet | 70, 100, 120, 150, 200 cm/s² | Lower slips less and stops later. 120 chosen | Claude, waits for Mir | [28-0327](rounds/2026-12-28-0327-sprint-load.md) |
+| Stick follower in the sprint | same as the walk | 0.1 / 0.2 to 0.5 / 0.8 s | Slower does not lower the loads | Claude, waits for Mir | [28-0327](rounds/2026-12-28-0327-sprint-load.md) |
+| Order of recentring after a stop | nearest feet first | nearest or furthest first | Furthest first lowers the worst knee peaks | Open | [28-0333](rounds/2026-12-28-0333-stop-order.md) |
 
 ## Settings of the model
 

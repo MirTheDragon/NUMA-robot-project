@@ -54,9 +54,9 @@ Every test round of the walking code: what was asked, how it was tested, what ca
 | 28 Dec 02:47 | [Step circle radius](rounds/2026-12-28-0247-step-circles.md) | 10 cm |
 | 28 Dec 02:54 | [Check of 10 cm circles before the push](rounds/2026-12-28-0254-check-10-cm.md) | Pushed as 12b816c |
 | 28 Dec 03:21 | [Sprint mode](rounds/2026-12-28-0321-sprint-mode.md) | 50 cm/s, lower the peaks first |
+| 28 Dec 03:27 | [Lower loads in the sprint](rounds/2026-12-28-0327-sprint-load.md) | Feet closer, gentler acceleration, waits for approval |
+| 28 Dec 03:33 | [Which feet to recentre first after a stop](rounds/2026-12-28-0333-stop-order.md) | Suggested for the normal walk |
 | 28 Dec 03:35 | [Peak body acceleration](rounds/2026-12-28-0335-body-acceleration.md) | Hardly matters from 0.9 m/s² up, 2 m/s² stays |
-
-Still running: peak acceleration of the normal walk, and lower peak loads in the sprint.
 
 ## Versions
 
