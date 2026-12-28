@@ -218,8 +218,9 @@ constexpr float kBodyTiltWalkingDeg   = 0.0f;
 
 // Point the body along with the look stick. The body eases to the new pose at its own limited speed
 // (maxHeadingVelocityDegPerSec and maxTiltVelocityDegPerSec), so starting or stopping gives no jolt.
-void updateBodyLook(RobotController& robot, const Joystick& lookJoy, bool walking) {
-    const float maxTwist = walking ? kBodyTwistWalkingDeg : kBodyTwistStandingDeg;
+// In a sprint only the head turns: the legs need all their reach for the steps.
+void updateBodyLook(RobotController& robot, const Joystick& lookJoy, bool walking, bool sprinting) {
+    const float maxTwist = sprinting ? 0.0f : walking ? kBodyTwistWalkingDeg : kBodyTwistStandingDeg;
     const float maxTilt  = walking ? kBodyTiltWalkingDeg  : kBodyTiltStandingDeg;
     robot.Body.targetHeadingDeg = -lookJoy.x_raw * maxTwist;
     robot.Body.targetTiltAzimuthDeg = 90.0f;
@@ -272,6 +273,7 @@ void ikThread(RobotController& robot) {
             std::lock_guard<std::mutex> lk(stateMutex);
             lt = sharedState.triggers.left;  // assume 0…1
             rt = sharedState.triggers.right;  // assume 0…1
+            pathPlanner->sprintRequested = sharedState.sprintHeld || sharedState.sprintLocked;  // hold B to sprint, or double tap it
         }
         // differential: RT=1, LT=0 → +1 turn right; RT=0, LT=1 → ‑1 turn left
         float turnInput = lt - rt;
@@ -280,7 +282,7 @@ void ikThread(RobotController& robot) {
 
         // Body orientation: joins in with the look, less while the robot walks or turns
         const bool walking = joystickCopy.length() > 0.01f || std::abs(turnInput) > 0.01f;
-        updateBodyLook(robot, lookJoy, walking);
+        updateBodyLook(robot, lookJoy, walking, walking && pathPlanner->sprintRequested);
 
         // Time PathPlanner update + IK update combined
         auto pathStart = std::chrono::steady_clock::now();
@@ -492,6 +494,13 @@ int main() {
                     } else {
                         std::cout << "[Lock] Movement unlocked\n";
                     }
+                }
+
+                // ── Sprint toggle: double tap B ──
+                if (ev.type == "double" && ev.name == "B") {
+                    std::lock_guard<std::mutex> lk(stateMutex);
+                    sharedState.sprintLocked = !sharedState.sprintLocked;
+                    std::cout << "[Sprint] " << (sharedState.sprintLocked ? "Stays on\n" : "Only while B is held\n");
                 }
 
                 // ── Look lock toggle ──

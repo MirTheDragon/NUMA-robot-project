@@ -17,7 +17,7 @@
 
 static constexpr float EPSILON = 0.01f;             
 static constexpr int DEBOUNCE_MS = 50;              // Button debounce ms
-static constexpr int DOUBLE_TAP_MS = 400;           // Two taps of a combo within this are a double tap
+static constexpr int DOUBLE_TAP_MS = 400;           // Two taps of a button or combo within this are a double tap
 static constexpr float JOYSTICK_DEADZONE = 0.02f;   // 2% deadzone
 
 
@@ -190,6 +190,7 @@ void GamepadController::update(GamepadState &state) {
     state.leftStick = leftStick;
     state.rightStick = rightStick;
     state.triggers = triggers;
+    state.sprintHeld = buttonStates["B"];
 }
 
 
@@ -205,7 +206,10 @@ void GamepadController::applyButton(const std::string& name, bool down) {
     lastTime = now;
 
     if (down) {
-        pressStartTime[name] = now;
+        // Pressed twice quickly: a double tap. Counted from press to press, so a long hold is never the first tap
+        const bool isDouble = now - pressStartTime[name] < std::chrono::milliseconds(DOUBLE_TAP_MS);
+        if (isDouble) pendingEvents.push_back({"double", name});
+        pressStartTime[name] = isDouble ? std::chrono::steady_clock::time_point{} : now;  // a third tap starts anew
         invalidClick[name] = false;
 
         // Invalidate other clicks in progress

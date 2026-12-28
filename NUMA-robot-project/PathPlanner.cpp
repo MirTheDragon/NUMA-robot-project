@@ -112,7 +112,7 @@ void PathPlanner::update(const Vec2& stickDirection, float stickTurning, float d
     updateStepAreaTargets();
 
     // Update foot states and progress
-    stepPathLogic(deltaTimeSeconds);
+    if (!updateSprint(directionInput, turningInput, deltaTimeSeconds)) stepPathLogic(deltaTimeSeconds);
 
     // Push 3D foot targets (including height) to robot controller
     pushTargetsToRobot(deltaTimeSeconds);
@@ -275,7 +275,10 @@ void PathPlanner::updateBodyMotion(float dt) {
     float reach = groundedReachFactor(wantedVelocity * dt, -wantedTurn * dt);
     wantedVelocity = wantedVelocity * reach;
     wantedTurn *= reach;
+    approachBodyMotion(wantedVelocity, wantedTurn, bodyAcceleration, turnAcceleration, dt);
+}
 
+void PathPlanner::approachBodyMotion(const Vec2& wantedVelocity, float wantedTurn, float maxAcceleration, float maxTurnAcceleration, float dt) {
     // Every sudden change of body speed is a jolt through the knees that carry it. The acceleration builds
     // up with bodyJerk, and fades out again in time to end exactly at the wanted speed.
     if (dt <= 0.f) return;
@@ -283,15 +286,110 @@ void PathPlanner::updateBodyMotion(float dt) {
         return std::min({maxAcceleration, std::sqrt(2.f * maxJerk * gap), gap / dt});
     };
     Vec2 gap = wantedVelocity - bodyVelocity_;
-    Vec2 change = gap.normalized() * fadingAcceleration(gap.length(), bodyAcceleration, bodyJerk) - bodyAccelerationNow_;
+    Vec2 change = gap.normalized() * fadingAcceleration(gap.length(), maxAcceleration, bodyJerk) - bodyAccelerationNow_;
     if (change.length() > bodyJerk * dt) change = change.normalized() * (bodyJerk * dt);
     bodyAccelerationNow_ += change;
     bodyVelocity_ += bodyAccelerationNow_ * dt;
 
     float turnGap = wantedTurn - turnRate_;
-    float turnChange = std::copysign(fadingAcceleration(std::abs(turnGap), turnAcceleration, turnJerk), turnGap) - turnAccelerationNow_;
+    float turnChange = std::copysign(fadingAcceleration(std::abs(turnGap), maxTurnAcceleration, turnJerk), turnGap) - turnAccelerationNow_;
     turnAccelerationNow_ += std::clamp(turnChange, -turnJerk * dt, turnJerk * dt);
     turnRate_ += turnAccelerationNow_ * dt;
+}
+
+Vec2 PathPlanner::sprintCenter(size_t legIndex) const {
+    const Vec2& normal = footStatuses_[legIndex].stepAreaCenter;
+    const bool middle = std::abs(normal.y) < 1.f;
+    const Vec2 wide{std::copysign(middle ? sprintMiddleDistance : sprintCornerSide, normal.x),
+                    middle ? 0.f : std::copysign(sprintCornerAhead, normal.y)};
+    const float share = std::clamp((bodyVelocity_.length() - maxRobotSpeedCmPerSec) / (sprintSpeed - maxRobotSpeedCmPerSec), 0.f, 1.f);
+    return normal + (wide - normal) * share;
+}
+
+bool PathPlanner::updateSprint(const Vec2& directionInput, float turningInput, float dt) {
+    // Only straight ahead or back, where the wide stance helps. The triggers steer
+    const bool wanted = sprintRequested && !returnToZeroRequested_ && robot_.Body.position.z >= sprintMinHeight
+                        && std::abs(directionInput.y) > 2.f * std::abs(directionInput.x);
+    if (!sprinting_) {
+        // Take over from the walk cycle when all feet stand and the body is straight again after a look
+        const bool straight = std::abs(robot_.Body.headingDeg) < 3.f && std::abs(robot_.Body.tiltPolarDeg) < 3.f;
+        const bool allStand = std::all_of(footStatuses_.begin(), footStatuses_.end(), [](const FootStatusInternal& foot) {
+            return foot.state == FootState::Grounded && foot.currentPosition.z <= 0.01f;
+        });
+        if (!wanted || !allStand || !straight || dt <= 0.f) return false;
+        sprinting_ = true;
+        // The three feet that stand further back lift first
+        float lead = 0.f;  // how far legs 0, 2, 4 stand ahead of legs 1, 3, 5
+        for (size_t i = 0; i < kNumLegs; ++i) {
+            const FootStatusInternal& foot = footStatuses_[i];
+            lead += (i % 2 ? -1.f : 1.f) * (foot.currentPosition.y - foot.stepAreaCenter.y) * directionInput.y;
+        }
+        sprintPhase_ = lead >= 0.f ? 0.f : 0.5f;
+    }
+
+    // --- 1) Body speed: the sprint speed, or down to the walk before handing back ---
+    Vec2 velocity = commandedVelocity_;
+    float turn = commandedTurn_;
+    if (wanted) {
+        velocity = Vec2{0.f, directionInput.y * sprintSpeed};
+        turn = turningInput * maxRobotSteeringDeltaDegperSec;
+        float fastest = 0.f;  // in a curve the outer feet move faster, so slow down to spare them
+        for (size_t i = 0; i < kNumLegs; ++i) fastest = std::max(fastest, velocityAtFoot(i, velocity, turn).length());
+        const float scale = std::min(1.f, sprintSpeed / std::max(fastest, 0.001f));
+        velocity = velocity * scale;
+        turn *= scale;
+    }
+    approachBodyMotion(velocity, turn, sprintAcceleration, sprintTurnAcceleration, dt);
+
+    // --- 2) Move the feet on a fixed beat: legs 0, 2, 4 and legs 1, 3, 5 take turns ---
+    sprintPhase_ = std::fmod(sprintPhase_ + dt / sprintStepTime, 1.f);
+    const float swingTime = (1.f - sprintGroundShare) * sprintStepTime;
+    const PlaneMotion ground(-turnRate_ * dt, bodyVelocity_ * -dt);
+    const float halfStep = sprintGroundShare * sprintStepTime / 2.f;  // s the body needs to pass over half a step
+    const PlaneMotion ahead(turnRate_ * halfStep, bodyVelocity_ * halfStep);
+    // Back at walking speed after a sprint, no foot lifts any more, so that the walk can take over
+    const bool ending = !wanted && bodyVelocity_.length() <= std::max(maxRobotSpeedCmPerSec, commandedVelocity_.length()) + 1.f;
+    bool allStand = true;
+    for (size_t i = 0; i < kNumLegs; ++i) {
+        FootStatusInternal& foot = footStatuses_[i];
+        const Vec2 position{foot.currentPosition.x, foot.currentPosition.y};
+        const float phase = std::fmod(sprintPhase_ + (i % 2 ? 0.5f : 0.f), 1.f);
+        const float time = (phase - sprintGroundShare) * sprintStepTime;  // s since the foot lifted
+        Vec2 target = ground.apply(position);
+        float height = 0.f;
+        if (time >= 0.f && (foot.state == FootState::Lifted || (time < dt && !ending))) {
+            if (foot.state == FootState::Grounded) foot.liftOffPosition = position;
+            foot.state = FootState::Lifted;
+            foot.landingTarget = ahead.apply(sprintCenter(i));
+            // Leaves and meets the ground at the speed of the ground, and swings evenly in between
+            const Vec2 back = velocityAtFoot(i, bodyVelocity_, turnRate_) * -1.f;
+            const float ramp = sprintTurnaroundTime, clear = sprintClearTime;
+            const float left = swingTime - time, total = swingTime - 2.f * clear - ramp;
+            const Vec2 swing = (foot.landingTarget - foot.liftOffPosition - back * (2.f * clear + ramp)) * (1.f / total);
+            const auto rampedTime = [&](float t) {  // s of swinging in the first t s
+                const float t1 = std::clamp(t - clear, 0.f, ramp), t2 = std::max(0.f, t - clear - ramp);
+                return t1 * t1 / (2.f * ramp) + t2;
+            };
+            const float done = time < left ? rampedTime(time) : total - rampedTime(left);  // the same at both ends
+            target = foot.liftOffPosition + swing * done + back * (time - done);
+            // Up and down with an even start and end
+            const float rise = std::clamp(std::min(time, left) / sprintLiftTime, 0.f, 1.f);
+            height = sprintStepHeight * rise * rise * (3.f - 2.f * rise);
+        } else {
+            foot.state = FootState::Grounded;
+        }
+        allStand = allStand && foot.state == FootState::Grounded;
+        foot.planarVelocity = (target - position) * (1.f / dt);
+        foot.desiredTarget = Vec3{target.x, target.y, height};
+    }
+
+    // --- 3) Hand back to the walk cycle, once all feet stand ---
+    if (ending && allStand) {
+        sprinting_ = false;
+        distanceSinceLift_ = 1e6f;  // the walk starts with a step at once
+        for (auto& foot : footStatuses_) foot.verticalSpeed = 0.f;
+    }
+    return true;
 }
 
 void PathPlanner::moveGroundedFeet(float dt) {

@@ -1,0 +1,40 @@
+# Sudden stick moves with the sprint button held, only moves the sprint handles itself. Columns as in route.txt.
+sprint 1
+2      0      0     0    Stand
+1.49   0      0.5   0    1 half speed
+1.69   0      0     0    2 stop
+1.28   -0.4   0.9   0    3 diagonal left
+1.88   0      1     0    4 forward
+1.20   0      0     0    5 stop
+1.49   0      1     -1   6 curve right
+1.84   0      1     1    7 curve left
+1.52   0      1     0    8 forward
+1.29   0      1     1    9 curve left
+1.93   -0.4   0.9   0    10 diagonal left
+1.29   0      1     0    11 forward
+1.69   0      -1    0    12 backward
+1.54   0      0.5   0    13 half speed
+1.73   0      -1    0    14 backward
+1.72   -0.4   0.9   0    15 diagonal left
+1.67   0      0.5   0    16 half speed
+1.77   0      -1    0    17 backward
+1.76   0      0.5   0    18 half speed
+1.31   0      1     0.3  19 slight curve
+1.27   0      1     1    20 curve left
+1.90   0      -1    0    21 backward
+1.53   0      0.5   0    22 half speed
+1.31   -0.4   0.9   0    23 diagonal left
+1.87   0      1     1    24 curve left
+1.94   -0.4   0.9   0    25 diagonal left
+1.86   0      0     0    26 stop
+1.26   0      1     0.3  27 slight curve
+1.35   0      0.5   0    28 half speed
+1.81   0      1     -1   29 curve right
+1.46   0      -1    0    30 backward
+1.88   0      1     -1   31 curve right
+1.88   0      1     0.3  32 slight curve
+1.81   0      1     0    33 forward
+1.69   0      0     0    34 stop
+1.36   0      1     0    35 forward
+1.95   0      0     0    36 stop
+2      0      0     0    Stand

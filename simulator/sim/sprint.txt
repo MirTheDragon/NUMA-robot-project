@@ -1,0 +1,19 @@
+# Sprint from a standstill, let go of the stick, and go from a walk into a sprint and back. Columns as in
+# route.txt. "sprint 1" holds the sprint button (B), "sprint 0" lets it go, "sprinttoggle" double taps it.
+sprint 1
+8       0   1   0   Sprint from a standstill
+settle  0   0   0   Abrupt stop
+sprint 0
+3       0   1   0   Walk forward
+sprint 1
+4       0   1   0   Walk into sprint
+sprint 0
+3       0   1   0   Sprint into walk
+settle  0   0   0   Stop
+sprinttoggle
+4       0   1   0   Sprint switched on with a double tap
+settle  0   0   0   Abrupt stop, sprint still on
+4       0   1   0   Sprint again
+sprinttoggle
+4       0   1   0   Switched off again, back to the walk
+settle  0   0   0   Stop

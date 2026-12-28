@@ -285,6 +285,14 @@ def route_script(cycle, look=0.0, route="route", height=0, stance=0, look_x=0.0,
                 event(ms + wait, *numbers)
             doubles = True
             continue
+        if line.startswith("sprint "):  # hold B (1) or let it go (0)
+            event(ms, 1, 305, int(line.split()[1]))
+            continue
+        if line.startswith("sprinttoggle"):  # double tap B, without waiting for it
+            for wait, value in ((0, 1), (100, 0), (200, 1), (300, 0)):
+                event(ms + wait, 1, 305, value)
+            doubles = True
+            continue
         secs, side, ahead, turn, name = line.split(None, 4)  # seconds, or "settle" to wait for a standstill
         side, ahead, turn = (max(-1.0, min(1.0, float(v))) for v in (side, ahead, turn))
         event(ms, 3, 0, round(side * 32767)); event(ms, 3, 1, round(-ahead * 32767))

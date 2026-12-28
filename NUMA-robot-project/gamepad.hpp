@@ -44,7 +44,7 @@ struct ComboEvent {
 };
 
 struct GamepadEvent {
-    std::string type;   // e.g. "button", "combo", "double" (a combo tapped twice)
+    std::string type;   // e.g. "button", "combo", "double" (a button or combo tapped twice)
     std::string name;   // e.g. "A", "Left", "Sleep"
     std::string action; // e.g. "pressed", "released" (for buttons)
 };
@@ -54,10 +54,12 @@ struct GamepadState {
     Joystick leftStick;
     Joystick rightStick;
     Triggers triggers;
+    bool sprintHeld = false;  // B is held down
 
     // ── LOCKING MEMBERS ──
     bool movementLocked      = false;
     bool lookLocked          = false;
+    bool sprintLocked        = false;  // sprint stays on without holding B
     Joystick lockedLeftStick;   // to store frozen movement
     Joystick lockedRightStick;  // to store frozen look
 };

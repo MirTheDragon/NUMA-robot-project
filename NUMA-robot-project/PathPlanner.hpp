@@ -82,6 +82,7 @@ class PathPlanner {
         Vec2 planarVelocity;        // Current speed over the ground plane in cm/s, relative to the body
         bool clearOfGround = false; // True once a lifted foot has let go of its load and may swing
         float verticalSpeed = 0.f;  // Current lift (+) or lowering (-) speed in cm/s
+        Vec2 liftOffPosition;       // Where the foot left the ground, while sprinting (XY plane)
     };
 
 public:
@@ -151,6 +152,28 @@ public:
     float hipReachToleranceDeg = 30.0f;
     float kneeReachToleranceDeg = 2.0f;
 
+    // Sprint: 3 legs at a time on a fixed beat, as fast as the servos can turn. See updateSprint()
+    bool sprintRequested = false;       // held down on the gamepad
+    float sprintSpeed = 56.5f;          // cm/s asked at full stick. Some is lost at every change of legs: the
+                                        // simulated robot reaches 50
+    // Gentler than in a walk: at this speed the feet slip when the body speeds up or turns round quickly
+    float sprintAcceleration = 120.0f;     // cm/s^2
+    float sprintTurnAcceleration = 120.0f; // deg/s^2
+    float sprintStepTime = 0.40f;       // s from one lift of a foot to its next
+    float sprintGroundShare = 0.51f;    // part of that time a foot is on the ground. Above one half, so that
+                                        // three feet always stand
+    float sprintStepHeight = 2.5f;      // cm. Lower than in a walk, which saves time
+    float sprintLiftTime = 0.025f;      // s to lift a foot, and to put it down again
+    float sprintClearTime = 0.003f;     // s of that in which the foot still moves along with the ground
+    float sprintTurnaroundTime = 0.01f; // s in which a lifted foot changes between moving back and swinging ahead
+    // Where the feet stand at full sprint. The horizontal hip is the slowest joint, so the middle feet stand
+    // further out and the corner feet more to the side: the same turn of the hip then moves them further.
+    // Even further out would be faster, but puts more load on the vertical hips
+    float sprintMiddleDistance = 35.0f; // cm to the side, middle feet
+    float sprintCornerSide = 19.0f;     // cm to the side, corner feet
+    float sprintCornerAhead = 25.0f;    // cm ahead or behind, corner feet
+    float sprintMinHeight = 15.0f;      // cm body height. In the crouch the belly drags over the floor
+
     bool clampFootTargets = true;  // Toggle clamping on/off
 
     // Update planner state with joystick input and elapsed time (seconds)
@@ -207,6 +230,8 @@ private:
     float stepAreaCentersDistance_ = -1.f; // cm stance for which the step area centers were worked out
     size_t reachCheck_ = 0;        // place that was checked last by updateStepRadius
     size_t reachChecksPassed_ = 0; // places in a row with room for a longer step
+    bool sprinting_ = false;       // the sprint moves the feet now, not the walk cycle
+    float sprintPhase_ = 0.f;      // place in the beat of the sprint, 0 to 1
 
 
     // Setter to change walk cycle at runtime
@@ -279,6 +304,13 @@ private:
 
     // Bring the body speed and turn rate towards what the sticks ask for, without sudden changes
     void updateBodyMotion(float dt);
+    void approachBodyMotion(const Vec2& wantedVelocity, float wantedTurn, float maxAcceleration, float maxTurnAcceleration, float dt);
+
+    // Run the sprint while its button is held. Returns false when the walk cycle should move the feet
+    bool updateSprint(const Vec2& directionInput, float turningInput, float dt);
+
+    // Center of a foot's step while sprinting: the normal one at walking speed, wider the faster it goes
+    Vec2 sprintCenter(size_t legIndex) const;
 
     // Carry all feet that touch the ground along with the body motion, within their step areas
     void moveGroundedFeet(float dt);
