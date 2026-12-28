@@ -268,6 +268,8 @@ void PathPlanner::limitSwing(float dt) {
 
         if (foot.state == FootState::Lifted && foot.clearOfGround) {
             // Slow down in time to stop at the target
+            // IN PROGRESS: the foot then touches down while it stands still under a moving body, which
+            // probably causes the short dip in body speed at the changeover
             float speedLimit = std::min(maxSwingSpeed, 5.f + std::sqrt(2.f * swingAcceleration * (foot.landingTarget - current).length()));
             if (velocity.length() > speedLimit) velocity = velocity.normalized() * speedLimit;
 
@@ -597,6 +599,8 @@ void PathPlanner::selectNextGroupToLift() {
     size_t numGroups = legGroups.size();
 
     // Use prime candidate computed by computeDistanceToBackEdgePerGroup
+    // IN PROGRESS: with 1 leg at a time this order depends on how the walk started, so neighbours can
+    // follow each other and the pauses differ. A fixed order is being tested
     size_t primeCandidate = currentWalkCycle_->minDistToBackGroupIndex_;
 
     // Find prime canndidate within 1 or -1 of last lifted group index

@@ -101,6 +101,7 @@ public:
     
 
     // Max robot speed in cm/s (grounded feet move this fast)
+    // IN PROGRESS: one top speed for 3 legs at a time, with 2 legs and 1 leg as simple fractions of it
     float maxRobotSpeedCmPerSec = 25.0f;
     float maxRobotSteeringDeltaDegperSec = 30;
     float RobotSpeedCmPerSec = 0.0f; // Current speed based on joystick input
@@ -113,8 +114,11 @@ public:
     float touchdownSpeed = 10.0f;        // cm/s while the foot takes on or gives up its load
     float softZone = 0.3f;              // cm above the ground where touchdownSpeed applies, because the
                                         // loaded legs and frame give a few mm
+    // IN PROGRESS: a faster swing gives a higher top speed, but the hip and knee servos are already
+    // near their rated speed here
     float maxSwingSpeed = 48.0f;        // cm/s a lifted foot may move forward, so the servos can keep up
     float swingAcceleration = 900.0f;   // cm/s^2 when a lifted foot starts and stops moving forward
+    // IN PROGRESS: only the acceleration is limited, not yet how suddenly it starts and stops (jerk)
     float bodyAcceleration = 200.0f;    // cm/s^2 when the body speeds up, slows down or stops
     float turnAcceleration = 200.0f;    // deg/s^2 when the body starts or stops turning
     float landingTime = 0.10f;          // s a foot needs to come down, kept free when timing a step
