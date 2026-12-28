@@ -62,6 +62,7 @@ Every test round of the walking code: what was asked, how it was tested, what ca
 | 28 Dec 04:08 | [Smoother sprint in every direction, faster turning, fastest stance](rounds/2026-12-28-0408-sprint-best.md) | Pushed as f19dbcd. Fastest 64 cm/s |
 | 28 Dec 04:10 | [Sprint over higher bumps, speed within a step](rounds/2026-12-28-0410-sprint-bumps.md) | Fine up to 10 mm, speed swings with every step |
 | 28 Dec 04:33 | [Speed at which the eyes squint](rounds/2026-12-28-0433-squint-speed.md) | On above 28, off below 26 cm/s, pushed |
+| 28 Dec 05:00 | [Fastest sprint pose, sideways servos driven harder](rounds/2026-12-28-0500-sprint-poses.md) | Fastest 77 cm/s, 60 cm/s at the present hip load. Not in the code |
 
 ## Versions
 
