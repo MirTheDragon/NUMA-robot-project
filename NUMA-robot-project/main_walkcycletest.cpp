@@ -30,6 +30,7 @@ GamepadState      sharedState;
 std::mutex stateMutex;
 std::vector<ComboEvent> comboDefs = {
     {"X", {"Left"}, "X+Left"},
+    {"X", {"Up"}, "X+Up"},
     {"Y", {"Up"}, "Y+Up"},
     {"Y", {"Down"}, "Y+Down"},
     {"Y", {"Left"}, "Y+Left"},
@@ -524,8 +525,8 @@ int main() {
                     std::cout << "[Sprint] " << (sharedState.sprintLocked ? "Stays on\n" : "Only while B is held\n");
                 }
 
-                // ── Red eyes toggle: double tap Minus ──
-                if (ev.type == "double" && ev.name == "Minus") {
+                // ── Face change: X + Up. The arrow cancels the click of X, so this never stops the robot ──
+                if (ev.type == "combo" && ev.name == "X+Up") {
                     redEyes = !redEyes;
                     std::cout << "[Eyes] " << (redEyes ? "Red\n" : "Blue\n");
                 }
