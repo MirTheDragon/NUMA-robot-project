@@ -65,6 +65,7 @@ Every test round of the walking code: what was asked, how it was tested, what ca
 | 28 Dec 05:00 | [Fastest sprint pose, sideways servos driven harder](rounds/2026-12-28-0500-sprint-poses.md) | Fastest 77 cm/s, 60 cm/s at the present hip load. Not in the code |
 | 28 Dec 05:40 | [Sprint at 60 cm/s, standing taller](rounds/2026-12-28-0540-sprint-60.md) | Proposed, waiting for Mir |
 | 28 Dec 13:06 | [Fastest sprint pose, made symmetric](rounds/2026-12-28-1306-symmetric-sprint.md) | 75 cm/s ahead and back, was 77 and 71. Not in the code |
+| 28 Dec 13:55 | [Normal stance with faster side joints](rounds/2026-12-28-1355-side-gearing.md) | 75 cm/s with side joints 1.4 times as fast. Needs other gears |
 
 ## Versions
 
