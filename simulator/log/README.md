@@ -57,7 +57,7 @@ Every test round of the walking code: what was asked, how it was tested, what ca
 | 28 Dec 03:27 | [Lower loads in the sprint](rounds/2026-12-28-0327-sprint-load.md) | Feet closer, gentler acceleration, waits for approval |
 | 28 Dec 03:33 | [Which feet to recentre first after a stop](rounds/2026-12-28-0333-stop-order.md) | Suggested for the normal walk |
 | 28 Dec 03:35 | [Peak body acceleration](rounds/2026-12-28-0335-body-acceleration.md) | Hardly matters from 0.9 m/s² up, 2 m/s² stays |
-| 28 Dec 03:45 | [Stop order, all walk cycles](rounds/2026-12-28-0345-stop-order-all-cycles.md) | Better with 3 legs and 1 leg, waits for approval |
+| 28 Dec 03:45 | [Stop order, all walk cycles](rounds/2026-12-28-0345-stop-order-all-cycles.md) | Better with 3 legs and 1 leg, approved and pushed |
 
 ## Versions
 
@@ -73,6 +73,7 @@ Every test round of the walking code: what was asked, how it was tested, what ca
 | d1048fb | Same robot code as 046ceeb, with the simulator added |
 | b75ac75 | Smooth walk: jerk limits, joystick follower, 10 cm step circles |
 | 12b816c | Same robot code, simulator also on Linux, sudden stick tests |
+| 823717c | After a stop, the furthest-out feet go back first |
 
 "Trial" and "patch" mean code that was only tried out and is not in this repository, so it cannot be looked up.
 From 28 December 01:11 UTC on, a column `part` says which section of a walk a row covers. "whole walk" is the total.
