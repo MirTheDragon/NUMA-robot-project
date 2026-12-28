@@ -64,6 +64,7 @@ Every test round of the walking code: what was asked, how it was tested, what ca
 | 28 Dec 04:33 | [Speed at which the eyes squint](rounds/2026-12-28-0433-squint-speed.md) | On above 28, off below 26 cm/s, pushed |
 | 28 Dec 05:00 | [Fastest sprint pose, sideways servos driven harder](rounds/2026-12-28-0500-sprint-poses.md) | Fastest 77 cm/s, 60 cm/s at the present hip load. Not in the code |
 | 28 Dec 05:40 | [Sprint at 60 cm/s, standing taller](rounds/2026-12-28-0540-sprint-60.md) | Proposed, waiting for Mir |
+| 28 Dec 13:06 | [Fastest sprint pose, made symmetric](rounds/2026-12-28-1306-symmetric-sprint.md) | 75 cm/s ahead and back, was 77 and 71. Not in the code |
 
 ## Versions
 
