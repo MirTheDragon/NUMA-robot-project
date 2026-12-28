@@ -160,33 +160,33 @@ public:
     // the foot somewhere else than planned.
     float reachToleranceDeg = 2.0f;
 
-    // Sprint: 3 legs at a time on a fixed beat, as fast as the servos can turn. See updateSprint()
+    // Sprint: 3 legs at a time on a fixed beat, with speed to spare for the servos. See updateSprint()
     bool sprintRequested = false;       // held down on the gamepad
-    float sprintSpeed = 90.5f;          // cm/s asked at full stick, ahead or back. Some is lost at every change of
-                                        // legs: the simulated robot reaches 67
+    float sprintSpeed = 44.0f;          // cm/s asked at full stick, ahead or back. Some is lost at every change of
+                                        // legs: the simulated robot reaches 40, or 36 if its servos turn 30% slower
     float sprintSideSpeed = 40.0f;      // cm/s asked to the side, where the feet have less room. Diagonals in between
     // Gentler than in a walk: at this speed the feet slip when the body speeds up or turns round quickly
     float sprintAcceleration = 120.0f;     // cm/s^2
     float sprintTurnAcceleration = 120.0f; // deg/s^2
-    float sprintStepTime = 0.251f;      // s from one lift of a foot to its next
-    float sprintGroundShare = 0.502f;   // part of that time a foot is on the ground. Above one half, so that
+    float sprintStepTime = 0.32f;       // s from one lift of a foot to its next
+    float sprintGroundShare = 0.51f;    // part of that time a foot is on the ground. Above one half, so that
                                         // three feet always stand
     float sprintStepHeight = 3.0f;      // cm. Lower than in a walk, which saves time. Below 3 the
                                         // feet catch on bumps of 1 cm
-    float sprintLiftTime = 0.016f;      // s to lift a foot
-    float sprintLowerTime = 0.010f;     // s to put it down again
+    float sprintLiftTime = 0.025f;      // s to lift a foot
+    float sprintLowerTime = 0.025f;     // s to put it down again
     float sprintClearTime = 0.0f;       // s after lifting in which the foot still moves along with the ground
-    float sprintSettleTime = 0.022f;    // s before landing in which it already does so. The servos follow a little
+    float sprintSettleTime = 0.045f;    // s before landing in which it already does so. The servos follow a little
                                         // late: a foot that lands while it still swings ahead brakes the body
-    float sprintTurnaroundTime = 0.002f; // s in which a lifted foot changes between moving back and swinging ahead
+    float sprintTurnaroundTime = 0.004f; // s in which a lifted foot changes between moving back and swinging ahead
     // Where the feet stand at full sprint. The horizontal hip is the slowest joint, so the middle feet stand
     // further out and the corner feet more to the side: the same turn of the hip then moves them further.
     // Even further out would be faster. The middle feet then carry less, but on a longer lever, so the
     // vertical hips have to work harder
-    float sprintMiddleDistance = 38.0f; // cm to the side, middle feet
-    float sprintCornerSide = 16.9f;     // cm to the side, corner feet
-    float sprintCornerAhead = 24.9f;    // cm ahead or behind, corner feet
-    float sprintHeight = 24.2f;         // cm body height while the sprint button is held, unless it already stands
+    float sprintMiddleDistance = 33.5f; // cm to the side, middle feet
+    float sprintCornerSide = 17.5f;     // cm to the side, corner feet
+    float sprintCornerAhead = 26.0f;    // cm ahead or behind, corner feet
+    float sprintHeight = 18.2f;         // cm body height while the sprint button is held, unless it already stands
                                         // taller. Taller, the hips turn less for the same step
     float sprintMinHeight = 15.0f;      // cm body height. In the crouch the belly drags over the floor
 
