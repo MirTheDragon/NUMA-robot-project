@@ -1,0 +1,10 @@
+# The looking test: stand still, then walk, with the look stick held. Shows how a tilted body spreads
+# its weight and how far each knee is folded. Columns as in route.txt.
+3        0      0     0   Stand
+5        0      1     0   Forward
+settle   0      0     0   Stop
+3        0      0     0   Stand again
+5       -1      0     0   Left
+settle   0      0     0   Stop
+3        0      0     0   Stand once more
+5        0.7    0.7   0   Diagonal

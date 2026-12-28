@@ -1,0 +1,8 @@
+# Long steady walks, to see the rhythm of a walk cycle once it has settled. Columns as in route.txt.
+25       0     1    0     Forward
+settle   0     0    0     Stop
+25      -1     0    0     Left
+settle   0     0    0     Stop
+25       0     1    1     Curve left
+settle   0     0    0     Stop
+20       0     0    1     Turn left on the spot

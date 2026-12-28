@@ -1,0 +1,20 @@
+# The turning test: 10 seconds of each turn, both ways. Columns as in route.txt.
+10       0     0    1     Turn left on the spot
+settle   0     0    0     Stop
+10       0     0   -1     Turn right on the spot
+settle   0     0    0     Stop
+10       0     1    1     Curve left
+settle   0     0    0     Stop
+10       0     1   -1     Curve right
+settle   0     0    0     Stop
+10       0     1    0.3   Wide curve left
+settle   0     0    0     Stop
+10       0     1   -0.3   Wide curve right
+settle   0     0    0     Stop
+10       1     0    1     Walk right, turn left
+settle   0     0    0     Stop
+10      -1     0   -1     Walk left, turn right
+settle   0     0    0     Stop
+10       0.7   0.7  0.5   Diagonal, turn left
+settle   0     0    0     Stop
+10       0.7   0.7 -0.5   Diagonal, turn right

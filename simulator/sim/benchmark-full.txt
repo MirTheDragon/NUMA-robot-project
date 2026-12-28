@@ -1,0 +1,9 @@
+# The full benchmark: 20 seconds in each of four directions. Only an occasional check before code goes
+# to the owner, because the robot is nearly the same all round. Columns as in route.txt:
+20   0     1    0   Forward
+1    0     0    0   Stop
+20   1     0    0   Right
+1    0     0    0   Stop
+20   0    -1    0   Backward
+1    0     0    0   Stop
+20  -1     0    0   Left

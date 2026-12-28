@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NUMA between tests</title>
+<style>html,body{height:100%;margin:0;overflow:hidden;background:#20272b}canvas{display:block}#eyes{position:absolute;right:14px;bottom:14px;width:200px;height:120px;border:2px solid #59666d;border-radius:6px}p{position:absolute;left:14px;top:8px;margin:0;color:#93a1a8;font:14px "Segoe UI",system-ui,sans-serif}b{color:#fff;font-size:clamp(18px,2vw,34px);font-weight:600}</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head>
+<body><p><b>Project Escalation: things are going downhill, as planned.</b><br>No simulation is running</p>
+<script type="module">
+// The idle screen of watch.html: NUMA walking down an escalator that runs up, and stumbling a lot.
+// Its feet follow walk.json, one walk cycle recorded from the robot code. It cannot see the steps.
+// Only for show. It shares nothing with the physics that score the walking tests (load.js).
+// Lengths in cm, x is down the stairs, z is up. Leg lengths and joint ranges are those of ThreePointLeg.hpp.
+import * as THREE from 'three';
+import { buildHead, paintFace, smallFace, HEAD_FORWARD, HEAD_NECK } from './head.js';
+const HIP = 17.49, LINK = 3.55, FEMUR = 15, TIBIA = 17, G = 981;
+const DEPTH = 32, RISE = 19, HALF = 62, SPEED = 20;               // one step, half the width, cm/s along x
+const bend = deg => Math.sqrt(FEMUR ** 2 + TIBIA ** 2 - 2 * FEMUR * TIBIA * Math.cos(deg * Math.PI / 180));
+
+// --- The ragdoll: points with a weight, held together by distances
+const PUSH = 0.18;                                                // seconds of a jump in which the legs stretch
+const STANCE = 32, HEIGHT = 18.2, SOFT = 0.03, STRENGTH = 0.006;     // body height; give of the joint limits; most a motor can pull: too little to stay up for long
+const P = [], rods = [], motors = [], add = (x, y, z, mass, r) => P.push({ p: [x, y, z], q: [x, y, z], w: 1 / mass, r }) - 1;
+const rod = (a, b, min, max = min, k = 1) => rods.push([a, b, min, max, k]);  // k below 1: gives way under force
+const gap = (a, b) => Math.hypot(...P[a].p.map((v, k) => v - P[b].p[k]));
+const hips = [0, 1, 2, 3, 4, 5].map(i => add(HIP * Math.cos(i * Math.PI / 3), HIP * Math.sin(i * Math.PI / 3), 0, 0.55, 3));
+const top = add(0, 0, 13, 0.5, 1), bottom = add(0, 0, -5, 0.7, 4), skull = add(0, HEAD_FORWARD + 1, 3 + HEAD_NECK, 0.5, 5.5), frame = [...hips, top, bottom, skull];
+frame.forEach((a, i) => frame.slice(i + 1).forEach(b => rod(a, b, gap(a, b))));
+const legs = hips.map((hip, i) => {
+  const c = Math.cos(i * Math.PI / 3), s = Math.sin(i * Math.PI / 3), at = (r, z, mass, size) => add(r * c, r * s, z, mass, size);
+  const lift = at(HIP + LINK, 0, 0.15, 1.5), knee = at(HIP + LINK + 12, 9, 0.17, 1.6), foot = at(HIP + LINK + 18, -7, 0.18, 1.5);
+  rod(hip, lift, LINK); rod(lift, knee, FEMUR); rod(knee, foot, TIBIA);
+  rod(lift, foot, bend(27), bend(167), SOFT);                     // the knee's range: a hard hit bends it further
+  rod(lift, foot, bend(8), bend(179));                            // where the parts themselves touch
+  rod(bottom, lift, HIP + 2, 99, SOFT); rod(bottom, knee, 17, 99, SOFT); rod(top, knee, 17, 99, SOFT); rod(bottom, foot, 11, 99, SOFT); rod(top, foot, 12, 99, SOFT);
+  // The motors: pulls from the body that hold each point of the leg where the walk wants it. [body point, leg point, length]
+  const pulls = [hips[(i + 5) % 6], hips[(i + 1) % 6], top, bottom];
+  for (const point of [lift, knee, foot]) for (const from of pulls) motors.push([from, point, gap(from, point)]);
+  return [hip, lift, knee, foot];
+});
+legs.forEach((leg, i) => { const next = legs[(i + 1) % 6]; rod(leg[2], next[2], 5, 999); rod(leg[3], next[3], 4, 999); });
+
+// --- The walk
+const { seconds, feet: WALK } = await (await fetch('walk.json')).json(), home = frame.map(a => [...P[a].p]);
+const forward = () => { const a = P[hips[1]].p, b = P[hips[2]].p, c = P[hips[4]].p, d = P[hips[5]].p; return Math.atan2(a[1] + b[1] - c[1] - d[1], a[0] + b[0] - c[0] - d[0]); };
+const upright = () => (P[top].p[2] - P[bottom].p[2]) / 18;
+let phase = 0, jump = 0;                                          // jump: seconds left of a jump
+/** Aim the motors at the next moment of the walk: down the stairs, while the face turns that way too. */
+function walk(dt) {
+  phase = (phase + 1.3 * dt / seconds) % 1;
+  const at = phase * WALK.length, n = Math.floor(at), part = at - n, one = WALK[n], two = WALK[(n + 1) % WALK.length];
+  const off = -forward(), c = Math.cos(off), s = Math.sin(off), turn = Math.max(-0.12, Math.min(0.12, Math.atan2(s, c) * 0.4));
+  legs.forEach((_, i) => {
+    const a = i * Math.PI / 3, [sx, sy, up] = one[i].map((v, k) => v + (two[i][k] - v) * part);
+    // Foot in the body frame: the recorded step turned downhill, plus a step round the middle to turn the body
+    const go = sy; let x = STANCE * Math.cos(a) - go * s - STANCE * Math.sin(a) * turn * go / 8 + sx * c, y = STANCE * Math.sin(a) + go * c + STANCE * Math.cos(a) * turn * go / 8 + sx * s;
+    // Leg angles for that foot, as ThreePointLeg::solveIK does it
+    if (jump > 0 && jump <= PUSH) { x = (HIP + 13) * Math.cos(a) + 9 * s; y = (HIP + 13) * Math.sin(a) - 9 * c; }  // down and a bit uphill
+    const dx = x - HIP * Math.cos(a), dy = y - HIP * Math.sin(a), yaw = Math.atan2(dy, dx), r = Math.hypot(dx, dy) - LINK, z = jump > PUSH ? 5 - 9 : jump > 0 ? -40 : up - HEIGHT + 5;  // for a jump: crouch, then stretch to full length
+    const l = Math.min(Math.hypot(r, z), FEMUR + TIBIA - 0.3), lift = Math.atan2(z, r) + Math.acos((FEMUR ** 2 + l * l - TIBIA ** 2) / (2 * FEMUR * l));
+    const point = (q, h) => [HIP * Math.cos(a) + q * Math.cos(yaw), HIP * Math.sin(a) + q * Math.sin(yaw), h];
+    [point(LINK, 0), point(LINK + FEMUR * Math.cos(lift), FEMUR * Math.sin(lift)), point(LINK + r * l / Math.hypot(r, z), z * l / Math.hypot(r, z))].forEach((want, k) => {
+      for (let m = 0; m < 4; m++) { const motor = motors[i * 12 + k * 4 + m], from = home[motor[0]]; motor[2] = Math.hypot(want[0] - from[0], want[1] - from[1], want[2] - from[2]); }
+    });
+  });
+}
+
+let belt = 0;                                                     // how far the escalator has run
+const treadOf = x => Math.floor((x + belt) / DEPTH), heightOf = n => -n * RISE + belt * RISE / DEPTH;
+/** How far a ball at p has to move to leave the stairs or the side walls: [dx, dy, dz], or nothing. */
+function push([x, y, z], r) {
+  if (Math.abs(y) > HALF - r) return [0, Math.sign(y) * (HALF - r) - y, 0];
+  const n = treadOf(x), h = heightOf(n), back = n * DEPTH - belt;
+  if (z - r < h) { const up = h + r - z, out = back + DEPTH + r - x; return up < out ? [0, 0, up] : [out, 0, 0]; }
+  if (x - r < back && z < h + RISE) return [back + r - x, 0, 0];
+}
+function collide(a, b, dt) {                                      // b: the other end of a leg part, tested halfway
+  const at = b === undefined ? P[a].p : P[a].p.map((v, k) => (v + P[b].p[k]) / 2), d = push(at, P[a].r);
+  if (!d) return;
+  const deep = Math.hypot(...d), moving = d[1] ? [0, 0, 0] : [-SPEED * dt, 0, SPEED * RISE / DEPTH * dt];
+  for (const i of b === undefined ? [a] : [a, b]) {
+    const o = P[i], slip = o.p.map((v, k) => d[k] ? 0 : v - o.q[k] - moving[k]), s = Math.hypot(...slip) || 1, grip = Math.min(1, (b === undefined && a < 9 ? 0.25 : 0.5) * deep / s);
+    for (let k = 0; k < 3; k++) o.p[k] += d[k] - slip[k] * grip;
+  }
+}
+function step(dt) {
+  belt += SPEED * dt;
+  walk(dt);
+  jump = Math.max(0, jump - dt);
+  for (const o of P) for (let k = 0; k < 3; k++) { const v = (o.p[k] - o.q[k]) * 0.998; o.q[k] = o.p[k]; o.p[k] += Math.max(-4, Math.min(4, v)) - (k === 2 ? G * dt * dt : 0); }
+  const most = jump ? STRENGTH * 25 : STRENGTH;                    // a jump takes all the motors have
+  for (let n = 0; n < 8; n++) {
+    for (const [a, b, want] of motors) {
+      const A = P[a], B = P[b], d = [0, 1, 2].map(k => B.p[k] - A.p[k]), l = Math.hypot(...d) || 1e-6, w = A.w + B.w;
+      const f = Math.max(-most, Math.min(most, (l - want) * 0.3 / w)) / l;
+      for (let k = 0; k < 3; k++) { A.p[k] += d[k] * f * A.w; B.p[k] -= d[k] * f * B.w; }
+    }
+    for (const [a, b, min, max, give] of rods) {
+      const A = P[a], B = P[b], d = [0, 1, 2].map(k => B.p[k] - A.p[k]), l = Math.hypot(...d) || 1e-6, want = Math.max(min, Math.min(max, l));
+      if (want === l) continue;
+      const f = (l - want) * give / l / (A.w + B.w);
+      for (let k = 0; k < 3; k++) { A.p[k] += d[k] * f * A.w; B.p[k] -= d[k] * f * B.w; }
+    }
+    P.forEach((_, i) => collide(i, undefined, dt));
+    for (const l of legs) { collide(l[2], l[3], dt); collide(l[1], l[2], dt); }
+  }
+}
+const middle = () => [0, 1, 2].map(k => P.reduce((s, o) => s + o.p[k], 0) / P.length);
+/** A gentle push down the stairs that also rolls the robot over a little. Speeds in cm/s. */
+function nudge() { const m = middle(), side = (Math.random() - 0.5) * 30; for (const o of P) { o.q[0] -= (45 + (o.p[2] - m[2]) * 3) / 240; o.q[1] -= side / 240; o.q[2] -= (35 - (o.p[0] - m[0]) * 3) / 240; } }
+/** Stuck: jump down the stairs when upright, else a gentle nudge. */
+function unstick() { if (upright() > 0.3) jump = 0.6; else nudge(); }
+const start = P.map(o => [...o.p]);
+function restart() { belt = 0; P.forEach((o, i) => { o.p = [start[i][0], start[i][1], start[i][2] + 26]; o.q = [...o.p]; }); phase = 0; }
+restart();
+
+// --- The picture
+const gl = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'low-power' }); document.body.append(gl.domElement);
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(38, 1, 1, 3000); camera.up.set(0, 0, 1); scene.background = new THREE.Color('#20272b'); scene.fog = new THREE.Fog('#20272b', 330, 800);
+const size = () => { gl.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }; size(); onresize = size;
+scene.add(new THREE.HemisphereLight('#dfe9ee', '#39434a', 1.6)); const sun = new THREE.DirectionalLight('#fff', 2); sun.position.set(80, 120, 200); scene.add(sun);
+const mat = color => new THREE.MeshStandardMaterial({ color, roughness: 0.7 }), mesh = (geometry, m, parent = scene) => { const o = new THREE.Mesh(geometry, m); parent.add(o); return o; };
+const STEPS = 44, treads = new THREE.InstancedMesh(new THREE.BoxGeometry(DEPTH, HALF * 2, RISE * 2), mat('#75848c'), STEPS), lips = new THREE.InstancedMesh(new THREE.BoxGeometry(1.4, HALF * 2, 0.5), new THREE.MeshBasicMaterial({ color: '#e0b43c' }), STEPS);
+treads.frustumCulled = lips.frustumCulled = false; scene.add(treads, lips);
+const slope = new THREE.Group(); slope.rotation.y = Math.atan2(RISE, DEPTH); scene.add(slope);
+for (const side of [-1, 1]) {
+  const wall = mesh(new THREE.BoxGeometry(1800, 2, 46), new THREE.MeshStandardMaterial({ color: '#9fb4bd', transparent: true, opacity: side > 0 ? 0.12 : 0.35 }), slope); wall.position.set(0, side * (HALF + 1), 22);
+  if (side < 0) mesh(new THREE.BoxGeometry(1800, 5, 3), mat('#15191c'), slope).position.set(0, side * (HALF + 1), 46);
+}
+const robot = new THREE.Group(); scene.add(robot);
+const hex = mesh(new THREE.CylinderGeometry(HIP - 1, HIP - 2, 8, 6), mat('#59666d'), robot); hex.rotation.set(Math.PI / 2, Math.PI / 6, 0, 'XYZ');
+const face = Object.assign(document.createElement('canvas'), { id: 'eyes', width: 800, height: 480 }), fx = face.getContext('2d'), headFace = smallFace(); let shownFace = '';
+document.body.append(face);
+const { pan, texture: tex } = buildHead(headFace, 3); robot.add(pan);
+const colors = ['#e4572e', '#f3a712', '#a8c686', '#29b6c5', '#669bbc', '#b388eb'], tube = new THREE.CylinderGeometry(1.25, 1.25, 1, 10), balls = [1.5, 2.5, 1.75].map(r => new THREE.SphereGeometry(r, 16, 12));
+const parts = legs.flatMap((l, i) => [0, 1, 2].map(k => ({ a: l[k], b: l[k + 1], bar: mesh(tube, mat(colors[i])), end: mesh(balls[k], mat(k === 2 ? colors[i] : '#3e484e')) })));
+const V = i => new THREE.Vector3(...P[i].p), Y = new THREE.Vector3(0, 1, 0), M = new THREE.Matrix4(), look = new THREE.Vector3(...middle());
+function draw() {
+  const m = middle(), n = treadOf(m[0]) - STEPS / 2;
+  for (let i = 0; i < STEPS; i++) {
+    const x = (n + i) * DEPTH - belt, z = heightOf(n + i);
+    treads.setMatrixAt(i, M.makeTranslation(x + DEPTH / 2, 0, z - RISE)); lips.setMatrixAt(i, M.makeTranslation(x + DEPTH - 0.7, 0, z + 0.1));
+  }
+  treads.instanceMatrix.needsUpdate = lips.instanceMatrix.needsUpdate = true;
+  slope.position.set(m[0], 0, -m[0] * RISE / DEPTH);
+  const x = V(hips[0]).sub(V(hips[3])).normalize(), z = V(top).sub(V(bottom)).normalize(), y = z.clone().cross(x).normalize();
+  robot.quaternion.setFromRotationMatrix(M.makeBasis(y.clone().cross(z), y, z)); robot.position.copy(hips.reduce((s, h) => s.add(V(h)), new THREE.Vector3()).divideScalar(6));
+  for (const { a, b, bar, end } of parts) {
+    const A = V(a), B = V(b), d = B.clone().sub(A), l = d.length() || 1;
+    bar.position.copy(A).addScaledVector(d, 0.5); bar.scale.y = l; bar.quaternion.setFromUnitVectors(Y, d.divideScalar(l)); end.position.copy(B);
+  }
+  const at = new THREE.Vector3(...m); look.lerp(at, look.distanceTo(at) > 90 ? 1 : 0.25); camera.position.set(look.x + 125, look.y + 115, look.z + 75); camera.lookAt(look);
+  gl.render(scene, camera);
+}
+
+// --- The eyes: the draw calls face_renderer.cpp makes in the robot program that the simulator keeps running
+function drawFace(calls) { const now = JSON.stringify(calls); if (now === shownFace) return; shownFace = now; paintFace(fx, calls); headFace.paint(calls); tex.needsUpdate = true; }
+let eyes = null;
+const listen = on => {
+  eyes?.close(); eyes = null;
+  if (on) { eyes = new EventSource('/events'); let odd = false; eyes.onmessage = e => { if (e.data.startsWith('{"t":"face"') && (odd = !odd)) drawFace(JSON.parse(e.data).c); }; }
+};
+listen(!document.hidden); document.onvisibilitychange = () => listen(!document.hidden);
+
+// --- 30 pictures a second. The browser stops asking for them when the window is not visible.
+let last = 0, still = 0, told = 0, lowest = -1e9;
+function tick(now) {
+  requestAnimationFrame(tick);
+  if (now - last < 32) return;
+  last = now;
+  for (let i = 0; i < 8; i++) step(1 / 240);
+  const m = middle();
+  if (!m.every(Number.isFinite) || rods.some(([a, b, , max, give]) => give === 1 && max < 60 && gap(a, b) > max * 2 + 5)) restart();
+  const step1 = treadOf(m[0]);
+  if (step1 > lowest) { lowest = step1; still = 0; } else if (++still > 60) { still = 0; lowest = step1; unstick(); }  // 2 seconds without a step down
+  if (belt > DEPTH * 400) {                                       // start counting again before the numbers get large
+    const n = treadOf(m[0]), dx = n * DEPTH - belt, dz = heightOf(n); belt = 0; lowest = -1e9;
+    for (const o of P) for (const a of [o.p, o.q]) { a[0] -= dx; a[2] -= dz; }
+    look.x -= dx; look.z -= dz;
+  }
+  draw();
+  if (now - told > 2000) { told = now; parent.postMessage({ falling: true }, '*'); }
+}
+window.ragdoll = { upright, treadOf, restart, motors, gap, legs, forward, P, middle, step, unstick, belt: () => belt };
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

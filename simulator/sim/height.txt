@@ -1,0 +1,14 @@
+# Height buttons: A + double tap Up (default standing height) and Down (crouch), standing and walking.
+2       0      0     0    Stand in the crouch
+double Up
+4       0      0     0    Rise while standing
+double Down
+4       0      0     0    Sink while standing
+3       0      1     0    Walk in the crouch
+double Up
+5       0      1     0    Rise while walking
+double Down
+5       0      1     0    Sink while walking
+settle  0      0     0    Stop
+double Up
+5       0      0     1    Rise while turning

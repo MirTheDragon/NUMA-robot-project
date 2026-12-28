@@ -1,0 +1,24 @@
+# The default test route. One leg of the route per line:
+#   seconds  sideways  forward  turn  name
+# Sideways and forward are the walk stick from -1 to 1 (right and forward are positive).
+# Turn is from -1 (right) to 1 (left). Changes between lines are abrupt, as when the stick is let go
+# or thrown over. The robot walks 25 cm/s at full stick, so 4 s is about a metre.
+2    0     0    0   Stand still
+4    0     1    0   Forward one metre
+2    0     0    0   Abrupt stop
+3    0     0    1   Turn left on the spot
+2    0     0   -1   Straight into turning right
+1.5  0     0    0   Stop
+3    1     0    0   Walk right
+3   -1     0    0   Straight into walking left
+1.5  0     0    0   Abrupt stop
+3    0    -1    0   Walk backward
+3    0     1    0   Straight into forward
+3    0.7   0.7  0   Diagonal, without stopping
+4    0     1   -1   Forward while turning right
+2    0     0    0   Abrupt stop
+2    0     0.4  0   Slow forward
+10   0     0    1   Long turn left on the spot
+2    0     0    0   Stop after the long turn
+10   0     1    1   Long walk forward while turning left
+2    0     0    0   Stop and centre the feet

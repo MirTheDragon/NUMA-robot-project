@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NUMA tests, 4 at a time</title>
+<style>
+/* The split screen of watch-simulations.bat: four robots side by side, one line of controls below. */
+html,body{height:100%;margin:0}
+body{display:grid;grid-template-rows:minmax(0,1fr) auto;background:#323b41;color:#e4e9eb;font:14px/1.4 "Segoe UI",system-ui,sans-serif}
+#idle{position:absolute;inset:0;z-index:1}#idle[hidden]{display:none}
+main{position:relative;display:grid;grid-template:1fr 1fr/1fr 1fr;gap:2px;min-height:0}
+iframe{width:100%;height:100%;border:0;background:#15191c;display:block}
+footer{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:6px 12px;background:#1d2327;font-variant-numeric:tabular-nums}
+#state{margin-right:auto}
+select,button{background:#323b41;color:inherit;border:1px solid transparent;border-radius:3px;padding:4px 10px;font:inherit}
+select:hover,button:hover{border-color:#93a1a8}:focus-visible{outline:2px solid #14dcff;outline-offset:1px}
+</style>
+</head>
+<body>
+<main></main>
+<footer>
+  <span id="state">Starting</span>
+  <span id="rate"></span>
+  <label>Code <select id="code"><option value="">New code</option><option value="main">Original</option><option value="both">New code, then original</option><option value="suggest">Original, then the new settings</option><option value="compare">Original, round 2, round 3 (unfinished)</option></select></label>
+  <label>Speed <select id="speed"><option value="1">1x</option><option value="5" selected>5x</option><option value="10">10x</option><option value="20">20x</option></select></label>
+  <label><input type="checkbox" id="repeat"> Repeat</label>
+  <button id="again">Start again</button>
+</footer>
+<script type="module">
+// Deals the numbered tests out to the four tiles. Each tile is the simulator page itself, in ?tile mode:
+// one robot that walks through its share of the tests without stopping in between, for one version of the
+// code after the other. These walks are only for watching: they have bumps everywhere, and extra looks
+// around. The scores come from separate runs that all start from the same position.
+// The tiles have host names of their own, so that the browser gives each its own process.
+import { TESTS, TURNS } from './tests.js';
+const ROUND_2 = 'bc32629', ROUND_3 = new URLSearchParams(location.search).get('round3') ?? 'f494401927'; // commits to compare
+const $ = id => document.getElementById(id), tiles = [0, 1, 2, 3].map(n => {
+  const frame = document.createElement('iframe'); frame.title = `Simulation ${n + 1}`;
+  frame.origin = `http://tile${n}.localhost:${location.port}`; frame.src = `${frame.origin}/?tile=${n}`;
+  document.querySelector('main').append(frame); return frame;
+});
+const text = t => { $('state').textContent = t; document.title = 'NUMA tests, 4 at a time: ' + t; };
+// The idle screen: always there when no test plays, so the window is never empty
+const idle = document.createElement('iframe'); idle.id = 'idle'; idle.title = 'NUMA between tests'; idle.src = 'ragdoll.html';
+document.querySelector('main').append(idle);
+let alive = Date.now();
+function rest(on) {
+  if (on === !idle.hidden) return;
+  idle.hidden = !on; alive = Date.now(); idle.src = on ? 'ragdoll.html' : 'about:blank';
+}
+setInterval(() => { // it reports while it runs; load it again when it has gone quiet
+  if (!idle.hidden && !document.hidden && Date.now() - alive > 15000) { alive = Date.now(); idle.src = 'ragdoll.html?' + alive; }
+}, 5000);
+let chosen = null; // versions asked for from outside, as [commit, name]
+const rates = [], DEBUG = false; // how smoothly each view runs. DEBUG: also slowest picture, sums, drawing, all work (ms), times it waited
+let jobs = null, playing = ['', '', '', ''];
+const send = tile => tile.ready && jobs && tile.contentWindow.postMessage({ speed: +$('speed').value, jobs: jobs[tiles.indexOf(tile)], repeat: $('repeat').checked }, tile.origin);
+function start() {
+  const compare = chosen || ['compare', 'suggest'].includes($('code').value), tests = compare ? [...TESTS, ...TURNS] : TESTS;
+  const versions = chosen ? chosen : $('code').value === 'suggest' ? [['90e81cc449', 'Original'], ['5ff8c44da0', 'New code']]
+    : compare ? [['90e81cc449', 'Original'], [ROUND_2, 'Round 2'], [ROUND_3, 'Round 3, unfinished']]
+    : $('code').value === 'both' ? [['', 'New code'], ['90e81cc449', 'Original']] : [[$('code').value, $('code').selectedOptions[0].text]];
+  // Test n of every four goes to another tile each time, so that each gets about the same amount of walking
+  jobs = tiles.map((_, n) => versions.map(([ref, name]) => ({ ref, name, tests: tests.filter((_, i) => (i + Math.floor(i / 4)) % 4 === n) })));
+  text('Starting'); tiles.forEach(send);
+}
+// A tile that has not reported after a while did not load: load it again
+setInterval(() => tiles.forEach(t => { if (!t.ready) t.src = t.src; }), 15000);
+addEventListener('message', e => {
+  if (e.data.falling) { alive = Date.now(); return; }
+  const n = tiles.findIndex(t => t.origin === e.origin);
+  if (n < 0) return;
+  if (e.data.fps) { rates[n] = e.data; $('rate').textContent = (DEBUG ? rates.map(r => r ? `${r.fps.toFixed(0)}/${r.worst.toFixed(0)}/${(r.sums ?? 0).toFixed(1)}/${(r.painting ?? 0).toFixed(1)}/${(r.whole ?? 0).toFixed(1)}/${r.late}` : '-').join(' ') + ' ' : '') + `${Math.min(...rates.filter(Boolean).map(r => r.fps)).toFixed(0)} pictures per second`; return; }
+  if (e.data.ready) { tiles[n].ready = true; return send(tiles[n]); }
+  if (!jobs) return; // an answer that comes after the last test
+  if (e.data.playing) { playing[n] = e.data.playing; if (jobs) rest(false); }
+  if (e.data.over) playing[n] = 'done';
+  if (playing.every(p => p === 'done')) { stop(); return; }
+  text('Playing ' + playing.filter(Boolean).join(', '));
+});
+$('speed').onchange = () => tiles.forEach(t => t.ready && t.contentWindow.postMessage({ speed: +$('speed').value }, t.origin));
+$('repeat').onchange = $('again').onclick = start; $('code').onchange = () => { chosen = null; start(); };
+function stop() {
+  jobs = null; playing = ['', '', '', '']; rest(true); text('No tests running');
+  tiles.forEach(t => t.ready && t.contentWindow.postMessage({ speed: +$('speed').value, jobs: [], repeat: false }, t.origin));
+}
+/** Play what a query string asks for, such as code=compare&repeat=1&speed=5. Nothing: the idle screen. */
+function show(query) {
+  if (query === 'reload') return location.reload();
+  const wish = new URLSearchParams(query);
+  if (!wish.has('code')) return stop();
+  chosen = wish.get('code') === 'these' ? wish.get('versions').split(',').map(v => v.split('~')) : null; // code=these&versions=commit~name,commit~name
+  $('code').value = chosen ? 'suggest' : wish.get('code'); $('repeat').checked = wish.has('repeat'); $('speed').value = wish.get('speed') ?? 5;
+  start();
+}
+// Tests can also be started from outside, see /play in run.py. After a restart of the simulator the tiles load again.
+let number = null, lost = false;
+async function ask() {
+  try {
+    const wanted = await (await fetch('/play', { cache: 'no-store', signal: AbortSignal.timeout(4000) })).json();
+    if (lost) { lost = false; tiles.forEach(t => { t.ready = false; t.src = t.src; }); stop(); }
+    if (number !== null && wanted.number !== number) show(wanted.show);
+    number = wanted.number;
+  } catch { if (!lost) { lost = true; stop(); text('Waiting for the simulator'); } }
+}
+setInterval(ask, 2500); ask();
+text('No tests running');
+if (location.search) show(location.search);
+</script>
+</body>
+</html>

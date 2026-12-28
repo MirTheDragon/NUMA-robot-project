@@ -1,0 +1,13 @@
+# Sudden moves of the direction stick. Columns as in route.txt.
+2       0      0     0    Stand
+2.5     0      1     0    Sudden start
+2.5     0      0     0    Abrupt stop
+2.5     0      1     0    Start again
+2.5     0     -1     0    Full reversal
+2.5     0      1     0    Reversal back
+2.5     1      0     0    Forward to sideways
+2.5     0      1     0    Sideways to forward
+2.5     0      1     1    Sudden turn
+2.5     0      1    -1    Turn the other way
+2.5     0      0     1    Walking to turning on the spot
+2.5     0      0     0    Abrupt stop from a turn

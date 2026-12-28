@@ -1,0 +1,11 @@
+# Steady walking forward at rising speeds: how the loads grow with speed. Columns as in route.txt.
+10  0  0.2  0  Stick 0.2
+settle 0 0 0 Stop
+10  0  0.4  0  Stick 0.4
+settle 0 0 0 Stop
+10  0  0.6  0  Stick 0.6
+settle 0 0 0 Stop
+10  0  0.8  0  Stick 0.8
+settle 0 0 0 Stop
+10  0  1  0  Stick 1
+settle 0 0 0 Stop

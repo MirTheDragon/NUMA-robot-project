@@ -1,0 +1,9 @@
+# The standard benchmark: a short walk in each of three directions, over small bumps. The six legs stand
+# 60 degrees apart, so forward (between two legs), left (along a leg) and one direction halfway cover
+# all there are. web/tests.js lists the heights, stances, look directions and walk cycles it is run at.
+# Columns as in route.txt: seconds, side, ahead, turn, name.
+10      0      1     0   Forward
+settle  0      0     0   Stop
+10     -1      0     0   Left
+settle  0      0     0   Stop
+10     -0.707  0.707 0   Diagonal

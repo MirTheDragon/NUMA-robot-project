@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NUMA simulator</title>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<!-- Status bar: is the robot code running, and which version of it -->
+<header>
+  <h1>NUMA simulator</h1>
+  <span id="state" class="state">Connecting</span>
+  <span id="git" class="muted"></span>
+  <button id="restart">Restart robot</button>
+</header>
+<main>
+  <!-- 3D view; app.js adds the canvas -->
+  <section id="view" aria-label="Robot view">
+    <div id="mini" hidden>
+      <strong id="miniPurpose"></strong><b id="miniLabel"></b><span id="miniNow"></span><b id="miniTouch" style="color:#ff6ae4"></b><div id="miniBars"></div><i id="miniFace"></i>
+    </div>
+    <div id="overlay">
+      <label><input type="checkbox" id="showGhost" checked> Commanded pose</label>
+      <label><input type="checkbox" id="showPlan"> Planner targets</label>
+      <label><input type="checkbox" id="showBumps" checked> Bumps</label>
+      <button id="camFree">Angle</button><button id="camSide">Side</button><button id="camFront">Front</button><button id="camTop">Top</button>
+      <button id="home">Back to start</button>
+    </div>
+    <dl id="checks"></dl>
+    <pre id="error" hidden></pre>
+  </section>
+  <aside>
+    <canvas id="face" width="800" height="480" aria-label="Face screen"></canvas>
+
+    <!-- Keyboard control only works while the mouse is inside this box -->
+    <section id="pickup">
+      <h2 id="pickupTitle">Pick up joystick</h2>
+      <p id="pickupHint" class="muted">Move the mouse in here to steer with the keyboard</p>
+      <div class="sticks">
+        <figure><div class="stick" id="move"><i></i></div><figcaption>Walk <kbd>W A S D</kbd></figcaption></figure>
+        <figure><div class="stick" id="look"><i></i></div><figcaption>Look, drag with mouse</figcaption><button id="lookReset">Reset look</button></figure>
+        <div class="turn">
+          <label>Turn left <kbd>Q</kbd><input type="range" id="lt" min="0" max="255" value="0" tabindex="-1"></label>
+          <label>Turn right <kbd>E</kbd><input type="range" id="rt" min="0" max="255" value="0" tabindex="-1"></label>
+          <div id="padkeys"></div>
+        </div>
+      </div>
+      <div class="buttons" id="buttons"></div>
+      <p id="pad" class="muted">No gamepad connected to this PC</p>
+    </section>
+
+    <!-- Commanded pose against what speed-limited servos can reach -->
+    <section>
+      <h2>IK drift at limited servo speed</h2>
+      <div class="speeds">
+        <label>Hip yaw and knee servos, before the gears <span><input type="number" id="speed270" min="0.02" max="2" step="0.01" value="0.17"> s/60°</span></label>
+        <label>Hip lift servos, before the gears <span><input type="number" id="speed180" min="0.02" max="2" step="0.01" value="0.13"> s/60°</span></label>
+        <label><input type="checkbox" id="limitOn" checked> Limit servo speed</label>
+        <label><input type="checkbox" id="loadOn" checked> Loaded servos are slower</label>
+      </div>
+      <p class="muted">DS3240 in the yaw and knee, DS5160 in the lift. Speeds at their highest rated voltage, 6.8 V and 8.4 V.</p>
+      <table id="drift"></table>
+    </section>
+
+    <!-- Estimated torque, jolt and power; the model is in load.js -->
+    <section>
+      <h2>Load and power, estimated</h2>
+      <div class="speeds">
+        <label>Body with its load, without legs <span><input type="number" id="weight" min="0.1" step="0.1" value="5"> kg</span></label>
+        <label>Weight of one leg <span><input type="number" id="legWeight" min="0.01" step="0.01" value="0.5"> kg</span></label>
+        <label>Give of foot and frame, under full weight <span><input type="number" id="sag" min="1" step="1" value="9"> mm</span></label>
+        <label>Hip suspension: force on the knee that bends the thigh 5 degrees (0 is rigid) <span><input type="number" id="hipForce" min="0" step="0.5" value="5"> kg</span></label>
+        <label>Damping (guess): time in which a leg takes up its load <span><input type="number" id="damping" min="0" step="5" value="30"> ms</span></label>
+        <label>Stall torque, yaw and knee servos <span><input type="number" id="stall270" min="1" step="1" value="45"> kg·cm</span></label>
+        <label>Stall torque, lift servos <span><input type="number" id="stall180" min="1" step="1" value="60"> kg·cm</span></label>
+        <label>Stall current, yaw and knee servos <span><input type="number" id="amps270" min="0.1" step="0.1" value="3.9"> A</span></label>
+        <label>Stall current, lift servos <span><input type="number" id="amps180" min="0.1" step="0.1" value="6.5"> A</span></label>
+        <label>Voltage, yaw and knee servos <span><input type="number" id="volts270" min="3" step="0.1" value="6.8"> V</span></label>
+        <label>Voltage, lift servos <span><input type="number" id="volts180" min="3" step="0.1" value="8.4"> V</span></label>
+      </div>
+      <p class="muted">Weights are estimates. Servo figures are from the DS3240 and DS5160 datasheets at their highest rated voltage, except the lift servo, which counts as 60 kg·cm to be careful (datasheet: 70). The give of the frame is assumed.</p>
+      <table id="load"></table>
+      <h3>Torque pulse limit</h3>
+      <div class="speeds">
+        <label>Hip servos, torque that is always fine <span><input type="number" id="fineHip" min="1" step="5" value="50"> % of stall</span></label>
+        <label>Knee servos, torque that is always fine <span><input type="number" id="fineKnee" min="1" step="5" value="50"> % of stall</span></label>
+        <label>Twice that is fine for <span><input type="number" id="shock" min="1" step="1" value="20"> ms</span></label>
+      </div>
+      <p class="muted">Higher pulses may last shorter, lower ones longer. Datasheets give stall torque only. Half of it as the steady limit is a rule of thumb, and the time is a guess.</p>
+      <table id="pulses"></table>
+      <div class="row"><button id="driftReset">Reset peaks</button><button id="csv">Save recording as CSV</button></div>
+    </section>
+
+    <!-- The same drive every time, run faster than real time by run.py; the route is sim/route.txt -->
+    <section>
+      <h2>Test route</h2>
+      <p class="muted">Drives the route in <code>sim/route.txt</code> at full computer speed, on flat floor, with both versions of the code.</p>
+      <div class="speeds"><label>Compare the working code with <span><input type="text" id="routeRef" value="main" size="12" spellcheck="false"></span></label></div>
+      <div class="row"><button id="route">Run test route</button><button id="watch" disabled>Watch it</button></div>
+      <p id="routeState" class="muted" role="status"></p>
+      <div id="routeOut"></div>
+    </section>
+
+    <details><summary>Joint angles and ranges</summary><table id="joints"></table></details>
+    <details><summary>Program output <span id="lograte" class="muted"></span></summary><pre id="log"></pre></details>
+    <details><summary>Compiler warnings <span id="warncount" class="muted"></span></summary><pre id="warnings"></pre></details>
+  </aside>
+</main>
+<!-- Time controls and the last 30 seconds; drag on the charts to look back -->
+<footer>
+  <div class="transport">
+    <button id="pause">Pause</button>
+    <button id="step" title="Run one 8 ms control tick">Step</button>
+    <select id="rate" aria-label="Speed"><option value="1">1x</option><option value="0.5">0.5x</option><option value="0.25">0.25x</option><option value="0.1">0.1x</option></select>
+    <button id="live">Live</button>
+    <span id="clock" class="muted"></span>
+    <label class="metric">Lower chart <select id="metric"><option value="drift">Foot drift</option><option value="knee">Knee torque</option><option value="pulse">Torque pulse limit, worst joint</option><option value="jolt">Knee jolt</option><option value="power">Power per leg</option></select></label>
+  </div>
+  <canvas id="gait" aria-label="Foot contact and foot drift over the last 30 seconds"></canvas>
+</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>

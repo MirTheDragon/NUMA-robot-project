@@ -1,0 +1,22 @@
+// The runs of the step circle sweep, see sweep() in tune.js
+const R = [['original','90e81cc449'],['new','5ff8c44da0'],
+['32 r8','b21df5d497'],
+['32 r10','96070e5d66'],
+['32 r12','a2808e083d'],
+['32 r14','487b1dfed4'],
+['32 r16','f814bd2c17'],
+['32 r18','be84ee3eb1'],
+['34 r8','eddc72452d'],
+['34 r10','30a2c657b3'],
+['34 r12','c20559dc98'],
+['34 r14','6232d1e99e'],
+['34 r16','6524cc3095'],
+['34 r18','aff29d34dc'],
+['36 r8','23ea0a921e'],
+['36 r10','97ef88dee2'],
+['36 r12','8a4a003aea'],
+['36 r14','53b501a32d'],
+['36 r16','0656ecd4c3'],
+['36 r18','9f24f0fca4'],
+];
+export const list = (height = 2, only = /./) => R.filter(([n]) => only.test(n)).flatMap(([name, ref]) => [0, 1, 2].flatMap(cycle => ['benchmark', 'turning'].map(route => [`${name} | ${cycle} ${route}`, { route, cycle, ref, height }])));
