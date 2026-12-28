@@ -59,6 +59,7 @@ Every test round of the walking code: what was asked, how it was tested, what ca
 | 28 Dec 03:35 | [Peak body acceleration](rounds/2026-12-28-0335-body-acceleration.md) | Hardly matters from 0.9 m/s² up, 2 m/s² stays |
 | 28 Dec 03:45 | [Stop order, all walk cycles](rounds/2026-12-28-0345-stop-order-all-cycles.md) | Better with 3 legs and 1 leg, approved and pushed |
 | 28 Dec 04:00 | [Sprint with the new stop order](rounds/2026-12-28-0400-sprint-check.md) | Pushed at 50 cm/s |
+| 28 Dec 04:08 | [Smoother sprint in every direction, faster turning, fastest stance](rounds/2026-12-28-0408-sprint-best.md) | Proposed, waits for approval. Fastest 64 cm/s |
 | 28 Dec 04:10 | [Sprint over higher bumps, speed within a step](rounds/2026-12-28-0410-sprint-bumps.md) | Fine up to 10 mm, speed swings with every step |
 
 ## Versions
