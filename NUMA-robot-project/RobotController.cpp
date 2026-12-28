@@ -175,13 +175,6 @@ void RobotController::updateServoAnglesFromIK() {
             const ServoMapping& mapping = servoMappings_[legIndex][joint];
             ServoController& controller = servoControllers_[mapping.controllerIndex];
 
-            if (!controller.isInitialized()) {
-                std::cerr << "Warning: ServoController " << mapping.controllerIndex
-                          << " not initialized, skipping setServoAngle for leg " << legIndex
-                          << ", joint " << joint << "\n";
-                continue;
-            }
-
             float angleRad = 0.0f;
             if (joint == 0)
                 angleRad = leg.servoHipHorizontalRad;
@@ -243,8 +236,8 @@ int RobotController::applyAll() {
         if (servoControllers_[i].isInitialized()) {  // You’d need to add this bool flag in ServoController
             int r = servoControllers_[i].apply();
             if (r != 0) overallStatus = r;
-        } else {
-            std::cerr << "Skipping ServoController " << i << " because it is not initialized\n";
+        } else if (++updatesWithoutBoard_[i] % kRetryBoardEveryUpdates == 0) {
+            servoControllers_[i].initialize();  // it was missing at the start, perhaps it is there now
         }
     }
     return overallStatus;
@@ -253,7 +246,9 @@ int RobotController::applyAll() {
 
 void RobotController::updateKinematicsAndApply() {
     // ✅ Smooth orientation first
+    const RobotBody before = Body;
     Body.updateSmoothedPose();
+    keepPoseWithinReach(before);
 
 
     // Update all inverse kinematics based on current foot targets and body pose
@@ -271,6 +266,43 @@ void RobotController::updateKinematicsAndApply() {
     // Update last pushed foot targets with the current world foot targets
     for (size_t i = 0; i < legCount_; ++i) {
         footTargetsLastPushedWorld_[i] = footTargetsWorld_[i];
+    }
+}
+
+
+float RobotController::worstDegreesPastTravel() const {
+    float worst = 0.f;
+    for (size_t i = 0; i < legCount_; ++i) {
+        worst = std::max(worst, legs[i].degreesPastTravel(Body.worldToLegPlaneCoords(footTargetsWorld_[i])));
+    }
+    return worst;
+}
+
+void RobotController::keepPoseWithinReach(const RobotBody& before) {
+    if (Body.headingDeg == before.headingDeg && Body.tiltPolarDeg == before.tiltPolarDeg
+        && Body.tiltAzimuthDeg == before.tiltAzimuthDeg && Body.position.z == before.position.z) return;
+
+    float worst = worstDegreesPastTravel();
+    if (worst <= kPoseToleranceDeg) return;
+
+    // A foot is out of reach. Moves that bring it closer are fine, the others wait: first the tilt,
+    // then the turn, then the height
+    const RobotBody moved = Body;
+    Body.headingDeg = before.headingDeg;
+    Body.tiltPolarDeg = before.tiltPolarDeg;
+    Body.tiltAzimuthDeg = before.tiltAzimuthDeg;
+    Body.position.z = before.position.z;
+    worst = std::max(kPoseToleranceDeg, worstDegreesPastTravel());
+
+    Body.position.z = moved.position.z;
+    if (worstDegreesPastTravel() > worst) Body.position.z = before.position.z;
+    Body.headingDeg = moved.headingDeg;
+    if (worstDegreesPastTravel() > worst) Body.headingDeg = before.headingDeg;
+    Body.tiltPolarDeg = moved.tiltPolarDeg;
+    Body.tiltAzimuthDeg = moved.tiltAzimuthDeg;
+    if (worstDegreesPastTravel() > worst) {
+        Body.tiltPolarDeg = before.tiltPolarDeg;
+        Body.tiltAzimuthDeg = before.tiltAzimuthDeg;
     }
 }
 

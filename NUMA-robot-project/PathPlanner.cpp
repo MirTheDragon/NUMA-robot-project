@@ -65,6 +65,10 @@ void PathPlanner::followSticks(const Vec2& directionInput, float turningInput, f
     turningRate_ += std::clamp(std::copysign(rateFor(std::abs(turnGap)), turnGap) - turningRate_, -maxChange, maxChange);
     followedTurning_ += turningRate_ * dt;
 
+    // Quick stick moves can carry the follower past full stick, which would ask for more than top speed
+    if (followedDirection_.length() > 1.f) followedDirection_ = followedDirection_.normalized();
+    followedTurning_ = std::clamp(followedTurning_, -1.f, 1.f);
+
     // Arrive exactly, so that a released stick really stops the walk
     if ((directionInput - followedDirection_).length() < 0.005f && directionRate_.length() <= maxChange) {
         followedDirection_ = directionInput;
@@ -101,7 +105,7 @@ void PathPlanner::update(const Vec2& stickDirection, float stickTurning, float d
     // Update step centers based on leg angle and robot heading (XY only)
     // float headingRad = robot_.Body.headingDeg * M_PI / 180.f;
     float headingRad = 0; // Added for stabilized heading, condition for updating heading
-    stepAreaPlacementDistance = stanceForHeight(robot_.Body.position.z) + stanceAdjustment;
+    stepAreaPlacementDistance = std::clamp(stanceForHeight(robot_.Body.position.z) + stanceAdjustment, minStance, maxStance);
     if (stepAreaPlacementDistance != stepAreaCentersDistance_) {  // only when the stance changed
         for (size_t i = 0; i < robot_.legCount_; ++i) {
             updateStepAreaCenter(i, headingRad);
@@ -226,8 +230,21 @@ bool PathPlanner::canReachAhead(size_t legIndex, float leadCm) const {
     const Vec2& center = footStatuses_[legIndex].stepAreaCenter;
     Vec2 foot = motionAhead(leadCm).apply(center);
     if (foot.length() > center.length() + maxStepOutward) return false;
-    Vec3 inBody = robot_.Body.worldToLegPlaneCoords({foot.x, foot.y, 0.f});
-    return robot_.legs[legIndex].canReach(inBody, hipReachToleranceDeg, kneeReachToleranceDeg);
+    for (float height : {0.f, clearHeight}) {
+        Vec3 inBody = robot_.Body.worldToLegPlaneCoords({foot.x, foot.y, height});
+        if (robot_.legs[legIndex].degreesPastTravel(inBody) > reachToleranceDeg) return false;
+    }
+    return true;
+}
+
+float PathPlanner::reachableLift(size_t legIndex, float wantedHeight) const {
+    // Low to the ground, a foot close to the body cannot come up all the way: the hip and knee fold no further
+    const Vec3& foot = footStatuses_[legIndex].currentPosition;
+    for (float height = wantedHeight; height > 0.f; height -= 0.5f) {
+        Vec3 inBody = robot_.Body.worldToLegPlaneCoords({foot.x, foot.y, height});
+        if (robot_.legs[legIndex].degreesPastTravel(inBody) <= reachToleranceDeg) return height;
+    }
+    return std::min(wantedHeight, 0.5f);
 }
 
 void PathPlanner::updateStepRadius(float dt) {
@@ -320,7 +337,12 @@ Vec2 PathPlanner::sprintCenter(size_t legIndex) const {
 bool PathPlanner::updateSprint(const Vec2& directionInput, float turningInput, float dt) {
     const bool wanted = sprintRequested && !returnToZeroRequested_ && robot_.Body.position.z >= sprintMinHeight
                         && directionInput.length() > 0.01f;
-    robot_.Body.raisedHeight = sprintRequested ? sprintHeight : 0.f;  // stand taller for as long as the button is held
+    // Stand taller for as long as the button is held, and never too low to lift the feet while they step
+    const bool stepping = !returnToZeroRequested_ || pickNextResetGroup() != -1
+                          || std::any_of(footStatuses_.begin(), footStatuses_.end(), [](const FootStatusInternal& foot) {
+                                 return foot.state == FootState::Lifted;
+                             });
+    robot_.Body.raisedHeight = sprintRequested ? sprintHeight : stepping ? robot_.Body.walkingHeight : 0.f;
     if (!sprinting_) {
         // Take over from the walk cycle when all feet stand and the body is straight again after a look
         const bool straight = std::abs(robot_.Body.headingDeg) < 3.f && std::abs(robot_.Body.tiltPolarDeg) < 3.f;
@@ -473,7 +495,7 @@ void PathPlanner::computeFootHeights(float deltaTimeSeconds) {
         if (foot.state == FootState::Lifted) {
             // If foot is lifted, desired height grows with distance but maxes at stepHeight
             // The farther from target, the higher the foot should lift (up to stepHeight)
-            desiredHeight = std::min(distToTarget, stepHeight);
+            desiredHeight = reachableLift(i, std::min(distToTarget, stepHeight));
             if (currentHeight >= std::min(clearHeight, desiredHeight) - 0.01f) foot.clearOfGround = true;
         } else {
             // Foot on ground → desired height is zero
@@ -569,6 +591,7 @@ void PathPlanner::stepPathLogic(float dt) {
     });
     allFeetDownTime_ = allFeetDown ? allFeetDownTime_ + dt : 0.f;
 
+    for (auto& foot : footStatuses_) foot.airTime = foot.state == FootState::Lifted ? foot.airTime + dt : 0.f;
     updateFootStateTransitionsByGroup();
 
     // --- 0) The body moves over the grounded feet, also while it is still braking after a stop ---
@@ -593,7 +616,7 @@ void PathPlanner::stepPathLogic(float dt) {
         maxStep = maxLiftedLegIncrement / 3;
     } else if (distanceToGo > 0.f) {
         float neededStep = distanceToGo * footIncrement / swingRoom();
-        maxStep = std::max(maxStep, neededStep);
+        maxStep = std::max({maxStep, neededStep, minSwingSpeed * dt});
         // The servos cannot swing a leg any faster: from the next tick on the body waits for it
         float fastestStep = maxSwingSpeed * dt;
         if (quickSteps_) maxStep = std::max(maxStep, fastestStep);
@@ -614,6 +637,10 @@ void PathPlanner::stepPathLogic(float dt) {
 
     limitSwing(dt);
     computeFootHeights(dt);  // Update foot heights based on the distance to go
+}
+
+bool PathPlanner::isOverdue(const std::vector<size_t>& group) const {
+    return std::any_of(group.begin(), group.end(), [this](size_t legIndex) { return footStatuses_[legIndex].airTime > maxAirTime; });
 }
 
 void PathPlanner::updateFootStateTransitionsByGroup() {
@@ -649,7 +676,7 @@ void PathPlanner::updateFootStateTransitionsByGroup() {
                 }
             }
 
-            if (groupIsLifted && allWithinCenterThreshold) {
+            if (groupIsLifted && (allWithinCenterThreshold || isOverdue(group))) {
                 //std::cout << "[Grounding - ReturnToZero] Grounding group " << groupIndex << " (all feet near center)\n";
                 for (size_t legIndex : group) {
                     footStatuses_[legIndex].state = FootState::Grounded;
@@ -684,7 +711,7 @@ void PathPlanner::updateFootStateTransitionsByGroup() {
             if (toTarget.length() >= arrivalDistance * stepShare) allLiftedLegsArrived = false;
         }
 
-        if (allLiftedLegsArrived) {
+        if (allLiftedLegsArrived || isOverdue(group)) {
             // Ground all lifted legs in the group by resetting their currentPosition to zero
             for (size_t legIndex : group) {
                 FootStatusInternal& foot = footStatuses_[legIndex];

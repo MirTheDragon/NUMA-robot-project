@@ -82,6 +82,7 @@ class PathPlanner {
         Vec2 planarVelocity;        // Current speed over the ground plane in cm/s, relative to the body
         bool clearOfGround = false; // True once a lifted foot has let go of its load and may swing
         float verticalSpeed = 0.f;  // Current lift (+) or lowering (-) speed in cm/s
+        float airTime = 0.f;        // s since the foot was lifted
         Vec2 liftOffPosition;       // Where the foot left the ground, while sprinting (XY plane)
     };
 
@@ -91,7 +92,11 @@ public:
     // Pass robot controller reference in constructor
     PathPlanner(RobotController& robot);
     float stepAreaPlacementDistance = 32.f; // cm step center from robot body center, follows the height
-    float stanceAdjustment = 0.f;           // cm added to it by hand
+    float stanceAdjustment = 0.f;           // cm added to it by hand, see adjustStance()
+    float minStance = 28.f, maxStance = 40.f; // cm the feet may stand from the center: the legs reach no further
+
+    // Feet further out (+) or closer in (-), by hand
+    void adjustStance(float cm) { stanceAdjustment = std::clamp(stanceAdjustment + cm, -4.f, 8.f); }
 
     // Stance that suits a body height: 36 cm in the crouch, narrowing to 32 cm from 15.2 cm up
     static float stanceForHeight(float heightCm) {
@@ -120,6 +125,10 @@ public:
     // A faster swing gives a higher top speed, but the hip and knee servos are already near their rated
     // speed here, and in the simulator the knee peaks at sudden stick moves rise quickly above it
     float maxSwingSpeed = 48.0f;        // cm/s a lifted foot may move forward, so the servos can keep up
+    float minSwingSpeed = 25.0f;        // cm/s a lifted foot moves at least. Swinging in step with a slow walk
+                                        // would leave the legs hanging in the air for seconds
+    float maxAirTime = 1.5f;            // s after which a lifted group lands where it is. Safety net: whatever the
+                                        // sticks do, no leg stays in the air
     float swingAcceleration = 900.0f;   // cm/s^2 when a lifted foot starts and stops moving forward
     float bodyAcceleration = 200.0f;    // cm/s^2 when the body speeds up, slows down or stops
     float turnAcceleration = 200.0f;    // deg/s^2 when the body starts or stops turning
@@ -147,10 +156,9 @@ public:
     float maxStepOutward = 10.0f;       // cm a foot may land further out than its stance: the vertical hip
                                         // has to lift the body over that distance
     float stepRadiusRate = 20.0f;       // cm/s the step radius may change
-    // Servo degrees past the end of travel that still count as reached. A hip that stops early only
-    // puts the foot down a little off. A knee that stops early takes the push of the other legs.
-    float hipReachToleranceDeg = 30.0f;
-    float kneeReachToleranceDeg = 2.0f;
+    // Servo degrees past the end of travel that still count as reached. A servo that stops early sends
+    // the foot somewhere else than planned.
+    float reachToleranceDeg = 2.0f;
 
     // Sprint: 3 legs at a time on a fixed beat, as fast as the servos can turn. See updateSprint()
     bool sprintRequested = false;       // held down on the gamepad
@@ -284,7 +292,11 @@ private:
     PlaneMotion motionAhead(float leadCm) const;
 
     // Can this leg reach the place that far ahead of its center (behind it if negative), as the body stands now?
+    // It must also be able to lift the foot off the ground there.
     bool canReachAhead(size_t legIndex, float leadCm) const;
+
+    // How high (cm, up to wantedHeight) this leg can lift its foot where the foot is now
+    float reachableLift(size_t legIndex, float wantedHeight) const;
 
     // Shorten the steps when the height, stance or tilt of the body leaves a leg too little reach
     void updateStepRadius(float dt);
@@ -326,6 +338,9 @@ private:
 
     // Carry all feet that touch the ground along with the body motion, within their step areas
     void moveGroundedFeet(float dt);
+
+    // Has this group been in the air for longer than any normal step takes?
+    bool isOverdue(const std::vector<size_t>& group) const;
 
     // Keep the horizontal move of lifted feet within maxSwingSpeed and swingAcceleration
     void limitSwing(float dt);

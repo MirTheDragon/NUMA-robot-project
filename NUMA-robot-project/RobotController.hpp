@@ -50,6 +50,10 @@ public:
     int applyAll();
     void updateKinematicsAndApply();
 
+    // Undo the part of the last pose change that takes a foot out of reach of its leg
+    void keepPoseWithinReach(const RobotBody& before);
+    float worstDegreesPastTravel() const;  // over all legs, for the pose the body has now
+
     void setFootTarget(size_t legIndex, const Vec3& target);
     const ServoMapping& getServoMapping(size_t legIndex, size_t jointIndex);
 
@@ -72,6 +76,12 @@ private:
 
     // New: store last pushed foot positions (for direction/speed calculation)
     std::array<Vec3, kNumLegs> footTargetsLastPushedWorld_;
+
+    // Servo degrees past the end of travel that a turn or tilt of the body may ask for
+    static constexpr float kPoseToleranceDeg = 2.0f;
+
+    static constexpr int kRetryBoardEveryUpdates = 125;  // 1 s
+    std::array<int, kNumControllers> updatesWithoutBoard_{};
 
     void initServoMappingsAndConfigs(int LegsCount);
 };

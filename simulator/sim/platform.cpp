@@ -248,11 +248,16 @@ static int lastBoard;
 extern "C" {
 int PCA9685_openI2C(unsigned char, unsigned char addr) { boards[addr]; lastBoard = addr; return 100 + addr; }
 int PCA9685_initPWM(int, unsigned char addr, unsigned int freq) { boards[addr].freq = freq; return 0; }
-int PCA9685_setPWMVals(int, unsigned char addr, unsigned int* on, unsigned int* off) {
+int PCA9685_isRunning(int, unsigned char) { return 1; }
+int PCA9685_recover(int, unsigned char, unsigned int) { return 0; }
+int PCA9685_setPWMRange(int, unsigned char addr, int first, int count, unsigned int* on, unsigned int* off) {
     ServoBoard& b = boards[addr];
-    for (int i = 0; i < 16; ++i) b.counts[i] = off[i] - on[i];
+    for (int i = first; i < first + count; ++i) b.counts[i] = off[i] - on[i];
     if (addr == lastBoard) simControlTick(boards);  // one full servo update went out
     return 0;
+}
+int PCA9685_setPWMVals(int fd, unsigned char addr, unsigned int* on, unsigned int* off) {  // older robot code
+    return PCA9685_setPWMRange(fd, addr, 0, 16, on, off);
 }
 }
 

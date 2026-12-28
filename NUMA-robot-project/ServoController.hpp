@@ -68,7 +68,8 @@ public:
     int setServoAngle(size_t channel, float angleDegrees);
     int setPwmPercent(size_t channel, float percent);
 
-    // Push all servo PWM values to the hardware in one batch
+    // Push all servo PWM values to the hardware in one batch. Tries again when a write fails, and sets
+    // the board up again when it lost its settings
     int apply();
 
     int findServoByName(const std::string& name) const;
@@ -76,6 +77,15 @@ public:
 private:
     
     bool isInitialized_ = false;
+
+    // Watching over the board
+    int failedUpdates_ = 0;               // updates in a row that did not reach the board
+    void recoverIfStuck();
+    void log(const char* message) const;  // with the time and the address of the board
+
+    // Channels in use, from first up to but not including end
+    size_t firstChannel_ = 16, endChannel_ = 0;
+    void useChannel(size_t channel);
 
     std::array<ServoConfig, 16> servoConfigs_;
     std::array<float, 16> servoAngles_;  // current target angles per servo

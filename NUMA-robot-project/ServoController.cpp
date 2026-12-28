@@ -4,6 +4,7 @@
 #include <cstdio>
 #include <algorithm>
 #include <unistd.h> // close()
+#include <ctime>
 
 ServoController::ServoController(uint8_t i2cBus, uint8_t deviceAddress, uint16_t pwmFrequencyHz)
     : i2cBus_(i2cBus),
@@ -21,6 +22,7 @@ ServoController::ServoController(uint8_t i2cBus, uint8_t deviceAddress, uint16_t
 }
 
 int ServoController::initialize() {
+    if (fd_ >= 0) close(fd_);  // tried before
     fd_ = PCA9685_openI2C(i2cBus_, deviceAddress_);
     if (fd_ < 0) {
         fprintf(stderr, "Failed to open I2C bus %d at addr 0x%02X\n", i2cBus_, deviceAddress_);
@@ -41,6 +43,7 @@ int ServoController::initialize() {
 void ServoController::setServoConfig(size_t channel, const ServoConfig& config) {
     if (channel < 16) {
         servoConfigs_[channel] = config;
+        useChannel(channel);
     }
 }
 
@@ -76,6 +79,7 @@ int ServoController::setServoAngle(size_t channel, float angleDegrees) {
     if (channel >= 16) return -1;
     const ServoConfig& cfg = servoConfigs_[channel];
     servoAngles_[channel] = clampAngle(angleDegrees, cfg);
+    useChannel(channel);
     return 0;
 }
 
@@ -86,7 +90,32 @@ int ServoController::setPwmPercent(size_t channel, float percent) {
     if (percent > 1.0f) percent = 1.0f;
 
     rawPwmValues_[channel] = percent;
+    useChannel(channel);
     return 0;
+}
+
+
+void ServoController::log(const char* message) const {
+    char clock[16] = "";
+    const std::time_t now = std::time(nullptr);
+    std::strftime(clock, sizeof clock, "%H:%M:%S", std::localtime(&now));
+    fprintf(stderr, "[Servo] %s board 0x%02X: %s\n", clock, deviceAddress_, message);
+}
+
+// Noise on the wires can change a board's settings. It then accepts every write but moves nothing: the
+// servos hold their last angle, or are off. From here that looks like nothing is wrong, so ask the board.
+void ServoController::recoverIfStuck() {
+    if (failedUpdates_ > 0) return;                              // no answer, wait for it first
+    if (PCA9685_isRunning(fd_, deviceAddress_) != 0) return;
+    if (PCA9685_isRunning(fd_, deviceAddress_) != 0) return;     // only the answer was disturbed
+    log("lost its settings, setting it up again");
+    PCA9685_recover(fd_, deviceAddress_, pwmFrequency_);
+}
+
+
+void ServoController::useChannel(size_t channel) {
+    firstChannel_ = std::min(firstChannel_, channel);
+    endChannel_ = std::max(endChannel_, channel + 1);
 }
 
 
@@ -96,6 +125,10 @@ int ServoController::apply() {
         fprintf(stderr, "Device not initialized\n");
         return -1;
     }
+
+    if (firstChannel_ >= endChannel_) return 0;  // nothing connected
+
+    recoverIfStuck();
 
     unsigned int on[16] = {0};
     unsigned int off[16];
@@ -129,5 +162,18 @@ int ServoController::apply() {
         }
     }
 
-    return PCA9685_setPWMVals(fd_, deviceAddress_, on, off);
+    // Only the channels in use: less traffic on the bus, so less for noise to hit
+    const int first = firstChannel_, count = endChannel_ - firstChannel_;
+    int ret = PCA9685_setPWMRange(fd_, deviceAddress_, first, count, on, off);
+    // A write that broke off can leave a servo with half a value, so send it all again. Only once per
+    // update, and not while the board stays silent, or the walk would wait for it
+    if (ret != 0 && failedUpdates_ == 0) ret = PCA9685_setPWMRange(fd_, deviceAddress_, first, count, on, off);
+
+    if (ret != 0) {
+        if (failedUpdates_++ == 0) log("does not answer");
+    } else if (failedUpdates_ > 0) {
+        log("answers again");
+        failedUpdates_ = 0;
+    }
+    return ret;
 }

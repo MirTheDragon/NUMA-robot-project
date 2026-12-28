@@ -7,6 +7,7 @@
 #include <linux/i2c.h>
 #include <sys/ioctl.h>
 #include <sys/select.h>
+#include <errno.h>
 #include <stdint.h>
 
 #include "PCA9685.h"
@@ -53,6 +54,12 @@ int PCA9685_openI2C(unsigned char adapterNum, unsigned char addr) {
   if (ret < 0) {
     fprintf(stderr, "PCA9685_openI2C(): _PCA9685_ioctl() returned %d for addr %d\n", ret, addr);
     return -1;
+  } // if 
+
+  // give up on a stuck bus after 20 ms (the unit is 10 ms) instead of the default 1 s
+  ret = _PCA9685_ioctl(fd, I2C_TIMEOUT, (char *) INT2VOIDP(2));
+  if (ret < 0) {
+    fprintf(stderr, "PCA9685_openI2C(): could not set the bus timeout\n");
   } // if 
 
   return fd;
@@ -134,26 +141,77 @@ int PCA9685_initPWM(int fd, unsigned char addr, unsigned int freq) {
 
 
 /////////////////////////////////////////////////////////////////////
+// check that a PCA9685 device still runs with the settings of PCA9685_initPWM 
+int PCA9685_isRunning(int fd, unsigned char addr) {
+  unsigned char mode1val = 0;
+  int ret = _PCA9685_readI2CReg(fd, addr, _PCA9685_MODE1REG, 1, &mode1val);
+  if (ret != 0) {
+    return -1;
+  } // if 
+
+  // PCA9685_setPWMVals() needs the auto increment, without it the outputs keep their old values 
+  return !(mode1val & _PCA9685_SLEEPBIT) && (mode1val & _PCA9685_AUTOINCBIT);
+} // PCA9685_isRunning
+
+
+
+/////////////////////////////////////////////////////////////////////
+// give a PCA9685 device that is not running its settings back 
+int PCA9685_recover(int fd, unsigned char addr, unsigned int freq) {
+  unsigned char modeVals[2] = {0, 0};
+  int ret = PCA9685_getRegVals(fd, addr, &modeVals[0], &modeVals[1]);
+  if (ret != 0) {
+    return -1;
+  } // if 
+
+  // asleep: it was reset and its outputs are off already, so start from the beginning 
+  if (modeVals[0] & _PCA9685_SLEEPBIT) {
+    return PCA9685_initPWM(fd, addr, freq);
+  } // if 
+
+  // awake: only write the modes, so that the outputs stay on and the legs keep carrying 
+  modeVals[0] = (_PCA9685_MODE1 | _PCA9685_AUTOINCBIT) & ~_PCA9685_SLEEPBIT;
+  modeVals[1] = _PCA9685_MODE2;
+  ret = _PCA9685_writeI2CReg(fd, addr, _PCA9685_MODE1REG, 1, &modeVals[0]);
+  if (ret == 0) {
+    ret = _PCA9685_writeI2CReg(fd, addr, _PCA9685_MODE2REG, 1, &modeVals[1]);
+  } // if 
+  return ret == 0 ? 0 : -1;
+} // PCA9685_recover
+
+
+
+/////////////////////////////////////////////////////////////////////
 // set all PWM OFF vals in one transaction 
 int PCA9685_setPWMVals(int fd, unsigned char addr,
                        unsigned int* onVals, unsigned int* offVals) {
+  return PCA9685_setPWMRange(fd, addr, 0, _PCA9685_CHANS, onVals, offVals);
+} // PCA9685_setPWMVals
+
+
+
+/////////////////////////////////////////////////////////////////////
+// set the PWM vals of count channels, starting at channel first, in one transaction 
+int PCA9685_setPWMRange(int fd, unsigned char addr, int first, int count,
+                        unsigned int* onVals, unsigned int* offVals) {
 
   unsigned char regVals[_PCA9685_CHANS*4];
+  unsigned char reg = _PCA9685_BASEPWMREG + first*4;
   int ret;
 
   { int i;
-    for (i=0; i<_PCA9685_CHANS; i++) {
-      regVals[i*4+0] = onVals[i] & 0xFF;
-      regVals[i*4+1] = onVals[i] >> 8;
-      regVals[i*4+2] = offVals[i] & 0xFF;
-      regVals[i*4+3] = offVals[i] >> 8;
+    for (i=0; i<count; i++) {
+      regVals[i*4+0] = onVals[first+i] & 0xFF;
+      regVals[i*4+1] = onVals[first+i] >> 8;
+      regVals[i*4+2] = offVals[first+i] & 0xFF;
+      regVals[i*4+3] = offVals[first+i] >> 8;
     } // for 
 
     if (_PCA9685_DEBUG) {
       { // report the write 
-        printf("PCA9685_setPWMVals(): vals[%d]: ", _PCA9685_CHANS);
+        printf("PCA9685_setPWMRange(): vals[%d]: ", count);
         int i;
-        for (i=0; i<_PCA9685_CHANS; i++) {
+        for (i=0; i<count; i++) {
           unsigned int offValue = regVals[i*4+3] << 8;
           offValue += regVals[i*4+2];
           printf(" %03x", offValue);
@@ -162,17 +220,16 @@ int PCA9685_setPWMVals(int fd, unsigned char addr,
       }
     }
   
-    ret = _PCA9685_writeI2CReg(fd, addr, _PCA9685_BASEPWMREG,
-                               _PCA9685_CHANS*4, regVals);
+    ret = _PCA9685_writeI2CReg(fd, addr, reg, count*4, regVals);
     if (ret != 0) {
-      fprintf(stderr, "PCA9685_setPWMVals(): _PCA9685_writeI2CReg() returned ");
+      fprintf(stderr, "PCA9685_setPWMRange(): _PCA9685_writeI2CReg() returned ");
       fprintf(stderr, "%d, addr %02x, reg %02x, len %d\n",
-              ret, addr, _PCA9685_BASEPWMREG, _PCA9685_CHANS*4);
+              ret, addr, reg, count*4);
       return -1;
     } // if 
   } // int context 
   return 0;
-} // PCA9685_setPWMVals
+} // PCA9685_setPWMRange
 
 
 
@@ -633,7 +690,7 @@ int _PCA9685_ioctl(int fd, unsigned long int request, char *argp) {
   int ret;
   ret = ioctl(fd, request, argp);
   if (ret < 0) {
-    fprintf(stderr, "_PCA9685_ioctl(): ioctl() returned %d\n", ret);
+    fprintf(stderr, "_PCA9685_ioctl(): ioctl() returned %d (%s)\n", ret, strerror(errno));
   } // if ret
   return ret;
 } // _PCA9685_ioctl

@@ -51,9 +51,9 @@ public:
     // Solve IK for current footTarget and update joint angles
     void solveIK();
 
-    // Can the leg put its foot here, with each servo at most this many degrees past the end of its
-    // travel? Leaves the leg's own target and angles as they are.
-    bool canReach(const Vec3& footInBody, float hipToleranceDeg, float kneeToleranceDeg) const;
+    // Servo degrees past the end of travel that the leg would need to put its foot here, for the servo
+    // that is furthest past it. 0 when the leg can reach. Leaves the leg's own target and angles as they are.
+    float degreesPastTravel(const Vec3& footInBody) const;
 
     // Helper conversions
     inline static float deg2rad(float deg) {

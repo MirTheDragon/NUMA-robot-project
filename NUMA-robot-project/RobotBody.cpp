@@ -80,7 +80,8 @@ Vec3 RobotBody::worldToLegPlaneCoords(const Vec3& footWorld) const {
 
 void RobotBody::updateSmoothedPose() {
     auto now = std::chrono::steady_clock::now();
-    float dt = std::chrono::duration<float>(now - lastUpdate).count();
+    // After a hiccup, such as a slow servo bus, carry on from here instead of jumping to catch up
+    float dt = std::min(std::chrono::duration<float>(now - lastUpdate).count(), maxUpdateTime);
     lastUpdate = now;
 
     auto smooth = [](float current, float target, float maxRate, float dt) -> float {

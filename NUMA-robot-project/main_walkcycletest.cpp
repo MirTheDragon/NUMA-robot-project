@@ -197,6 +197,7 @@ constexpr auto kBootInputLock = std::chrono::milliseconds(1000);
 
 void gamepadPollingThread() {
     const auto unlockTime = std::chrono::steady_clock::now() + kBootInputLock;
+    GamepadState padState;  // read into this first, so the walk never waits for the pad or sees half an update
 
     while (running) {
         // Still booting: read the pad to stay up to date, but throw the input away
@@ -208,8 +209,18 @@ void gamepadPollingThread() {
             continue;
         }
 
-        pad.update(sharedState);
+        const bool wasConnected = pad.isConnected();
+        pad.update(padState);
         auto events = pad.pollEvents();
+
+        {
+            std::lock_guard<std::mutex> lock(stateMutex);
+            sharedState.leftStick  = padState.leftStick;
+            sharedState.rightStick = padState.rightStick;
+            sharedState.triggers   = padState.triggers;
+            sharedState.sprintHeld = padState.sprintHeld;
+            if (wasConnected && !pad.isConnected()) sharedState = GamepadState{};  // let go of the locks too
+        }
 
         {
             std::lock_guard<std::mutex> lock(eventQueueMutex);
@@ -298,6 +309,8 @@ void ikThread(RobotController& robot) {
         float turnInput = lt - rt;
         // clamp in case
         turnInput = std::max(-1.0f, std::min(1.0f, turnInput));
+        // A trigger that does not rest exactly at zero must not start a turn
+        if (std::abs(turnInput) < 0.05f) turnInput = 0.0f;
 
         // Body orientation: joins in with the look, less while the robot walks or turns
         const bool walking = joystickCopy.length() > 0.01f || std::abs(turnInput) > 0.01f;
@@ -498,16 +511,17 @@ int main() {
 
                 if (ev.type == "combo" && ev.name == "A+Right") {
                     // Feet 4 cm further out
-                    pathPlanner->stanceAdjustment += 4.0f;
+                    pathPlanner->adjustStance(4.0f);
                 }
 
                 if (ev.type == "combo" && ev.name == "A+Left") {
                     // Feet 4 cm closer in
-                    pathPlanner->stanceAdjustment -= 4.0f;
+                    pathPlanner->adjustStance(-4.0f);
                 }
 
                 // ── Movement lock toggle ──
                 if (ev.type == "click" && ev.name == "LB") {
+                    std::lock_guard<std::mutex> lk(stateMutex);
                     sharedState.movementLocked = !sharedState.movementLocked;
                     if (sharedState.movementLocked) {
                         // snapshot the current left stick
@@ -539,6 +553,7 @@ int main() {
 
                 // ── Look lock toggle ──
                 if (ev.type == "click" && ev.name == "RB") {
+                    std::lock_guard<std::mutex> lk(stateMutex);
                     sharedState.lookLocked = !sharedState.lookLocked;
                     if (sharedState.lookLocked) {
                         // snapshot the current right stick

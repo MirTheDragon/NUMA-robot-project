@@ -70,9 +70,20 @@ int PCA9685_openI2C(unsigned char adpt, unsigned char addr);
 // initialize a pca device to defaults, turn off PWM's, and set the freq
 int PCA9685_initPWM(int fd, unsigned char addr, unsigned int freq);
 
+// is the device awake and does it take new vals? 1 = yes, 0 = no: noise changed its settings or it was
+// reset, use PCA9685_recover, -1 = it does not answer
+int PCA9685_isRunning(int fd, unsigned char addr);
+
+// give one device its settings back. Its outputs stay on, unless it was reset. Other devices are not touched
+int PCA9685_recover(int fd, unsigned char addr, unsigned int freq);
+
 // set all PWM channels from two arrays of ON and OFF vals in one transaction
 int PCA9685_setPWMVals(int fd, unsigned char addr,
                        unsigned int* onVals, unsigned int* offVals);
+
+// the same for count channels, starting at channel first
+int PCA9685_setPWMRange(int fd, unsigned char addr, int first, int count,
+                        unsigned int* onVals, unsigned int* offVals);
 
 // set a single PWM channel with a 16-bit ON val and a 16-bit OFF val
 int PCA9685_setPWMVal(int fd, unsigned char addr, unsigned char reg,

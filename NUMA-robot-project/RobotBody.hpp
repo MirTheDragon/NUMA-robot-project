@@ -106,6 +106,7 @@ public:
     
     // cm the body stands at least, whatever the target height. A sprint raises the body with it
     float raisedHeight = 0.f;
+    float walkingHeight = 12.2f;             // the legs cannot lift their feet when the body is lower than this
 
     // Heading (yaw)
     float headingDeg = 0.f;
@@ -127,6 +128,7 @@ public:
     float maxTiltVelocityDegPerSec = 30.f;
 
     // Timing
+    float maxUpdateTime = 0.05f;             // s of movement at most in one update
     std::chrono::steady_clock::time_point lastUpdate = std::chrono::steady_clock::now();
 
 
