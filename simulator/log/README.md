@@ -74,8 +74,11 @@ Every test round of the walking code: what was asked, how it was tested, what ca
 | 28 Dec 18:53 | [Happy and sad emotes](rounds/2026-12-28-1853-emotes.md) | Never stop the robot, same drawing time as the normal eyes. Pushed as 37db630 |
 | 28 Dec 19:57 | [Frozen and stray legs on the real robot](rounds/2026-12-28-1957-frozen-and-stray-legs.md) | Servo boards could get stuck, legs were asked beyond their reach. Fixed and pushed as 2d32a90 |
 | 28 Dec 19:45 | [Sprint at 40 cm/s with servo speed to spare](rounds/2026-12-28-1945-sprint-40.md) | The real servos are too slow for 67. 40 cm/s pushed as 8d7e1f0, still 36 with servos 30% slower |
+| 28 Dec 20:24 | [Height buttons, higher steps, and the slip at 15.2 cm](rounds/2026-12-28-2024-height-buttons-and-foot-lift.md) | 5 cm per tap, double tap to 25 cm, 5 cm foot lift, slip fixed. Pushed as 020eb82 |
+| 28 Dec 20:45 | [Look around fully while walking, at 27 cm](rounds/2026-12-28-2045-look-while-walking.md) | Full look in the walk, vertical hips far over their limit during it. Pushed as 50660be |
 | 28 Dec 21:15 | [Twenty wiggles and dances](rounds/2026-12-28-2115-dances.md) | All within the servo limits in the simulator. Mir picked four, pushed as 393616f, on circle since f90e874 |
 | 28 Dec 22:09 | [Boot screen with closed eyes](rounds/2026-12-28-2209-boot-screen.md) | Eyes open slowly at boot, walk unchanged. Pushed as 6634be3, then opening in 2 s without a jump as 6c4b414 |
+| 28 Dec 23:20 | [Standing height 28 cm, taps of 3 cm, step circles checked](rounds/2026-12-28-2320-standing-height-28.md) | Circles are 10 cm in use, shorter only where a leg cannot reach. Pushed as c296e2a |
 
 ## Versions
 
@@ -124,9 +127,6 @@ Only with the same test, height and model. The model of the robot changed along 
 | 27 Dec, 23:26 | Vertical hip counted as 60 kg·cm, was 70. The CSV files use 60 wherever scores were saved |
 | 28 Dec, 00:01 | Spring in the vertical hip, landing hits and dragging feet |
 | 28 Dec, 00:50 | Servos get slower under load, 1 ms steps |
-| 28 Dec 20:24 | [Height buttons, higher steps, and the slip at 15.2 cm](rounds/2026-12-28-2024-height-buttons-and-foot-lift.md) | 5 cm per tap, double tap to 25 cm, 5 cm foot lift, slip fixed. Pushed as 020eb82 |
-| 28 Dec 20:45 | [Look around fully while walking, at 27 cm](rounds/2026-12-28-2045-look-while-walking.md) | Full look in the walk, vertical hips far over their limit during it. Pushed as 50660be |
-| 28 Dec 23:20 | [Standing height 28 cm, taps of 3 cm, step circles checked](rounds/2026-12-28-2320-standing-height-28.md) | Circles are 10 cm in use, shorter only where a leg cannot reach. Pushed as c296e2a |
 
 100% load is half of a servo's stall torque. `_load_pct` and `_99_pct` leave out the highest 1% of the time, `_peak_pct` does not.
 All figures come from the simulator. **Nothing here was measured on the real robot.**
