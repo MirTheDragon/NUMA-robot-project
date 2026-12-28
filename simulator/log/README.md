@@ -58,6 +58,7 @@ Every test round of the walking code: what was asked, how it was tested, what ca
 | 28 Dec 03:33 | [Which feet to recentre first after a stop](rounds/2026-12-28-0333-stop-order.md) | Suggested for the normal walk |
 | 28 Dec 03:35 | [Peak body acceleration](rounds/2026-12-28-0335-body-acceleration.md) | Hardly matters from 0.9 m/s² up, 2 m/s² stays |
 | 28 Dec 03:45 | [Stop order, all walk cycles](rounds/2026-12-28-0345-stop-order-all-cycles.md) | Better with 3 legs and 1 leg, approved and pushed |
+| 28 Dec 04:00 | [Sprint with the new stop order](rounds/2026-12-28-0400-sprint-check.md) | Pushed at 50 cm/s |
 
 ## Versions
 
@@ -90,7 +91,6 @@ Only with the same test, height and model. The model of the robot changed along 
 | 27 Dec, 23:26 | Vertical hip counted as 60 kg·cm, was 70. The CSV files use 60 wherever scores were saved |
 | 28 Dec, 00:01 | Spring in the vertical hip, landing hits and dragging feet |
 | 28 Dec, 00:50 | Servos get slower under load, 1 ms steps |
-| 28 Dec 04:00 | [Sprint with the new stop order](rounds/2026-12-28-0400-sprint-check.md) | Pushed at 50 cm/s |
 
 100% load is half of a servo's stall torque. `_load_pct` and `_99_pct` leave out the highest 1% of the time, `_peak_pct` does not.
 All figures come from the simulator. **Nothing here was measured on the real robot.**

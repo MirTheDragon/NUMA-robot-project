@@ -1,6 +1,6 @@
 # Settings: what was tried and what is in use
 
-In use = in 823717c on `simulated-walk-cycle-improvements`. The links name the round (day-time in UTC).
+In use = in cedda21 on `simulated-walk-cycle-improvements`. The links name the round (day-time in UTC).
 
 | Setting | In use | Tried | What showed | Decided by | Rounds |
 |---|---|---|---|---|---|
