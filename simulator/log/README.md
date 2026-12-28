@@ -73,6 +73,7 @@ Every test round of the walking code: what was asked, how it was tested, what ca
 | 28 Dec 18:47 | [Face change on X + Up](rounds/2026-12-28-1847-face-button.md) | Never stops the robot by accident. Pushed as 7880ca5 |
 | 28 Dec 18:53 | [Happy and sad emotes](rounds/2026-12-28-1853-emotes.md) | Never stop the robot, same drawing time as the normal eyes. Pushed as 37db630 |
 | 28 Dec 19:57 | [Frozen and stray legs on the real robot](rounds/2026-12-28-1957-frozen-and-stray-legs.md) | Servo boards could get stuck, legs were asked beyond their reach. Fixed and pushed as 2d32a90 |
+| 28 Dec 19:45 | [Sprint at 40 cm/s with servo speed to spare](rounds/2026-12-28-1945-sprint-40.md) | The real servos are too slow for 67. 40 cm/s proposed, still 36 with servos 30% slower |
 
 ## Versions
 
