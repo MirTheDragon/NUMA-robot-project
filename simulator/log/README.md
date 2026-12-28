@@ -74,7 +74,7 @@ Every test round of the walking code: what was asked, how it was tested, what ca
 | 28 Dec 18:53 | [Happy and sad emotes](rounds/2026-12-28-1853-emotes.md) | Never stop the robot, same drawing time as the normal eyes. Pushed as 37db630 |
 | 28 Dec 19:57 | [Frozen and stray legs on the real robot](rounds/2026-12-28-1957-frozen-and-stray-legs.md) | Servo boards could get stuck, legs were asked beyond their reach. Fixed and pushed as 2d32a90 |
 | 28 Dec 19:45 | [Sprint at 40 cm/s with servo speed to spare](rounds/2026-12-28-1945-sprint-40.md) | The real servos are too slow for 67. 40 cm/s pushed as 8d7e1f0, still 36 with servos 30% slower |
-| 28 Dec 21:15 | [Twenty wiggles and dances](rounds/2026-12-28-2115-dances.md) | All within the servo limits in the simulator. Waiting for Mir to choose |
+| 28 Dec 21:15 | [Twenty wiggles and dances](rounds/2026-12-28-2115-dances.md) | All within the servo limits in the simulator. Mir picked four, pushed as 393616f |
 
 ## Versions
 
@@ -103,6 +103,7 @@ Every test round of the walking code: what was asked, how it was tested, what ca
 | 8d7e1f0 | Sprint slowed to 40 cm/s at 18.2 cm height |
 | 020eb82 | 5 cm height steps up to 45 cm, double tap up to 25 cm, 5 cm foot lift, no slip at 15.2 cm |
 | 50660be | Full look while walking, double tap up to 27 cm |
+| 393616f | Four dances on Plus + arrows, walk the same as 50660be |
 
 "Trial" and "patch" mean code that was only tried out and is not in this repository, so it cannot be looked up.
 From 28 December 01:11 UTC on, a column `part` says which section of a walk a row covers. "whole walk" is the total.
