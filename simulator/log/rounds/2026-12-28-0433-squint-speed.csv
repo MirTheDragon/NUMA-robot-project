@@ -1,0 +1,13 @@
+code,legs,test,height_cm,setting,value,planned_speed_min_cm_s,planned_speed_max_cm_s,squint_share_pct,squint_changes
+cf77f1d,3,full walk ahead,21.2,squint on/off speed cm/s,28/26,0.4,25.8,0,0
+cf77f1d,3,walk reversals,21.2,squint on/off speed cm/s,28/26,0.3,25.8,0,0
+cf77f1d,3,walk diagonal and left and curves,21.2,squint on/off speed cm/s,28/26,2.6,25.7,0,0
+cf77f1d,3,turn on the spot,21.2,squint on/off speed cm/s,28/26,0.0,18.4,0,0
+cf77f1d,3,sprint ahead,21.2,squint on/off speed cm/s,28/26,0.4,57.0,86,1
+cf77f1d,3,sprint curve,21.2,squint on/off speed cm/s,28/26,48.7,56.1,100,0
+cf77f1d,3,sprint half stick,21.2,squint on/off speed cm/s,28/26,27.8,50.1,100,0
+cf77f1d,3,sprint stick 0.35 to 0.6,21.2,squint on/off speed cm/s,28/26,19.3,34.3,33,4
+cf77f1d,3,sprint reversals,21.2,squint on/off speed cm/s,28/26,0.1,56.9,74,8
+cf77f1d,3,let the sprint button go,21.2,squint on/off speed cm/s,28/26,18.8,56.1,9,1
+cf77f1d,3,quick sprint taps,21.2,squint on/off speed cm/s,28/26,18.9,55.8,26,6
+cf77f1d,2 and 1,walk ahead,21.2,squint on/off speed cm/s,28/26,0.0,25.2,0,0
