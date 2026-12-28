@@ -127,7 +127,7 @@ public:
     float loadTransferTime = 0.016f;     // s with all feet down before the next group may lift
 
     float minStepRadius = 4.0f;         // cm, steps are never made shorter than this for lack of reach
-    float maxStepOutward = 6.0f;        // cm a foot may land further out than its stance: the vertical hip
+    float maxStepOutward = 10.0f;       // cm a foot may land further out than its stance: the vertical hip
                                         // has to lift the body over that distance
     float stepRadiusRate = 20.0f;       // cm/s the step radius may change
     // Servo degrees past the end of travel that still count as reached. A hip that stops early only
@@ -160,8 +160,8 @@ private:
     RobotController& robot_; // Robot controller must have 6 legs
 
     // Configurable parameters (can expose setters if needed)
-    float stepAreaRadius_ = 8.f;    // cm max foot move radius from step center
-    float stepRadius_ = 8.f;        // cm radius in use now: shorter where a leg cannot reach that far
+    float stepAreaRadius_ = 12.f;   // cm max foot move radius from step center
+    float stepRadius_ = 12.f;       // cm radius in use now: shorter where a leg cannot reach that far
     float stepSpeed_ = 5.f;      // cm/s speed foot moves on ground plane
     float stepDuration_ = 0.5f;  // seconds for full step cycle (lift + lower)
 
