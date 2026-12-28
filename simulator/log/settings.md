@@ -53,6 +53,7 @@ In use = in 8d7e1f0 on `simulated-walk-cycle-improvements`. The links name the r
 
 ## Open
 
+- No button starts the sprint since f90e874 (Mir, 28 December). Its settings above are kept in the code, unused.
 - What breaks in the real knee, and when.
 - First run on the real robot on 28 December: no loads or timing measured. Noise or low voltage at the servo boards is the open question, see [28-1957](rounds/2026-12-28-1957-frozen-and-stray-legs.md).
 - Mir (28 December): full sprint is too fast for the real servos, so the servo speeds of the model are too optimistic.
