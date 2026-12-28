@@ -12,6 +12,12 @@ enum class EyeMode { Normal, Sprint, Red };  // Sprint: squint at high speed. Re
 // Choose the expression. The eyes glide to it over the next frames.
 void setEyeMode(EyeMode mode);
 
+// Short emotes in the blue or the red eyes. A new one needs a name here and a line in getEmote().
+enum class Emote { None, Happy, Sad };
+
+// Play an emote once. The eyes go back to their mode by themselves.
+void playEmote(Emote emote);
+
 // Call this every frame to update and render the robot face (eyes)
 void updateAndDrawEyes();
 bool showBootPrompt(SDL_Joystick*& joystick);

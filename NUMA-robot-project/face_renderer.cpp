@@ -54,6 +54,8 @@ struct EyeShape {
     float bottomLid;       // how far the bottom lid comes up
     float widthScale;      // 1 = normal width
     float gazeScale;       // 1 = looks around as normal, 0 = straight ahead
+    float closed = 0;      // 0 = open, 0.5 = closed to a bar, 1 = bar bent to a smile
+    float lower = 0;       // pixels the eyes move down, negative = up
 };
 
 // The change to another shape moves like a soft spring: it speeds up, goes a little too far and settles.
@@ -65,6 +67,25 @@ EyeShape getEyeShape(EyeMode mode) {
     switch (mode) {
         case EyeMode::Sprint: return {0.32f, 0.38f, 0.20f, 1.08f, 0.35f};  // squint at high speed, focused ahead
         default:              return {0.0f, 0.0f, 0.0f, 1.0f, 1.0f};
+    }
+}
+
+// === Emotes ===
+struct EmotePlan {
+    EyeShape shape;
+    int frames;        // how long it is held, 30 frames per second
+    float hop;         // pixels the eyes hop up, 0 = none
+};
+const int hopFrames = 11;             // length of one hop
+const float closedEyeHeight = 54;     // a closed blue eye is a bar this high
+const float closedEyeBend = 62;       // pixels the smile is higher in the middle than at its ends
+const float closedEyeRim = 11;        // width of the coloured rim of the smile
+
+EmotePlan getEmote(Emote emote) {
+    switch (emote) {
+        case Emote::Happy: return {{0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f}, 66, 26.0f};     // smiling eyes that hop
+        case Emote::Sad:   return {{0.40f, 0.10f, 0.0f, 0.95f, 0.2f, 0.0f, 34.0f}, 75, 0.0f};  // lids hang outwards, looks down
+        default:           return {getEyeShape(EyeMode::Normal), 0, 0.0f};
     }
 }
 
@@ -107,6 +128,8 @@ static EyeMotion eyeMotion;
 static std::atomic<EyeMode> eyeMode{EyeMode::Normal};  // set from the walking thread
 static EyeShape eyeShape = getEyeShape(EyeMode::Normal);  // shape on screen now
 static EyeShape eyeShapeSpeed{0, 0, 0, 0, 0};             // change per frame
+static EmotePlan emote = getEmote(Emote::None);           // emote playing now
+static int emoteFrame = 0;                                // frames since it began. Over from emote.frames on
 static float redLevel = 0;                                // 0 = blue eyes, 1 = red eyes, glitching in between
 static SDL_Window* window = nullptr;
 static SDL_Renderer* renderer = nullptr;
@@ -168,12 +191,19 @@ void setEyeMode(EyeMode mode) {
     eyeMode = mode;
 }
 
-// Move the shape on screen a step towards the shape of the chosen mode
+void playEmote(Emote chosen) {
+    emote = getEmote(chosen);
+    emoteFrame = 0;
+}
+
+// Move the shape on screen a step towards the shape of the emote, or else of the chosen mode
 void updateEyeShape() {
-    if (eyeMode == EyeMode::Red) return;  // keep the shape the blue eyes had
-    const EyeShape target = getEyeShape(eyeMode);
+    if (emoteFrame < emote.frames) ++emoteFrame;
+    if (eyeMode == EyeMode::Red && redLevel < 1.0f) return;  // keep the shape the blue eyes had
+    const EyeShape target = emoteFrame < emote.frames ? emote.shape : getEyeShape(eyeMode);
     for (float EyeShape::*part : {&EyeShape::topLidOuter, &EyeShape::topLidInner, &EyeShape::bottomLid,
-                                  &EyeShape::widthScale, &EyeShape::gazeScale}) {
+                                  &EyeShape::widthScale, &EyeShape::gazeScale, &EyeShape::closed,
+                                  &EyeShape::lower}) {
         float& value = eyeShape.*part;
         float& speed = eyeShapeSpeed.*part;
         const float distance = target.*part - value;
@@ -187,7 +217,82 @@ void updateEyeShape() {
     }
 }
 
+// Pixels a happy emote lifts the eyes now
+float getHop() {
+    if (emoteFrame >= emote.frames) return 0;
+    const float left = 1.0f - (float)emoteFrame / emote.frames;  // the hops get lower
+    return emote.hop * left * std::abs(std::sin(static_cast<float>(M_PI) * emoteFrame / hopFrames));
+}
+
 struct EyePoint { float x, y; };
+
+const int maxOutlinePoints = 72;
+
+// Fill an outline. With a band only the part inside it, moved sideways
+void fillOutline(const Sint16* px, const Sint16* py, int n, SDL_Color color, const GlitchBand* band) {
+    if (!band) {
+        filledPolygonRGBA(getRenderer(), px, py, n, color.r, color.g, color.b, color.a);
+        return;
+    }
+
+    // Cut the outline where it crosses the band's edges
+    Sint16 cx[2 * maxOutlinePoints], cy[2 * maxOutlinePoints];
+    int m = 0;
+    for (int i = 0; i < n; ++i) {
+        const int j = (i + 1) % n;
+        const int from = std::clamp<int>(py[i], band->top, band->bottom), to = std::clamp<int>(py[j], band->top, band->bottom);
+        auto add = [&](int y) {
+            const float share = py[j] == py[i] ? 0.0f : (float)(y - py[i]) / (py[j] - py[i]);
+            cx[m] = static_cast<Sint16>(px[i] + share * (px[j] - px[i]) + band->jump);
+            cy[m++] = static_cast<Sint16>(y);
+        };
+        const bool outside = std::max(py[i], py[j]) < band->top || std::min(py[i], py[j]) > band->bottom;
+        if (outside) continue;
+        add(from);
+        if (to != from) add(to);
+    }
+    if (m > 2) filledPolygonRGBA(getRenderer(), cx, cy, m, color.r, color.g, color.b, color.a);
+}
+
+// Bar with round ends, bent up in the middle: the outline of a round pen drawn along a curve.
+// halfLength is that of the pen's path, curveHalf the half width over which the curve drops by bend
+void drawSmile(float x, float y, float halfLength, float curveHalf, float bend, float penRadius, SDL_Color color) {
+    const int columns = maxOutlinePoints / 2 - 1, steps = 24;
+    Sint16 px[maxOutlinePoints], py[maxOutlinePoints];
+    for (int k = 0; k <= columns; ++k) {
+        const float column = -(halfLength + penRadius) * std::cos(static_cast<float>(M_PI) * k / columns);  // closer together at the ends
+        float top = 1e6f, bottom = -1e6f;
+        for (int i = 0; i <= steps; ++i) {
+            const float penX = halfLength * (2.0f * i / steps - 1), dx = column - penX;
+            if (std::abs(dx) > penRadius + 0.01f) continue;
+            const float side = 0.95f * penX / curveHalf;  // part of an ellipse: round on top, steep at the ends
+            const float penY = bend * (0.5f - std::sqrt(1.0f - side * side)) / 0.69f;
+            const float reach = std::sqrt(std::max(0.0f, penRadius * penRadius - dx * dx));
+            top = std::min(top, penY - reach);
+            bottom = std::max(bottom, penY + reach);
+        }
+        px[k] = px[2 * columns + 1 - k] = static_cast<Sint16>(std::lround(x + column));
+        py[k] = static_cast<Sint16>(std::lround(y + top));
+        py[2 * columns + 1 - k] = static_cast<Sint16>(std::lround(y + bottom));
+    }
+    fillOutline(px, py, 2 * columns + 2, color, nullptr);
+}
+
+// A closed eye with its glow and rim. bent: 0 = straight bar, 1 = smile. size: 1 = blue eyes, less for the red ones
+void drawClosedEye(float x, float y, float halfWidth, float bent, float size, SDL_Color glow, SDL_Color fill, SDL_Color pupil) {
+    const float pen = closedEyeHeight * size / 2, path = halfWidth - pen, bend = closedEyeBend * size * bent;
+    for (int i = glowPadding - 1; i >= 0; --i) {
+        const float brightness = std::pow(1.0f - (float)i / glowPadding, 2.2f);
+        drawSmile(x, y, path, path, bend, pen + i, {static_cast<Uint8>(glow.r * brightness), static_cast<Uint8>(glow.g * brightness),
+                                                    static_cast<Uint8>(glow.b * brightness), glow.a});
+    }
+    drawSmile(x, y, path, path, bend, pen, fill);
+    // The rim begins as that of the flat box and evens out while the bar bends
+    const float even = std::clamp(bent, 0.0f, 1.0f), rim = closedEyeRim * size;
+    const float rimX = halfWidth * (1.0f - pupilWidthRatio) * (1 - even) + rim * even;
+    const float rimY = pen * (1.0f - pupilHeightRatio) * (1 - even) + rim * even;
+    drawSmile(x, y, halfWidth - rimX - (pen - rimY), path, bend, pen - rimY, pupil);
+}
 
 // Rounded box with a sloping top: like roundedBoxRGBA, with a top height for each side
 void drawSlopedBox(float x1, float yTopLeft, float yTopRight, float x2, float yBottom, float radius, SDL_Color color,
@@ -227,28 +332,7 @@ void drawSlopedBox(float x1, float yTopLeft, float yTopRight, float x2, float yB
             ++n;
         }
     }
-    if (!band) {
-        filledPolygonRGBA(getRenderer(), px, py, n, color.r, color.g, color.b, color.a);
-        return;
-    }
-
-    // Only the part inside the band, moved sideways: cut the outline where it crosses the band's edges
-    Sint16 cx[2 * 4 * (arcSteps + 1)], cy[2 * 4 * (arcSteps + 1)];
-    int m = 0;
-    for (int i = 0; i < n; ++i) {
-        const int j = (i + 1) % n;
-        const int from = std::clamp<int>(py[i], band->top, band->bottom), to = std::clamp<int>(py[j], band->top, band->bottom);
-        auto add = [&](int y) {
-            const float share = py[j] == py[i] ? 0.0f : (float)(y - py[i]) / (py[j] - py[i]);
-            cx[m] = static_cast<Sint16>(px[i] + share * (px[j] - px[i]) + band->jump);
-            cy[m++] = static_cast<Sint16>(y);
-        };
-        const bool outside = std::max(py[i], py[j]) < band->top || std::min(py[i], py[j]) > band->bottom;
-        if (outside) continue;
-        add(from);
-        if (to != from) add(to);
-    }
-    if (m > 2) filledPolygonRGBA(getRenderer(), cx, cy, m, color.r, color.g, color.b, color.a);
+    fillOutline(px, py, n, color, band);
 }
 
 // Move towards the chosen eyes and cut the screen into new bands. Empty while the blue eyes are on
@@ -257,6 +341,13 @@ const std::vector<GlitchBand>& updateGlitch() {
     static int holdFrames = 0;
     const float before = redLevel;
     redLevel = std::clamp(redLevel + (eyeMode == EyeMode::Red ? glitchPerFrame : -glitchPerFrame), 0.0f, 1.0f);
+
+    // The red eyes start without lids, and an emote does not go on in the other eyes
+    if (before < 1.0f && redLevel >= 1.0f) {
+        eyeShape = getEyeShape(EyeMode::Normal);
+        eyeShapeSpeed = EyeShape{0, 0, 0, 0, 0};
+    }
+    if (redLevel > 0.0f && redLevel < 1.0f) emoteFrame = emote.frames;
 
     if (redLevel <= 0.0f) bands.clear();
     else if (redLevel >= 1.0f) bands = {{0, SCREEN_HEIGHT - 1, 0, 1.0f, 1.0f, 1.0f}};  // steady red eyes
@@ -323,7 +414,7 @@ void updateAndDrawEyes() {
     };
     SDL_Point totalOffset = {
         gaze.x + eyeMotion.jitterOffset.x,
-        gaze.y + eyeMotion.jitterOffset.y
+        gaze.y + eyeMotion.jitterOffset.y + static_cast<int>(eyeShape.lower - getHop())
     };
 
     SDL_Point leftCenter  = {leftEyeBaseCenter.x + totalOffset.x, leftEyeBaseCenter.y + totalOffset.y};
@@ -345,8 +436,8 @@ void updateAndDrawEyes() {
 
     const std::vector<GlitchBand>& glitchBands = updateGlitch();
 
-    // The red eyes never blink
-    if (redLevel <= 0.0f && --blinkTimer <= 0 && !blinkingL && !blinkingR) {
+    // The red eyes never blink, and no eyes blink in the middle of an emote
+    if (redLevel <= 0.0f && emoteFrame >= emote.frames && --blinkTimer <= 0 && !blinkingL && !blinkingR) {
         blinkingL = blinkingR = true;
         blinkFrame = 0;
         blinkTimer = blinkTimerDist(rng) * 60;
@@ -367,13 +458,23 @@ void updateAndDrawEyes() {
             h = static_cast<int>(h * squish);
         }
 
+        // Closing for an emote: down to a bar first, then the bar bends
+        const float closed = eyeShape.closed;
+        const bool isBar = closed >= 0.5f, isRed = redLevel >= 1.0f;
+        if (isBar && glitchBands.empty()) {
+            drawClosedEye(center.x, center.y, w / 2.0f, closed * 2 - 1, 1.0f, glowColor, eyeFillColor, pupilColor);
+            return;
+        }
+        auto closeTo = [&](float height, float bar) { return height + (bar - height) * std::min(closed * 2, 1.0f); };
+        if (closed != 0) h = static_cast<int>(closeTo(h, closedEyeHeight));
+
         int x1 = center.x - w / 2;
         int y1 = center.y - h / 2;
         int x2 = center.x + w / 2;
         int y2 = center.y + h / 2;
 
         // Lids of the eye mode: the normal eye has none and is drawn as before
-        const bool hasLids = eyeShape.topLidOuter != 0 || eyeShape.topLidInner != 0 || eyeShape.bottomLid != 0;
+        const bool hasLids = eyeShape.topLidOuter != 0 || eyeShape.topLidInner != 0 || eyeShape.bottomLid != 0 || closed != 0;
         const float lidLeft  = h * (noseOnRight ? eyeShape.topLidOuter : eyeShape.topLidInner);
         const float lidRight = h * (noseOnRight ? eyeShape.topLidInner : eyeShape.topLidOuter);
         const float lidBottom = h * eyeShape.bottomLid;
@@ -381,15 +482,24 @@ void updateAndDrawEyes() {
         // On the way to the red eyes, or there: every band has its own mix of both
         if (!glitchBands.empty()) {
             const SDL_Point base = noseOnRight ? leftEyeBaseCenter : rightEyeBaseCenter;
-            const SDL_Point look = {eyeMotion.gazeOffset.x + eyeMotion.jitterOffset.x, eyeMotion.gazeOffset.y + eyeMotion.jitterOffset.y};
+            // Once they are there, the red eyes play emotes too
+            const float redGaze = isRed ? eyeShape.gazeScale : 1.0f, redLower = isRed ? eyeShape.lower - getHop() : 0.0f;
+            const EyePoint look = {eyeMotion.gazeOffset.x * redGaze + eyeMotion.jitterOffset.x,
+                                   eyeMotion.gazeOffset.y * redGaze + eyeMotion.jitterOffset.y + redLower};
+            const float redHeight = isRed ? closeTo(redSize, closedEyeHeight * redSize / eyeBaseWidth) : redSize;
+            if (isRed && isBar) {
+                drawClosedEye(base.x + look.x * redEyeMovement, base.y + look.y * redEyeMovement, redSize / 2, closed * 2 - 1,
+                              redSize / eyeBaseWidth, redGlowColor, redFillColor, redPupilColor);
+                return;
+            }
             for (const GlitchBand& band : glitchBands) {
                 auto mix = [&](float blue, float red) { return blue + (red - blue) * band.shape; };
                 // Whole pixels, so that the red eyes are exactly square
                 const float x = std::round(mix(center.x, base.x + look.x * redEyeMovement));
                 const float y = std::round(mix(center.y, base.y + look.y * redEyeMovement));
-                const float halfW = std::round(mix(w, redSize) / 2), halfH = std::round(mix(h, redSize) / 2 * band.height);
+                const float halfW = std::round(mix(w, redSize) / 2), halfH = std::round(mix(h, redHeight) / 2 * band.height);
                 const float rounding = mix(r, redSize * redEyeRounding);
-                const float lids = band.height * (1.0f - band.shape);  // the red eyes have none
+                const float lids = isRed ? redHeight / std::max(h, 1) : band.height * (1.0f - band.shape);  // only an emote gives red eyes lids
 
                 // One rounded box, larger than the eye by growX and growY and moved by moveX and moveY
                 auto box = [&](float moveX, float moveY, float growX, float growY, float round, SDL_Color blue, SDL_Color red, float brightness) {
@@ -409,11 +519,11 @@ void updateAndDrawEyes() {
                     box(0, 0, i, i, rounding + i * 2, blueGlow, redGlow, std::pow(1.0f - (float)i / glowPadding, 2.2f));
                 box(0, 0, 0, 0, rounding, eyeFillColor, redFillColor, 1.0f);
 
-                const float open = 1.0f - ((eyeShape.topLidOuter + eyeShape.topLidInner) / 2 + eyeShape.bottomLid) * lids;
+                const float open = 1.0f - ((eyeShape.topLidOuter + eyeShape.topLidInner) / 2 + eyeShape.bottomLid) * (isRed ? 1.0f : lids);
                 const float rimX = std::round(halfW * (1.0f - pupilWidthRatio));
-                const float rimY = std::round(std::max(halfH * (1.0f - pupilHeightRatio) * open, rimX * band.height));
-                box(std::round(mix(gaze.x, eyeMotion.gazeOffset.x * redEyeMovement) * pupilGazeFollowRatio),
-                    std::round(mix(gaze.y, eyeMotion.gazeOffset.y * redEyeMovement) * pupilGazeFollowRatio),
+                const float rimY = std::round(std::max(halfH * (1.0f - pupilHeightRatio) * open, rimX * band.height * (isRed ? redHeight / redSize : 1.0f)));
+                box(std::round(mix(gaze.x, eyeMotion.gazeOffset.x * redGaze * redEyeMovement) * pupilGazeFollowRatio),
+                    std::round(mix(gaze.y, eyeMotion.gazeOffset.y * redGaze * redEyeMovement) * pupilGazeFollowRatio),
                     -rimX, -rimY, rounding * pupilWidthRatio, pupilColor, redPupilColor, 1.0f);
             }
             return;

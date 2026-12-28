@@ -31,6 +31,8 @@ std::mutex stateMutex;
 std::vector<ComboEvent> comboDefs = {
     {"X", {"Left"}, "X+Left"},
     {"X", {"Up"}, "X+Up"},
+    {"X", {"Right"}, "X+Right"},
+    {"X", {"Down"}, "X+Down"},
     {"Y", {"Up"}, "Y+Up"},
     {"Y", {"Down"}, "Y+Down"},
     {"Y", {"Left"}, "Y+Left"},
@@ -530,6 +532,10 @@ int main() {
                     redEyes = !redEyes;
                     std::cout << "[Eyes] " << (redEyes ? "Red\n" : "Blue\n");
                 }
+
+                // ── Emotes: X + Right, X + Down ──
+                if (ev.type == "combo" && ev.name == "X+Right") playEmote(Emote::Happy);
+                if (ev.type == "combo" && ev.name == "X+Down")  playEmote(Emote::Sad);
 
                 // ── Look lock toggle ──
                 if (ev.type == "click" && ev.name == "RB") {
