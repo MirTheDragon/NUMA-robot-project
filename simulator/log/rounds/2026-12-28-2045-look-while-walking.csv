@@ -1,0 +1,19 @@
+code,legs,test,height_cm,setting,value,speed_cm_s,slip_99_pct_cm_s,knee_99_pct,hip_vertical_99_pct,hip_horizontal_99_pct,kept
+50660be,3,"ahead, look none",27,look while walking (turn / tilt),10 / 0 deg,24.4,13,78,114,44,summary
+50660be,3,"ahead, look none",27,look while walking (turn / tilt),30 / 30 deg,24.4,13,78,114,44,summary
+50660be,3,"ahead, look side",27,look while walking (turn / tilt),10 / 0 deg,24.3,19.2,78,121,62,summary
+50660be,3,"ahead, look side",27,look while walking (turn / tilt),15 / 15 deg,24.2,25.5,77,134,64,summary
+50660be,3,"ahead, look side",27,look while walking (turn / tilt),20 / 20 deg,24.1,33.9,76,157,72,summary
+50660be,3,"ahead, look side",27,look while walking (turn / tilt),30 / 30 deg,23.5,49.4,75,242,121,summary
+50660be,3,"ahead, look up",27,look while walking (turn / tilt),10 / 0 deg,24.0,13.5,76,129,43,summary
+50660be,3,"ahead, look up",27,look while walking (turn / tilt),15 / 15 deg,24.4,15.7,84,126,41,summary
+50660be,3,"ahead, look up",27,look while walking (turn / tilt),20 / 20 deg,24.2,17.9,84,282,40,summary
+50660be,3,"ahead, look up",27,look while walking (turn / tilt),30 / 30 deg,20.4,31.8,72,213,35,summary
+50660be,3,"ahead, look down",27,look while walking (turn / tilt),10 / 0 deg,24.4,15.2,77,119,44,summary
+50660be,3,"ahead, look down",27,look while walking (turn / tilt),15 / 15 deg,23.4,37.7,72,214,29,summary
+50660be,3,"ahead, look down",27,look while walking (turn / tilt),20 / 20 deg,22.4,42.7,83,260,46,summary
+50660be,3,"ahead, look down",27,look while walking (turn / tilt),30 / 30 deg,18.9,41.4,88,333,65,summary
+50660be,3,"ahead, look 80% up and side",27,look while walking (turn / tilt),10 / 0 deg,23.9,20.6,74,124,53,summary
+50660be,3,"ahead, look 80% up and side",27,look while walking (turn / tilt),15 / 15 deg,24.3,18.1,95,126,58,summary
+50660be,3,"ahead, look 80% up and side",27,look while walking (turn / tilt),20 / 20 deg,23.9,26.2,98,216,77,summary
+50660be,3,"ahead, look 80% up and side",27,look while walking (turn / tilt),30 / 30 deg,13.3,28.9,58,201,61,summary
