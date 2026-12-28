@@ -274,6 +274,8 @@ static void op(const char* name, std::initializer_list<int> v) {
     frame += ']';
 }
 int SDL_Init(Uint32) { return 0; }
+int SDL_InitSubSystem(Uint32) { return 0; }
+void SDL_QuitSubSystem(Uint32) {}
 void SDL_Quit() {}
 const char* SDL_GetError() { return "simulated SDL"; }
 int SDL_GetCurrentDisplayMode(int, SDL_DisplayMode* d) { *d = {800, 480}; return 0; }
@@ -291,6 +293,8 @@ SDL_Joystick* SDL_JoystickOpen(int) { return nullptr; }
 SDL_Texture* SDL_CreateTextureFromSurface(SDL_Renderer*, SDL_Surface* s) { return new SDL_Texture{s->w, s->h, s->text, s->size, s->color}; }
 void SDL_FreeSurface(SDL_Surface* s) { delete s; }
 void SDL_DestroyTexture(SDL_Texture* t) { delete t; }
+int SDL_QueryTexture(SDL_Texture* t, Uint32*, int*, int* w, int* h) { if (w) *w = t->w; if (h) *h = t->h; return 0; }
+int SDL_SetTextureAlphaMod(SDL_Texture* t, Uint8 a) { t->alpha = a; return 0; }
 int SDL_SetRenderDrawColor(SDL_Renderer*, Uint8 r, Uint8 g, Uint8 b, Uint8 a) { drawColor = {r, g, b, a}; return 0; }
 int SDL_SetRenderDrawBlendMode(SDL_Renderer*, SDL_BlendMode m) { drawBlend = m != SDL_BLENDMODE_NONE; return 0; }
 int SDL_RenderClear(SDL_Renderer*) { frame.clear(); op("clear", {drawColor.r, drawColor.g, drawColor.b}); return 0; }
@@ -309,7 +313,7 @@ int SDL_RenderCopy(SDL_Renderer*, SDL_Texture* t, const SDL_Rect*, const SDL_Rec
     if (!frame.empty()) frame += ',';
     std::string esc;
     for (char c : t->text) { if (c == '\n') esc += "\\n"; else { if (c == '"' || c == '\\') esc += '\\'; esc += c; } }
-    frame += "[\"text\"," + std::to_string(r.x) + "," + std::to_string(r.y) + "," + std::to_string(t->size) + ",\"" + esc + "\"]";
+    frame += "[\"text\"," + std::to_string(r.x) + "," + std::to_string(r.y) + "," + std::to_string(t->size) + ",\"" + esc + "\"," + std::to_string(t->alpha) + "]";
     return 0;
 }
 int TTF_Init() { return 0; }

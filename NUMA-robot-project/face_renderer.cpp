@@ -1,10 +1,12 @@
 #include "face_renderer.hpp"
 #include <SDL2/SDL.h>
 #include <SDL2/SDL2_gfxPrimitives.h>
+#include <SDL2/SDL_ttf.h>
 #include <iostream>
 #include <random>
 #include <algorithm>
 #include <atomic>
+#include <string>
 #include <vector>
 #include <cmath>
 
@@ -90,6 +92,15 @@ EmotePlan getEmote(Emote emote) {
     }
 }
 
+// === Boot Screen ===
+// The eyes are closed under the instructions. When the robot starts the text fades and the eyes open slowly
+const int wakeFrames     = 90;    // time to open the eyes, 30 frames per second
+const int textFadeFrames = 24;    // the text is gone after this many of them
+const float sleepingBend = 0.25f; // closed eyes: 0 = straight bar, 1 = bent down as far as the happy eyes go up
+const int bootTextSize   = 28;
+const int bootTextTop    = 44;    // top of the first line
+const int bootLineHeight = 42;
+
 // === Red Eyes ===
 // Small red squares that look around and change size like the blue idle eyes, but never blink or squint
 const int redEyeSize = 110;          // width and height
@@ -133,6 +144,9 @@ static EmotePlan emote = getEmote(Emote::None);           // emote playing now
 static std::atomic<Emote> heldEmote{Emote::None};         // stays on, set from the walking thread
 static int emoteFrame = 0;                                // frames since it began. Over from emote.frames on
 static float redLevel = 0;                                // 0 = blue eyes, 1 = red eyes, glitching in between
+static bool asleep = false;                               // boot screen: eyes closed
+static int wakeFrame = wakeFrames;                        // frames since the eyes began to open. Awake from wakeFrames on
+static std::vector<SDL_Texture*> bootText;                // one picture per line
 static SDL_Window* window = nullptr;
 static SDL_Renderer* renderer = nullptr;
 
@@ -178,7 +192,13 @@ bool initGraphics() {
     return renderer != nullptr;
 }
 
+void clearBootText() {
+    for (SDL_Texture* line : bootText) SDL_DestroyTexture(line);
+    bootText.clear();
+}
+
 void shutdownGraphics() {
+    clearBootText();
     if (renderer) SDL_DestroyRenderer(renderer);
     if (window) SDL_DestroyWindow(window);
 
@@ -202,8 +222,73 @@ void holdEmote(Emote chosen) {
     heldEmote = chosen;
 }
 
+bool closeEyes(const std::vector<std::string>& lines) {
+    if (TTF_Init() != 0) {
+        std::cerr << "TTF_Init failed: " << TTF_GetError() << "\n";
+        return false;
+    }
+    TTF_Font* font = TTF_OpenFont("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", bootTextSize);
+    if (!font) {
+        std::cerr << "Failed to open font: " << TTF_GetError() << "\n";
+        TTF_Quit();
+        return false;
+    }
+    clearBootText();
+    for (const std::string& line : lines) {
+        SDL_Surface* surface = TTF_RenderText_Blended(font, line.c_str(), {255, 255, 255, 255});
+        if (!surface) continue;
+        if (SDL_Texture* texture = SDL_CreateTextureFromSurface(renderer, surface)) bootText.push_back(texture);
+        SDL_FreeSurface(surface);
+    }
+    TTF_CloseFont(font);
+    TTF_Quit();
+    asleep = true;
+    return true;
+}
+
+void openEyes() {
+    if (!asleep) return;
+    asleep = false;
+    wakeFrame = 0;
+}
+
+// Eyes closed, or still opening: no looking around and no blinking yet
+bool isDozing() {
+    return asleep || wakeFrame < wakeFrames;
+}
+
+// Boot screen: closed eyes hang down like those of a sleeper. They straighten to a bar first and then open
+void updateWaking() {
+    if (!asleep) ++wakeFrame;
+    const float t = asleep ? 0.0f : (float)wakeFrame / wakeFrames;
+    eyeShape.closed = (0.5f + sleepingBend / 2) * (1.0f - t * t * (3 - 2 * t));  // starts and ends gently
+}
+
+// The instructions above the closed eyes. They fade once the eyes begin to open
+void drawBootText() {
+    if (bootText.empty()) return;
+    const float visible = asleep ? 1.0f : 1.0f - (float)wakeFrame / textFadeFrames;
+    if (visible <= 0.0f) {
+        clearBootText();
+        return;
+    }
+    int y = bootTextTop;
+    for (SDL_Texture* line : bootText) {
+        SDL_Rect place{0, y, 0, 0};
+        SDL_QueryTexture(line, nullptr, nullptr, &place.w, &place.h);
+        place.x = (SCREEN_WIDTH - place.w) / 2;
+        SDL_SetTextureAlphaMod(line, static_cast<Uint8>(255 * visible));
+        SDL_RenderCopy(getRenderer(), line, nullptr, &place);
+        y += bootLineHeight;
+    }
+}
+
 // Move the shape on screen a step towards the shape of the emote, or else of the chosen mode
 void updateEyeShape() {
+    if (isDozing()) {
+        updateWaking();
+        return;
+    }
     if (emoteFrame < emote.frames) ++emoteFrame;
     if (eyeMode == EyeMode::Red && redLevel < 1.0f) return;  // keep the shape the blue eyes had
     const EyeShape target = emoteFrame < emote.frames ? emote.shape
@@ -272,8 +357,13 @@ void drawSmile(float x, float y, float halfLength, float curveHalf, float bend, 
         for (int i = 0; i <= steps; ++i) {
             const float penX = halfLength * (2.0f * i / steps - 1), dx = column - penX;
             if (std::abs(dx) > penRadius + 0.01f) continue;
-            const float side = 0.95f * penX / curveHalf;  // part of an ellipse: round on top, steep at the ends
-            const float penY = bend * (0.5f - std::sqrt(1.0f - side * side)) / 0.69f;
+            float penY;
+            if (bend < 0) {
+                penY = bend * (penX * penX / (curveHalf * curveHalf) - 0.5f);  // sleeping: an even, shallow curve
+            } else {
+                const float side = 0.95f * penX / curveHalf;  // part of an ellipse: round on top, steep at the ends
+                penY = bend * (0.5f - std::sqrt(1.0f - side * side)) / 0.69f;
+            }
             const float reach = std::sqrt(std::max(0.0f, penRadius * penRadius - dx * dx));
             top = std::min(top, penY - reach);
             bottom = std::max(bottom, penY + reach);
@@ -285,7 +375,7 @@ void drawSmile(float x, float y, float halfLength, float curveHalf, float bend, 
     fillOutline(px, py, 2 * columns + 2, color, nullptr);
 }
 
-// A closed eye with its glow and rim. bent: 0 = straight bar, 1 = smile. size: 1 = blue eyes, less for the red ones
+// A closed eye with its glow and rim. bent: 0 = straight bar, 1 = smile, -1 = hanging down, asleep. size: 1 = blue eyes, less for the red ones
 void drawClosedEye(float x, float y, float halfWidth, float bent, float size, SDL_Color glow, SDL_Color fill, SDL_Color pupil) {
     const float pen = closedEyeHeight * size / 2, path = halfWidth - pen, bend = closedEyeBend * size * bent;
     for (int i = glowPadding - 1; i >= 0; --i) {
@@ -295,7 +385,7 @@ void drawClosedEye(float x, float y, float halfWidth, float bent, float size, SD
     }
     drawSmile(x, y, path, path, bend, pen, fill);
     // The rim begins as that of the flat box and evens out while the bar bends
-    const float even = std::clamp(bent, 0.0f, 1.0f), rim = closedEyeRim * size;
+    const float even = std::clamp(bent < 0 ? -bent / sleepingBend : bent, 0.0f, 1.0f), rim = closedEyeRim * size;
     const float rimX = halfWidth * (1.0f - pupilWidthRatio) * (1 - even) + rim * even;
     const float rimY = pen * (1.0f - pupilHeightRatio) * (1 - even) + rim * even;
     drawSmile(x, y, halfWidth - rimX - (pen - rimY), path, bend, pen - rimY, pupil);
@@ -380,6 +470,7 @@ const std::vector<GlitchBand>& updateGlitch() {
 }
 
 void updateAndDrawEyes() {
+    const bool dozing = isDozing();
     updateEyeShape();
     eyeMotion.dilationFactor = std::clamp(eyeMotion.dilationFactor, minDilation, 1.0f);
     int eyeW = static_cast<int>(eyeBaseWidth * eyeShape.widthScale * eyeMotion.dilationFactor);
@@ -389,7 +480,7 @@ void updateAndDrawEyes() {
 
     SDL_Point maxOffset = { maxGazeOffsetX, maxGazeOffsetY };
 
-    if (--eyeMotion.gazeWaitTimer <= 0 && eyeMotion.transitionFrame == 0) {
+    if (!dozing && --eyeMotion.gazeWaitTimer <= 0 && eyeMotion.transitionFrame == 0) {
         eyeMotion.gazeTarget = (centerChance(rng) == 0) ? SDL_Point{0, 0}
             : SDL_Point{ randRange(-maxOffset.x, maxOffset.x), randRange(-maxOffset.y, maxOffset.y) };
         eyeMotion.dilationFactor = getRandomDilation();
@@ -397,7 +488,7 @@ void updateAndDrawEyes() {
         eyeMotion.gazeWaitTimer = gazeWaitDist(rng);
     }
 
-    if (--eyeMotion.jitterTimer <= 0) {
+    if (!dozing && --eyeMotion.jitterTimer <= 0) {
         eyeMotion.jitterOffset = {
             randRange(-jitterMaxOffset, jitterMaxOffset),
             randRange(-jitterMaxOffset, jitterMaxOffset)
@@ -444,7 +535,7 @@ void updateAndDrawEyes() {
     const std::vector<GlitchBand>& glitchBands = updateGlitch();
 
     // The red eyes never blink, and no eyes blink in the middle of an emote
-    if (redLevel <= 0.0f && emoteFrame >= emote.frames && heldEmote == Emote::None && --blinkTimer <= 0 && !blinkingL && !blinkingR) {
+    if (!dozing && redLevel <= 0.0f && emoteFrame >= emote.frames && heldEmote == Emote::None && --blinkTimer <= 0 && !blinkingL && !blinkingR) {
         blinkingL = blinkingR = true;
         blinkFrame = 0;
         blinkTimer = blinkTimerDist(rng) * 60;
@@ -469,7 +560,8 @@ void updateAndDrawEyes() {
         const float closed = eyeShape.closed;
         const bool isBar = closed >= 0.5f, isRed = redLevel >= 1.0f;
         if (isBar && glitchBands.empty()) {
-            drawClosedEye(center.x, center.y, w / 2.0f, closed * 2 - 1, 1.0f, glowColor, eyeFillColor, pupilColor);
+            const float bent = dozing ? 1 - closed * 2 : closed * 2 - 1;
+            drawClosedEye(center.x, center.y, w / 2.0f, bent, 1.0f, glowColor, eyeFillColor, pupilColor);
             return;
         }
         auto closeTo = [&](float height, float bar) { return height + (bar - height) * std::min(closed * 2, 1.0f); };
@@ -580,5 +672,6 @@ void updateAndDrawEyes() {
 
     drawEye(leftCenter, blinkingL, true);
     drawEye(rightCenter, blinkingR, false);
+    drawBootText();
     SDL_RenderPresent(getRenderer());
 }

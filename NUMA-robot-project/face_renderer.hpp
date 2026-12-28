@@ -1,6 +1,7 @@
 #pragma once
 #include <SDL2/SDL.h>
-#include <SDL2/SDL_ttf.h>
+#include <string>
+#include <vector>
 
 // Initializes SDL window and renderer
 bool initGraphics();
@@ -21,8 +22,16 @@ void playEmote(Emote emote);
 // Keep an emote on until it is changed to None. playEmote goes before it.
 void holdEmote(Emote emote);
 
+// Boot screen: close the eyes and show these lines of text above them. Returns false without a font.
+bool closeEyes(const std::vector<std::string>& lines);
+
+// The text fades and the eyes open slowly to the idle animation. Nothing happens if they are open.
+void openEyes();
+
 // Call this every frame to update and render the robot face (eyes)
 void updateAndDrawEyes();
+
+// Shows the boot screen and waits for a choice. Call initGraphics() first. Returns true to boot
 bool showBootPrompt(SDL_Joystick*& joystick);
 
 // Gives access to the SDL renderer if needed

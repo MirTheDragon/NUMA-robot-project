@@ -9,7 +9,7 @@ struct SDL_Color { Uint8 r, g, b, a; };
 struct SDL_DisplayMode { int w, h; };
 struct SDL_Window; struct SDL_Renderer; struct SDL_Joystick;
 struct SDL_Surface { int w, h; std::string text; int size; SDL_Color color; };
-struct SDL_Texture { int w, h; std::string text; int size; SDL_Color color; };
+struct SDL_Texture { int w, h; std::string text; int size; SDL_Color color; Uint8 alpha = 255; };
 struct SDL_Event {
     Uint32 type;
     struct { struct { int sym; } keysym; } key;
@@ -24,7 +24,7 @@ enum { SDL_QUIT = 0x100, SDL_KEYDOWN = 0x300, SDL_KEYUP = 0x301, SDL_JOYBUTTONDO
 enum { SDLK_ESCAPE = 27, SDLK_a = 'a', SDLK_b = 'b', SDLK_x = 'x', SDLK_y = 'y' };
 enum SDL_BlendMode { SDL_BLENDMODE_NONE = 0, SDL_BLENDMODE_BLEND = 1 };
 
-int SDL_Init(Uint32); void SDL_Quit(); const char* SDL_GetError();
+int SDL_Init(Uint32); int SDL_InitSubSystem(Uint32); void SDL_QuitSubSystem(Uint32); void SDL_Quit(); const char* SDL_GetError();
 int SDL_GetCurrentDisplayMode(int, SDL_DisplayMode*);
 SDL_Window* SDL_CreateWindow(const char*, int, int, int, int, Uint32);
 int SDL_SetWindowFullscreen(SDL_Window*, Uint32);
@@ -34,6 +34,7 @@ int SDL_ShowCursor(int); int SDL_PollEvent(SDL_Event*); void SDL_Delay(Uint32); 
 int SDL_NumJoysticks(); SDL_Joystick* SDL_JoystickOpen(int);
 SDL_Texture* SDL_CreateTextureFromSurface(SDL_Renderer*, SDL_Surface*);
 void SDL_FreeSurface(SDL_Surface*); void SDL_DestroyTexture(SDL_Texture*);
+int SDL_QueryTexture(SDL_Texture*, Uint32* format, int* access, int* w, int* h); int SDL_SetTextureAlphaMod(SDL_Texture*, Uint8);
 int SDL_SetRenderDrawColor(SDL_Renderer*, Uint8, Uint8, Uint8, Uint8);
 int SDL_SetRenderDrawBlendMode(SDL_Renderer*, SDL_BlendMode);
 int SDL_RenderClear(SDL_Renderer*); void SDL_RenderPresent(SDL_Renderer*);

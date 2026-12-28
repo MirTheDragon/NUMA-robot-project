@@ -5,7 +5,6 @@
 #include <vector>
 #include <string>
 #include <SDL2/SDL.h>
-#include <SDL2/SDL_ttf.h>
 #include <iostream>
 #include <chrono>
 #include <thread>
@@ -64,60 +63,16 @@ uint64_t mainLoopDurationUs = 0;
 uint64_t pathPlannerDurationUs = 0;
 
 bool showBootPrompt(SDL_Joystick*& joystick) {
-    // — 1) Init SDL video, joystick, and TTF —
-    if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_JOYSTICK) != 0) {
-        std::cerr << "SDL_Init failed: " << SDL_GetError() << "\n";
-        return false;
-    }
-    if (TTF_Init() != 0) {
-        std::cerr << "TTF_Init failed: " << TTF_GetError() << "\n";
-        SDL_Quit();
+    // — 1) Joystick for raw events. The window is the one the face uses —
+    if (SDL_InitSubSystem(SDL_INIT_JOYSTICK) != 0) {
+        std::cerr << "SDL joystick init failed: " << SDL_GetError() << "\n";
         return false;
     }
 
-    // — 2) Create fullscreen window & renderer —
-    SDL_DisplayMode dm;
-    SDL_GetCurrentDisplayMode(0, &dm);
-    SDL_Window*   window   = SDL_CreateWindow(
-        "NUMA Boot",
-        SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED,
-        dm.w, dm.h,
-        SDL_WINDOW_FULLSCREEN_DESKTOP
-    );
-    SDL_Renderer* renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED);
-    if (!window || !renderer) {
-        std::cerr << "Failed to create window/renderer: " << SDL_GetError() << "\n";
-        TTF_Quit();
-        SDL_Quit();
-        return false;
-    }
-    SDL_ShowCursor(SDL_DISABLE);
+    // — 2) Eyes closed, instructions above them —
+    if (!closeEyes({"Press A to boot NUMA hexapod", "Press B to exit"})) return false;
 
-    // — 3) Load font scaled to screen height (~5%) —
-    int fontSize = dm.h / 20;
-    TTF_Font* font = TTF_OpenFont(
-        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
-        fontSize
-    );
-    if (!font) {
-        std::cerr << "Failed to open font: " << TTF_GetError() << "\n";
-        SDL_DestroyRenderer(renderer);
-        SDL_DestroyWindow(window);
-        TTF_Quit();
-        SDL_Quit();
-        return false;
-    }
-
-    // — 4) Prepare prompt texture —
-    const char* msg = "Press A to boot NUMA hexapod\nPress B to exit";
-    SDL_Color white = {255,255,255,255};
-    int wrapWidth = dm.w * 8 / 10;
-    SDL_Surface* surf = TTF_RenderText_Blended_Wrapped(font, msg, white, wrapWidth);
-    SDL_Texture* textTex = SDL_CreateTextureFromSurface(renderer, surf);
-    int texW = surf->w, texH = surf->h;
-    SDL_FreeSurface(surf);
-
-    // — 5) Setup gamepad combo definitions & state —
+    // — 3) Setup gamepad combo definitions & state —
     std::vector<ComboEvent> comboDefs = {
         {"X", {"Left"},  "X+Left"},
         {"Y", {"Up"},    "Y+Up"},
@@ -127,22 +82,22 @@ bool showBootPrompt(SDL_Joystick*& joystick) {
     };
     bool padReady = false;
 
-    // — 6) Main prompt loop —
+    // — 4) Main prompt loop —
     bool boot = false, done = false;
     while (!done) {
-        // 6a) Attempt to initialize your GamepadController
+        // 4a) Attempt to initialize your GamepadController
         if (!padReady) {
             if (pad.initialize(comboDefs)) {
                 padReady = true;
                 std::cout << "Gamepad connected!\n";
             }
         }
-        // 6b) Open SDL joystick for raw events (optional)
+        // 4b) Open SDL joystick for raw events (optional)
         if (padReady && SDL_NumJoysticks() > 0 && !joystick) {
             joystick = SDL_JoystickOpen(0);
         }
 
-        // 6c) Poll SDL events
+        // 4c) Poll SDL events
         SDL_Event e;
         while (SDL_PollEvent(&e)) {
             if (e.type == SDL_QUIT) {
@@ -168,7 +123,7 @@ bool showBootPrompt(SDL_Joystick*& joystick) {
             }
         }
 
-        // 6d) Poll your GamepadController for combo events
+        // 4d) Poll your GamepadController for combo events
         pad.update(sharedState);
         auto evs = pad.pollEvents();
         for (auto& ev : evs) {
@@ -180,27 +135,15 @@ bool showBootPrompt(SDL_Joystick*& joystick) {
             }
         }
 
-        // 6e) Draw the black background + centered prompt
-        SDL_SetRenderDrawColor(renderer, 0,0,0,255);
-        SDL_RenderClear(renderer);
-        SDL_Rect dst;
-        dst.w = texW;
-        dst.h = texH;
-        dst.x = (dm.w - texW) / 2;
-        dst.y = (dm.h - texH) / 2;
-        SDL_RenderCopy(renderer, textTex, nullptr, &dst);
-        SDL_RenderPresent(renderer);
+        // 4e) Draw the closed eyes and the prompt
+        updateAndDrawEyes();
 
         SDL_Delay(50);
     }
 
-    // — 7) Cleanup —
-    SDL_DestroyTexture(textTex);
-    TTF_CloseFont(font);
-    SDL_DestroyRenderer(renderer);
-    SDL_DestroyWindow(window);
-    TTF_Quit();
-    SDL_Quit();
+    // — 5) Cleanup. The window stays open for the face, so the screen never goes black in between —
+    joystick = nullptr;
+    SDL_QuitSubSystem(SDL_INIT_JOYSTICK);
 
     return boot;
 }
@@ -412,16 +355,19 @@ int main() {
         std::cout << "Gamepad initialized successfully.\n";
     }
 
+    if (!initGraphics()) return 1;
+
     SDL_Joystick* joystick = nullptr;
     bool boot = showBootPrompt(joystick);
 
 
     if (!boot) {
         std::cout << "User exited before boot.\n";
+        shutdownGraphics();
         return 0;
     }
     // At this point you have a window‐based prompt, user pressed A,
-    // and SDL is still initialized for video/joystick.
+    // and the window stays open with the eyes still closed.
     
     {   // 1) Drain raw SDL events
         SDL_Event e;
@@ -443,8 +389,6 @@ int main() {
         }
     }
     
-    if (!initGraphics()) return 1;
-
     // The last number is the top speed as a fraction of the robot's top speed: 1, 1/2 and 1/5
     static WalkCycle walkCycle3Set({ {0, 2, 4}, {1, 3, 5} }, 2.0f, 1.0f, 1.0f, 1.0f);
     static WalkCycle walkCycle2Set({ {0, 3}, {1, 4}, {2, 5} }, 3.f, 1.0f, 0.5f, 0.5f);
@@ -468,6 +412,7 @@ int main() {
     currentWalkCycleIndex = 0;
 
     SDL_Event e;
+    openEyes();  // the face wakes up while the body rises
 
     std::thread padThread(gamepadPollingThread);
     std::thread ikWorkerThread(ikThread, std::ref(robot));

@@ -36,7 +36,7 @@ export function paintFace(fx, cmds) {
   for (const [op, ...v] of cmds) {
     if (op === 'clear') { fx.fillStyle = `rgb(${v})`; fx.fillRect(0, 0, 800, 480); continue; }
     if (op === 'text') {
-      const [x, y, size, text] = v; fx.fillStyle = '#fff'; fx.font = `${size}px "DejaVu Sans",Verdana,sans-serif`; fx.textBaseline = 'top';
+      const [x, y, size, text, a = 255] = v; fx.fillStyle = `rgba(255,255,255,${a / 255})`; fx.font = `${size}px "DejaVu Sans",Verdana,sans-serif`; fx.textBaseline = 'top';
       text.split('\n').forEach((t, i) => fx.fillText(t, x, y + i * size * 1.2)); continue;
     }
     if (op === 'poly') {
