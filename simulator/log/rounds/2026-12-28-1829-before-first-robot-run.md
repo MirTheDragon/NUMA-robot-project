@@ -1,6 +1,6 @@
 # Check before the first run on the real robot
 
-**Code:** 5f69844 (same robot code as dc3ed76), against 6355fe1. "tweaks" is a trial with small safety changes, not in this repository.
+**Code:** 5f69844 (same robot code as dc3ed76), against 6355fe1. "tweaks" are small safety changes, pushed after this round as fddcad8.
 
 **Question:** Mir: "Its time for a test run. Do a full viability evaluation". Is the code ready for the robot, and what should change first?
 
@@ -25,7 +25,7 @@ Vertical hip, highest without the top 0.1%: 137 / 154 / 171% in the original, 12
 
 ## Decision
 
-Walking can be tried on the robot, the sprint not in the first session (Claude's advice). Tweaks shown to Mir, no answer yet.
+Walking can be tried on the robot, the sprint not in the first session (Claude's advice). Mir approved the tweaks, pushed as fddcad8.
 
 ## Missing
 
