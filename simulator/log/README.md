@@ -100,6 +100,7 @@ Every test round of the walking code: what was asked, how it was tested, what ca
 | 37db630 | Happy and sad emotes on X + Right and X + Down. The walk is the same as fddcad8 |
 | 2d32a90 | Servo boards recover by themselves, legs stay within reach, no leg hangs in the air |
 | 8d7e1f0 | Sprint slowed to 40 cm/s at 18.2 cm height |
+| 020eb82 | 5 cm height steps up to 45 cm, double tap up to 25 cm, 5 cm foot lift, no slip at 15.2 cm |
 
 "Trial" and "patch" mean code that was only tried out and is not in this repository, so it cannot be looked up.
 From 28 December 01:11 UTC on, a column `part` says which section of a walk a row covers. "whole walk" is the total.
@@ -115,6 +116,7 @@ Only with the same test, height and model. The model of the robot changed along 
 | 27 Dec, 23:26 | Vertical hip counted as 60 kg·cm, was 70. The CSV files use 60 wherever scores were saved |
 | 28 Dec, 00:01 | Spring in the vertical hip, landing hits and dragging feet |
 | 28 Dec, 00:50 | Servos get slower under load, 1 ms steps |
+| 28 Dec 20:24 | [Height buttons, higher steps, and the slip at 15.2 cm](rounds/2026-12-28-2024-height-buttons-and-foot-lift.md) | 5 cm per tap, double tap to 25 cm, 5 cm foot lift, slip fixed. Pushed as 020eb82 |
 
 100% load is half of a servo's stall torque. `_load_pct` and `_99_pct` leave out the highest 1% of the time, `_peak_pct` does not.
 All figures come from the simulator. **Nothing here was measured on the real robot.**
