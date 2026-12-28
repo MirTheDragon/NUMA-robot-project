@@ -279,14 +279,11 @@ float RobotController::worstDegreesPastTravel() const {
 }
 
 void RobotController::keepPoseWithinReach(const RobotBody& before) {
-    if (Body.headingDeg == before.headingDeg && Body.tiltPolarDeg == before.tiltPolarDeg
-        && Body.tiltAzimuthDeg == before.tiltAzimuthDeg && Body.position.z == before.position.z) return;
-
     float worst = worstDegreesPastTravel();
     if (worst <= kPoseToleranceDeg) return;
 
-    // A foot is out of reach. Moves that bring it closer are fine, the others wait: first the tilt,
-    // then the turn, then the height
+    // A foot is out of reach. Moves of the body that bring it closer are fine, the others wait: first
+    // the tilt, then the turn, then the height
     const RobotBody moved = Body;
     Body.headingDeg = before.headingDeg;
     Body.tiltPolarDeg = before.tiltPolarDeg;
@@ -306,6 +303,15 @@ void RobotController::keepPoseWithinReach(const RobotBody& before) {
     if (worstDegreesPastTravel() > worst) {
         Body.tiltPolarDeg = before.tiltPolarDeg;
         Body.tiltAzimuthDeg = before.tiltAzimuthDeg;
+    }
+
+    // Still out of reach because the feet moved on: straighten the body a little, wherever that helps
+    for (float* angle : {&Body.headingDeg, &Body.tiltPolarDeg}) {
+        worst = worstDegreesPastTravel();
+        if (worst <= kPoseToleranceDeg) return;
+        const float looking = *angle;
+        *angle -= std::clamp(looking, -kStraightenDeg, kStraightenDeg);
+        if (worstDegreesPastTravel() >= worst) *angle = looking;
     }
 }
 

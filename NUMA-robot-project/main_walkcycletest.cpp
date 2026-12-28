@@ -238,22 +238,19 @@ void gamepadPollingThread() {
 constexpr float kFaceTiltDeg        = 30.0f;
 constexpr float kFaceTiltServoScale = 120.0f / 180.0f;
 
-// Degrees the body turns and tilts along with a look at full stick. Less while walking, because
-// tilting puts the weight on a few legs. The head always looks all the way.
-constexpr float kBodyTwistStandingDeg = 30.0f;
-constexpr float kBodyTiltStandingDeg  = 30.0f;
-constexpr float kBodyTwistWalkingDeg  = 10.0f;
-constexpr float kBodyTiltWalkingDeg   = 0.0f;
+// Degrees the body turns and tilts along with a look at full stick, standing and walking alike.
+// Where the legs cannot reach that far, the steps get shorter and the body stops at their limit.
+constexpr float kBodyTwistDeg = 30.0f;
+constexpr float kBodyTiltDeg  = 30.0f;
 
 // Point the body along with the look stick. The body eases to the new pose at its own limited speed
 // (maxHeadingVelocityDegPerSec and maxTiltVelocityDegPerSec), so starting or stopping gives no jolt.
 // In a sprint only the head turns: the legs need all their reach for the steps.
-void updateBodyLook(RobotController& robot, const Joystick& lookJoy, bool walking, bool sprinting) {
-    const float maxTwist = sprinting ? 0.0f : walking ? kBodyTwistWalkingDeg : kBodyTwistStandingDeg;
-    const float maxTilt  = walking ? kBodyTiltWalkingDeg  : kBodyTiltStandingDeg;
-    robot.Body.targetHeadingDeg = -lookJoy.x_raw * maxTwist;
+void updateBodyLook(RobotController& robot, const Joystick& lookJoy, bool sprinting) {
+    const float share = sprinting ? 0.0f : 1.0f;
+    robot.Body.targetHeadingDeg = -lookJoy.x_raw * kBodyTwistDeg * share;
     robot.Body.targetTiltAzimuthDeg = 90.0f;
-    robot.Body.targetTiltPolarDeg   = -lookJoy.y_raw * maxTilt;
+    robot.Body.targetTiltPolarDeg   = -lookJoy.y_raw * kBodyTiltDeg * share;
 }
 
 // Two taps on the height buttons within this are a double tap
@@ -341,9 +338,9 @@ void ikThread(RobotController& robot) {
         // A trigger that does not rest exactly at zero must not start a turn
         if (std::abs(turnInput) < 0.05f) turnInput = 0.0f;
 
-        // Body orientation: joins in with the look, less while the robot walks or turns
+        // Body orientation: joins in with the look, except in a sprint
         const bool walking = joystickCopy.length() > 0.01f || std::abs(turnInput) > 0.01f;
-        updateBodyLook(robot, lookJoy, walking, walking && pathPlanner->sprintRequested);
+        updateBodyLook(robot, lookJoy, walking && pathPlanner->sprintRequested);
 
         // Time PathPlanner update + IK update combined
         auto pathStart = std::chrono::steady_clock::now();

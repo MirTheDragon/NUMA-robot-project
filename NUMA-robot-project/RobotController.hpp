@@ -79,6 +79,7 @@ private:
 
     // Servo degrees past the end of travel that a turn or tilt of the body may ask for
     static constexpr float kPoseToleranceDeg = 2.0f;
+    static constexpr float kStraightenDeg = 0.5f;  // per update, about 60 degrees per second
 
     static constexpr int kRetryBoardEveryUpdates = 125;  // 1 s
     std::array<int, kNumControllers> updatesWithoutBoard_{};
