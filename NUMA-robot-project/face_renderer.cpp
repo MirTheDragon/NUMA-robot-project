@@ -63,7 +63,7 @@ const float eyeSpringDamping = 0.42f;  // higher = less bounce
 
 EyeShape getEyeShape(EyeMode mode) {
     switch (mode) {
-        case EyeMode::Sprint: return {0.27f, 0.42f, 0.20f, 1.08f, 0.35f};  // squint at high speed, focused ahead
+        case EyeMode::Sprint: return {0.32f, 0.38f, 0.20f, 1.08f, 0.35f};  // squint at high speed, focused ahead
         default:              return {0.0f, 0.0f, 0.0f, 1.0f, 1.0f};
     }
 }
