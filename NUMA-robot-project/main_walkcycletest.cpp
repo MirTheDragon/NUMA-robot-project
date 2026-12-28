@@ -52,6 +52,15 @@ const std::vector<std::pair<std::string, Dance>> danceButtons = {
     {"B+Right", Dance::TippyTaps}
 };
 
+// The same with a double tap on the arrow
+const std::vector<std::pair<std::string, Dance>> doubleTapDances = {
+    {"B+Up", Dance::CrabRave},
+    {"B+Left", Dance::Headbang}
+};
+
+// s a dance waits when its arrow could still become a double tap. Just longer than DOUBLE_TAP_MS
+constexpr float kDanceDoubleTapWait = 0.45f;
+
 std::atomic<bool> running(true);
 std::atomic<bool> redEyes(false);  // red eyes chosen on the gamepad
 
@@ -258,14 +267,6 @@ void ikThread(RobotController& robot) {
             } else {
                 lookJoy = sharedState.rightStick;
             }
-        }
-        // Moving the look stick ends a dance. The body looks along again once that is over
-        static Joystick danceLook;
-        if (!dancer.isPlaying()) {
-            danceLook = lookJoy;
-        } else {
-            if (std::hypot(lookJoy.x_raw - danceLook.x_raw, lookJoy.y_raw - danceLook.y_raw) > 0.1f) dancer.stop();
-            lookJoy = danceLook;
         }
 
         // Set face pan to ±70 servo degrees scaled by right stick X, about ±60° on the robot
@@ -492,14 +493,14 @@ int main() {
 
                 // ── Dances ──
                 if (ev.type == "combo") {
-                    for (const auto& [buttons, dance] : danceButtons) if (ev.name == buttons) dancer.play(dance);
+                    bool hasDouble = false;
+                    for (const auto& [buttons, dance] : doubleTapDances) hasDouble |= ev.name == buttons;
+                    for (const auto& [buttons, dance] : danceButtons) {
+                        if (ev.name == buttons) dancer.play(dance, hasDouble ? kDanceDoubleTapWait : 0.f);
+                    }
                 }
-
-                // A change of height or stance ends a dance. Press again for the change itself
-                if (ev.type == "combo" && ev.name.rfind("A+", 0) == 0 && dancer.isPlaying()) {
-                    dancer.stop();
-                    gamepadEventQueue.pop();
-                    continue;
+                if (ev.type == "double") {
+                    for (const auto& [buttons, dance] : doubleTapDances) if (ev.name == buttons) dancer.play(dance);
                 }
 
                 // Arrow key clicks handle stance opperations

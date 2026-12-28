@@ -108,7 +108,8 @@ void PathPlanner::update(const Vec2& stickDirection, float stickTurning, float d
     // Update step centers based on leg angle and robot heading (XY only)
     // float headingRad = robot_.Body.headingDeg * M_PI / 180.f;
     float headingRad = 0; // Added for stabilized heading, condition for updating heading
-    stepAreaPlacementDistance = std::clamp(stanceForHeight(robot_.Body.position.z) + stanceAdjustment, minStance, maxStance);
+    // Not during a dance: a step to a new stance would take a foot off the floor that the dance stands on
+    if (!robot_.dancing) stepAreaPlacementDistance = std::clamp(stanceForHeight(robot_.Body.position.z) + stanceAdjustment, minStance, maxStance);
     if (stepAreaPlacementDistance != stepAreaCentersDistance_) {  // only when the stance changed
         for (size_t i = 0; i < robot_.legCount_; ++i) {
             updateStepAreaCenter(i, headingRad);

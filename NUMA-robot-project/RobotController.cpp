@@ -290,10 +290,15 @@ void RobotController::addDancePose(const DancePose& dance) {
     }
 }
 
-bool RobotController::canReachDance(const DancePose& dance) {
+bool RobotController::canReachDance(const DancePose& dance, bool lookFinished) {
     const RobotBody standing = Body;
     const FaceState face = Face;
     const auto standingFeet = footTargetsWorld_;
+    if (lookFinished) {
+        Body.headingDeg = Body.targetHeadingDeg;
+        Body.tiltPolarDeg = Body.targetTiltPolarDeg;
+        Body.tiltAzimuthDeg = Body.targetTiltAzimuthDeg;
+    }
     addDancePose(dance);
     const bool reached = worstDegreesPastTravel() <= kPoseToleranceDeg;
     Body = standing;
