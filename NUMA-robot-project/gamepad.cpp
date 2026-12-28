@@ -191,7 +191,6 @@ void GamepadController::update(GamepadState &state) {
     state.leftStick = leftStick;
     state.rightStick = rightStick;
     state.triggers = triggers;
-    state.sprintHeld = buttonStates["B"];
 }
 
 

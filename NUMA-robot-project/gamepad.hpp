@@ -54,12 +54,10 @@ struct GamepadState {
     Joystick leftStick;
     Joystick rightStick;
     Triggers triggers;
-    bool sprintHeld = false;  // B is held down
 
     // ── LOCKING MEMBERS ──
     bool movementLocked      = false;
     bool lookLocked          = false;
-    bool sprintLocked        = false;  // sprint stays on without holding B
     Joystick lockedLeftStick;   // to store frozen movement
     Joystick lockedRightStick;  // to store frozen look
 };

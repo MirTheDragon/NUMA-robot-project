@@ -39,18 +39,18 @@ std::vector<ComboEvent> comboDefs = {
     {"Y", {"Down"}, "Y+Down"},
     {"Y", {"Left"}, "Y+Left"},
     {"Y", {"Right"}, "Y+Right"},
-    {"Plus", {"Up"}, "Plus+Up"},
-    {"Plus", {"Down"}, "Plus+Down"},
-    {"Plus", {"Left"}, "Plus+Left"},
-    {"Plus", {"Right"}, "Plus+Right"}
+    {"B", {"Up"}, "B+Up"},
+    {"B", {"Down"}, "B+Down"},
+    {"B", {"Left"}, "B+Left"},
+    {"B", {"Right"}, "B+Right"}
 };
 
-// Dances on the gamepad: hold Plus and tap an arrow
+// Dances on the gamepad: hold B (circle) and tap an arrow
 const std::vector<std::pair<std::string, Dance>> danceButtons = {
-    {"Plus+Up", Dance::Bop},
-    {"Plus+Down", Dance::Corkscrew},
-    {"Plus+Left", Dance::Wave},
-    {"Plus+Right", Dance::TippyTaps}
+    {"B+Up", Dance::Bop},
+    {"B+Down", Dance::Corkscrew},
+    {"B+Left", Dance::Wave},
+    {"B+Right", Dance::TippyTaps}
 };
 
 std::atomic<bool> running(true);
@@ -232,7 +232,6 @@ void gamepadPollingThread() {
             sharedState.leftStick  = padState.leftStick;
             sharedState.rightStick = padState.rightStick;
             sharedState.triggers   = padState.triggers;
-            sharedState.sprintHeld = padState.sprintHeld;
             if (wasConnected && !pad.isConnected()) {
                 sharedState = GamepadState{};  // let go of the locks too
                 dancer.stop();
@@ -354,7 +353,6 @@ void ikThread(RobotController& robot) {
             std::lock_guard<std::mutex> lk(stateMutex);
             lt = sharedState.triggers.left;  // assume 0…1
             rt = sharedState.triggers.right;  // assume 0…1
-            pathPlanner->sprintRequested = sharedState.sprintHeld || sharedState.sprintLocked;  // hold B to sprint, or double tap it
         }
         // differential: LT=1, RT=0 → +1 turn left; LT=0, RT=1 → -1 turn right
         float turnInput = lt - rt;
@@ -487,11 +485,10 @@ int main() {
             while (!gamepadEventQueue.empty()) {
                 const auto& ev = gamepadEventQueue.front();
 
-                // Stop on X Click: let go of the locked walk and sprint, and put the feet back to zero
+                // Stop on X Click: let go of the locked walk, and put the feet back to zero
                 if (ev.type == "click" && ev.name == "X"){
                     std::lock_guard<std::mutex> lk(stateMutex);
                     sharedState.movementLocked = false;
-                    sharedState.sprintLocked = false;
                     pathPlanner->requestReturnToZero(true);
                     dancer.stop();
                 }
@@ -596,13 +593,6 @@ int main() {
                     } else {
                         std::cout << "[Lock] Movement unlocked\n";
                     }
-                }
-
-                // ── Sprint toggle: double tap B ──
-                if (ev.type == "double" && ev.name == "B") {
-                    std::lock_guard<std::mutex> lk(stateMutex);
-                    sharedState.sprintLocked = !sharedState.sprintLocked;
-                    std::cout << "[Sprint] " << (sharedState.sprintLocked ? "Stays on\n" : "Only while B is held\n");
                 }
 
                 // ── Face change: X + Up. The arrow cancels the click of X, so this never stops the robot ──

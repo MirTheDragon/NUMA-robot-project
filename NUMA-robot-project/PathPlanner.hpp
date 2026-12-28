@@ -162,7 +162,7 @@ public:
     float reachToleranceDeg = 2.0f;
 
     // Sprint: 3 legs at a time on a fixed beat, with speed to spare for the servos. See updateSprint()
-    bool sprintRequested = false;       // held down on the gamepad
+    bool sprintRequested = false;       // no button sets this now, so the robot only walks
     float sprintSpeed = 44.0f;          // cm/s asked at full stick, ahead or back. Some is lost at every change of
                                         // legs: the simulated robot reaches 40, or 36 if its servos turn 30% slower
     float sprintSideSpeed = 40.0f;      // cm/s asked to the side, where the feet have less room. Diagonals in between
@@ -187,7 +187,7 @@ public:
     float sprintMiddleDistance = 33.5f; // cm to the side, middle feet
     float sprintCornerSide = 17.5f;     // cm to the side, corner feet
     float sprintCornerAhead = 26.0f;    // cm ahead or behind, corner feet
-    float sprintHeight = 18.2f;         // cm body height while the sprint button is held, unless it already stands
+    float sprintHeight = 18.2f;         // cm body height during a sprint, unless it already stands
                                         // taller. Taller, the hips turn less for the same step
     float sprintMinHeight = 15.0f;      // cm body height. In the crouch the belly drags over the floor
 
