@@ -1,0 +1,97 @@
+code,legs,test,height_cm,setting,value,part,knee_peak_pct,knee_p999_pct,knee_p99_pct,knee_mean_10_worst_parts_pct,parts_over_limit,hip_horizontal_p999_pct,hip_vertical_p999_pct,landing_hit_peak_Nm,landing_hit_p90_Nm,slip_cm_s,distance_cm,power_W,nearest_gap_cm,collisions,knee_peak_each_stop_pct,joint_jerk_p99_hipH_hipV_knee_1000deg_s3,kept
+12b816c + patch 12b816c,3,stops4,18.2,feet put back first after a stop,"nearest first, in use",whole walk,92,88,84,83,0,34,110,2.4,2.09,0.3,862,30,4,0,32 88 48 47 44 36 27 4 91 44 62 19 48 44 5 39 27 58,393/431/455,raw
+12b816c + patch 12b816c,3,stops1,21.2,feet put back first after a stop,"nearest first, in use",whole walk,102,102,96,96,1,35,110,2.5,1.93,0.3,844,29,4.2,0,28 23 63 27 32 14 102 41 74 40 31 43 23 98 28 44 14 32,275/308/349,raw
+12b816c + patch 12b816c,3,stops1,18.2,feet put back first after a stop,"nearest first, in use",whole walk,96,96,90,90,0,35,111,2.4,2.14,0.3,844,29,4,0,17 13 53 18 22 5 96 30 65 29 25 32 12 91 17 34 5 21,358/429/442,raw
+12b816c + patch 12b816c,3,stops2,24.2,feet put back first after a stop,"nearest first, in use",whole walk,125,125,94,93,1,41,109,2.3,1.94,0.5,867,29,5.76,0,41 48 56 68 45 18 97 19 29 40 94 40 34 85 125 72 60 81,273/271/329,raw
+12b816c + patch 12b816c,3,benchmark,18.2,feet put back first after a stop,"nearest first, in use",whole walk,101,101,100,41,1,42,152,3.1,2.31,0.6,713,37,4,0,,487/691/688,raw
+12b816c + patch 12b816c,3,sudden3,18.2,feet put back first after a stop,"nearest first, in use",whole walk,128,126,99,92,1,41,113,2.6,2.24,0.4,981,35,4,0,,485/504/548,raw
+12b816c + patch 2aa8b42,3,stops3,18.2,feet put back first after a stop,furthest first,whole walk,94,94,73,81,0,34,108,2.3,2.1,0.3,852,30,4,0,48 18 37 66 41 94 87 5 41 40 30 52 31 41 39 39 29 19,358/419/432,raw
+12b816c + patch 2aa8b42,3,stops2,15.2,feet put back first after a stop,furthest first,whole walk,102,73,59,71,1,34,110,2.8,2.38,5,848,31,2.66,0,18 23 24 30 26 10 50 11 18 25 67 31 20 48 33 55 26 59,685/970/474,raw
+12b816c + patch 2aa8b42,3,stops1,24.2,feet put back first after a stop,furthest first,whole walk,101,101,88,92,1,45,108,2.4,1.75,0.5,841,29,5.76,0,33 27 66 31 37 18 101 46 76 45 35 48 27 91 53 67 18 45,244/273/329,raw
+12b816c + patch 2aa8b42,3,sudden2,18.2,feet put back first after a stop,furthest first,whole walk,99,96,86,89,0,46,112,2.6,2.19,0.3,841,35,4,0,,483/498/539,raw
+12b816c + patch 2aa8b42,3,route,18.2,feet put back first after a stop,furthest first,whole walk,98,93,69,70,0,32,111,2.4,2.05,0.3,682,34,4,0,,443/419/451,raw
+12b816c + patch 12b816c,2,stops2,18.2,feet put back first after a stop,"nearest first, in use",whole walk,59,56,49,51,0,25,119,2,1.69,0.2,414,25,4,0,20 20 27 49 35 3 42 4 16 20 29 20 16 46 20 13 11 48,235/299/255,raw
+12b816c + patch 12b816c,2,stops2,21.2,feet put back first after a stop,"nearest first, in use",whole walk,60,57,53,55,0,25,118,2.2,1.53,0.3,414,25,4.78,0,28 27 34 53 42 10 48 10 23 25 33 26 22 51 22 21 18 54,204/264/234,raw
+12b816c + patch 12b816c,2,stops1,15.2,feet put back first after a stop,"nearest first, in use",whole walk,70,65,42,46,0,26,138,2.7,1.47,3.7,386,25,2.66,0,26 13 27 20 22 8 34 22 27 18 22 21 14 33 22 19 8 17,301/596/283,raw
+12b816c + patch 12b816c,2,sudden,18.2,feet put back first after a stop,"nearest first, in use",whole walk,68,66,55,61,0,31,127,2.1,1.88,0.3,385,29,4,0,,291/346/368,raw
+12b816c + patch 12b816c,2,sudden4,18.2,feet put back first after a stop,"nearest first, in use",whole walk,76,75,57,61,0,27,121,2.4,1.85,0.2,405,29,3.97,0,,299/355/363,raw
+12b816c + patch 2aa8b42,2,stops1,18.2,feet put back first after a stop,furthest first,whole walk,65,62,51,57,0,24,118,2.1,1.57,0.3,406,25,4,0,16 11 15 15 28 4 65 33 17 20 22 11 23 49 18 19 3 25,226/301/270,raw
+12b816c + patch 2aa8b42,2,stops4,18.2,feet put back first after a stop,furthest first,whole walk,64,60,51,55,0,26,119,2.1,1.65,0.2,411,25,3.94,0,28 45 19 30 38 31 52 4 56 26 16 27 31 29 3 14 15 22,234/307/277,raw
+12b816c + patch 2aa8b42,2,stops1,21.2,feet put back first after a stop,furthest first,whole walk,67,64,55,60,0,24,118,2.2,1.45,0.3,406,24,4.81,0,23 18 21 22 33 10 67 40 23 27 55 38 26 47 53 22 10 29,197/258/231,raw
+12b816c + patch 2aa8b42,2,stops2,24.2,feet put back first after a stop,furthest first,whole walk,68,66,55,56,0,25,119,2.1,1.44,0.3,415,25,5.92,0,22 20 36 48 32 13 47 13 35 30 51 36 25 49 68 24 39 48,184/243/242,raw
+12b816c + patch 2aa8b42,2,benchmark,18.2,feet put back first after a stop,furthest first,whole walk,73,72,58,23,0,32,138,2.8,1.99,0.2,353,32,4,0,,268/415/391,raw
+12b816c + patch 2aa8b42,2,sudden3,18.2,feet put back first after a stop,furthest first,whole walk,74,71,56,60,0,27,124,2.1,1.78,0.2,483,29,4,0,,276/351/358,raw
+12b816c + patch 12b816c,1,stops3,18.2,feet put back first after a stop,"nearest first, in use",whole walk,66,66,52,49,0,31,162,2.5,1.6,1.7,164,25,3.95,0,30 16 46 56 18 21 66 4 36 15 23 53 25 40 23 21 47 27,273/263/271,raw
+12b816c + patch 12b816c,1,stops2,15.2,feet put back first after a stop,"nearest first, in use",whole walk,47,47,44,42,0,33,150,2.3,1.64,1.6,155,26,2.66,0,16 16 29 45 27 11 38 11 26 24 47 40 22 26 38 44 28 29,370/404/282,raw
+12b816c + patch 12b816c,1,sudden2,18.2,feet put back first after a stop,"nearest first, in use",whole walk,60,60,54,52,0,32,136,2.3,1.81,0.3,164,27,3.99,0,,214/266/275,raw
+12b816c + patch 12b816c,1,stops1,24.2,feet put back first after a stop,"nearest first, in use",whole walk,63,60,53,52,0,30,152,2.5,1.55,2.2,160,23,6.04,0,35 35 40 25 63 17 54 35 56 53 35 38 37 39 30 24 15 28,184/227/254,raw
+12b816c + patch 12b816c,1,route,18.2,feet put back first after a stop,"nearest first, in use",whole walk,77,75,62,46,0,30,154,2.1,1.64,0.4,126,24,4.01,0,,235/251/220,raw
+12b816c + patch 2aa8b42,1,stops2,18.2,feet put back first after a stop,furthest first,whole walk,51,50,45,45,0,33,150,2.2,1.67,0.3,161,23,3.99,0,21 13 19 26 18 4 39 3 15 26 42 28 17 38 13 30 27 19,293/265/268,raw
+12b816c + patch 2aa8b42,1,stops1,15.2,feet put back first after a stop,furthest first,whole walk,63,57,40,41,0,34,137,2.3,1.53,2.4,150,24,2.66,0,22 21 22 16 32 15 13 21 23 34 27 16 16 11 21 15 9 38,348/458/269,raw
+12b816c + patch 2aa8b42,1,sudden,18.2,feet put back first after a stop,furthest first,whole walk,75,74,58,55,0,33,147,2.3,1.87,0.3,163,27,4,0,,252/270/259,raw
+12b816c + patch 2aa8b42,1,stops2,21.2,feet put back first after a stop,furthest first,whole walk,56,55,50,50,0,33,151,2.3,1.51,0.4,161,23,5.19,0,26 18 26 23 21 11 47 11 22 34 41 33 21 45 18 31 34 23,206/239/244,raw
+12b816c + patch 2aa8b42,1,sudden4,18.2,feet put back first after a stop,furthest first,whole walk,71,71,64,52,0,30,138,2.4,1.8,0.3,170,27,4,0,,215/269/277,raw
+12b816c + patch 12b816c,3,stops2,21.2,feet put back first after a stop,"nearest first, in use",whole walk,129,129,94,94,1,37,110,2.4,1.97,0.3,869,30,4.22,0,37 44 53 63 40 14 97 15 24 34 94 36 30 84 129 67 58 80,310/307/357,raw
+12b816c + patch 12b816c,3,stops2,18.2,feet put back first after a stop,"nearest first, in use",whole walk,128,128,86,87,1,35,110,2.4,2.15,0.3,869,30,4,0,26 34 42 51 29 5 90 6 14 24 86 27 20 76 128 55 47 71,427/405/441,raw
+12b816c + patch 12b816c,3,sudden,18.2,feet put back first after a stop,"nearest first, in use",whole walk,118,115,103,93,2,43,111,2.5,2.23,0.3,815,35,3.94,0,,464/504/546,raw
+12b816c + patch 12b816c,3,stops1,15.2,feet put back first after a stop,"nearest first, in use",whole walk,96,73,56,71,0,35,111,2.8,2.11,8.2,818,30,2.66,0,32 24 29 20 57 10 29 25 43 26 31 25 20 70 19 33 10 56,600/1082/460,raw
+12b816c + patch 12b816c,3,sudden4,18.2,feet put back first after a stop,"nearest first, in use",whole walk,120,113,90,94,2,45,112,2.7,2.15,0.4,857,35,4,0,,513/542/546,raw
+12b816c + patch 2aa8b42,3,stops1,18.2,feet put back first after a stop,furthest first,whole walk,96,96,82,85,0,34,108,2.4,2.12,0.3,844,29,4,0,17 13 53 18 22 5 96 30 65 29 25 32 12 78 36 55 5 28,364/415/440,raw
+12b816c + patch 2aa8b42,3,stops4,18.2,feet put back first after a stop,furthest first,whole walk,93,86,70,81,0,34,108,2.4,2.03,0.3,862,30,4,0,32 75 33 19 18 31 78 4 27 44 63 27 47 30 5 35 27 36,414/418/460,raw
+12b816c + patch 2aa8b42,3,stops1,21.2,feet put back first after a stop,furthest first,whole walk,102,102,88,92,1,36,108,2.5,1.92,0.3,844,29,4.2,0,28 23 63 27 32 14 102 41 74 40 31 43 23 90 47 65 14 39,280/308/352,raw
+12b816c + patch 2aa8b42,3,sudden3,18.2,feet put back first after a stop,furthest first,whole walk,128,126,99,92,1,41,113,2.6,2.24,0.4,981,35,4,0,,485/504/548,raw
+12b816c + patch 2aa8b42,3,stops2,24.2,feet put back first after a stop,furthest first,whole walk,108,97,92,91,1,41,109,2.3,1.95,0.5,864,29,5.76,0,41 48 56 68 45 18 87 19 33 33 95 40 34 83 108 36 45 81,272/273/329,raw
+12b816c + patch 2aa8b42,3,benchmark,18.2,feet put back first after a stop,furthest first,whole walk,101,101,100,41,1,41,152,3.1,2.31,0.6,713,37,4,0,,487/691/688,raw
+12b816c + patch 12b816c,2,stops3,18.2,feet put back first after a stop,"nearest first, in use",whole walk,69,69,55,57,0,24,119,2.1,1.62,0.3,409,25,4,0,26 16 22 31 38 29 69 4 23 20 30 31 15 17 24 24 61 22,218/305/278,raw
+12b816c + patch 12b816c,2,stops2,15.2,feet put back first after a stop,"nearest first, in use",whole walk,54,50,37,41,0,26,128,2.5,1.7,2,401,26,2.66,0,21 19 26 37 22 8 29 8 17 24 25 24 22 32 23 21 16 34,296/634/304,raw
+12b816c + patch 12b816c,2,sudden2,18.2,feet put back first after a stop,"nearest first, in use",whole walk,81,81,59,56,0,27,126,2.1,1.77,0.2,397,28,4,0,,264/358/350,raw
+12b816c + patch 12b816c,2,stops1,24.2,feet put back first after a stop,"nearest first, in use",whole walk,62,59,53,55,0,24,118,2.1,1.46,0.4,405,24,5.93,0,33 27 53 29 45 13 30 32 25 29 55 36 27 55 29 29 13 38,176/243/243,raw
+12b816c + patch 12b816c,2,route,18.2,feet put back first after a stop,"nearest first, in use",whole walk,59,57,49,46,0,26,125,2,1.68,0.3,338,27,4,0,,260/303/267,raw
+12b816c + patch 2aa8b42,2,stops2,18.2,feet put back first after a stop,furthest first,whole walk,68,68,51,53,0,25,120,2.1,1.71,0.3,415,25,4,0,13 15 28 41 12 3 41 3 25 19 44 28 16 43 68 28 11 43,237/305/270,raw
+12b816c + patch 2aa8b42,2,stops1,15.2,feet put back first after a stop,furthest first,whole walk,54,51,42,46,0,28,130,2.6,1.63,3.5,386,25,2.66,0,23 13 22 18 24 8 24 18 28 21 19 28 19 32 22 19 8 17,297/635/301,raw
+12b816c + patch 2aa8b42,2,stops2,21.2,feet put back first after a stop,furthest first,whole walk,69,67,56,56,0,25,120,2.2,1.56,0.3,415,25,4.78,0,20 18 33 46 30 10 46 10 32 26 49 35 22 49 69 21 38 47,204/267/241,raw
+12b816c + patch 2aa8b42,2,sudden,18.2,feet put back first after a stop,furthest first,whole walk,69,67,54,57,0,30,124,2,1.84,0.2,390,29,4,0,,304/331/338,raw
+12b816c + patch 2aa8b42,2,sudden4,18.2,feet put back first after a stop,furthest first,whole walk,67,65,58,61,0,28,124,2.3,1.8,0.2,400,29,4,0,,295/348/361,raw
+12b816c + patch 12b816c,1,stops1,18.2,feet put back first after a stop,"nearest first, in use",whole walk,61,59,49,48,0,30,151,2.4,1.65,1.6,161,24,3.95,0,26 25 34 15 61 4 48 23 51 48 41 29 30 30 19 12 4 36,295/263/266,raw
+12b816c + patch 12b816c,1,stops4,18.2,feet put back first after a stop,"nearest first, in use",whole walk,68,68,59,54,0,28,163,2.6,1.63,1.5,165,24,3.95,0,16 49 20 68 42 34 40 4 19 39 53 37 51 51 6 26 30 14,300/265/265,raw
+12b816c + patch 12b816c,1,stops1,21.2,feet put back first after a stop,"nearest first, in use",whole walk,64,62,53,51,0,30,151,2.5,1.56,1.7,161,24,5.18,0,31 33 38 22 64 13 54 31 55 53 37 36 36 38 27 20 11 31,202/234/240,raw
+12b816c + patch 12b816c,1,stops2,24.2,feet put back first after a stop,"nearest first, in use",whole walk,58,58,46,47,0,32,149,2.2,1.5,0.7,161,25,6.05,0,30 39 31 33 33 17 24 18 38 30 40 42 31 43 30 58 47 39,181/224/258,raw
+12b816c + patch 12b816c,1,benchmark,18.2,feet put back first after a stop,"nearest first, in use",whole walk,86,85,67,27,0,31,197,2.7,1.83,0.3,136,29,4,0,,227/267/256,raw
+12b816c + patch 12b816c,1,sudden3,18.2,feet put back first after a stop,"nearest first, in use",whole walk,60,60,50,53,0,30,152,2.3,1.88,0.3,200,26,4.01,0,,251/267/254,raw
+12b816c + patch 2aa8b42,1,stops3,18.2,feet put back first after a stop,furthest first,whole walk,56,56,44,44,0,26,139,2.2,1.65,1.4,163,23,3.95,0,50 12 44 22 26 38 28 5 40 11 11 30 11 27 56 14 30 45,262/269/268,raw
+12b816c + patch 2aa8b42,1,stops2,15.2,feet put back first after a stop,furthest first,whole walk,54,52,39,39,0,33,132,2.3,1.52,2.2,155,24,2.66,0,16 14 23 30 27 9 25 11 21 26 26 29 18 26 18 42 32 20,387/418/277,raw
+12b816c + patch 2aa8b42,1,sudden2,18.2,feet put back first after a stop,furthest first,whole walk,69,66,58,58,0,31,147,2.3,1.82,0.3,168,26,4.01,0,,264/285/299,raw
+12b816c + patch 2aa8b42,1,stops1,24.2,feet put back first after a stop,furthest first,whole walk,68,66,59,51,0,31,141,2.3,1.51,0.6,161,23,5.88,0,40 35 41 16 38 15 27 31 29 51 60 14 19 32 30 19 15 38,187/226/248,raw
+12b816c + patch 2aa8b42,1,route,18.2,feet put back first after a stop,furthest first,whole walk,55,54,46,38,0,30,158,2.2,1.7,0.3,127,25,4.01,0,,267/246/217,raw
+12b816c + patch 12b816c,3,sudden2,18.2,feet put back first after a stop,"nearest first, in use",whole walk,99,96,86,89,0,46,112,2.6,2.19,0.3,841,35,4,0,,483/498/539,raw
+12b816c + patch 12b816c,3,stops3,18.2,feet put back first after a stop,"nearest first, in use",whole walk,117,117,82,91,2,39,109,2.3,2.13,0.3,851,30,4,0,48 18 37 117 35 51 30 5 41 39 29 35 21 117 33 37 93 23,367/400/428,raw
+12b816c + patch 12b816c,3,stops2,15.2,feet put back first after a stop,"nearest first, in use",whole walk,102,70,64,68,1,35,111,2.8,2.29,4.2,853,31,2.66,0,18 23 24 30 26 10 70 11 21 22 67 31 20 51 34 31 29 59,678/952/471,raw
+12b816c + patch 12b816c,3,stops1,24.2,feet put back first after a stop,"nearest first, in use",whole walk,101,101,95,95,1,44,110,2.4,1.77,0.5,841,29,5.76,0,33 27 66 31 37 18 101 46 76 45 35 48 27 98 33 48 18 37,247/273/327,raw
+12b816c + patch 12b816c,3,route,18.2,feet put back first after a stop,"nearest first, in use",whole walk,97,94,83,71,0,34,111,2.4,2.11,0.3,681,33,4,0,,449/424/445,raw
+12b816c + patch 2aa8b42,3,stops2,18.2,feet put back first after a stop,furthest first,whole walk,98,92,85,83,0,35,110,2.4,2.16,0.3,867,30,4,0,26 34 42 51 29 5 74 6 18 18 86 26 20 74 98 20 30 71,424/405/441,raw
+12b816c + patch 2aa8b42,3,stops1,15.2,feet put back first after a stop,furthest first,whole walk,101,77,53,77,1,32,108,2.8,2.16,9.9,815,30,2.66,0,32 24 29 20 57 10 29 25 43 26 31 25 20 56 25 26 10 30,594/1104/460,raw
+12b816c + patch 2aa8b42,3,sudden,18.2,feet put back first after a stop,furthest first,whole walk,118,115,103,93,2,43,111,2.5,2.23,0.3,815,35,3.94,0,,464/504/546,raw
+12b816c + patch 2aa8b42,3,stops2,21.2,feet put back first after a stop,furthest first,whole walk,106,97,91,91,1,37,109,2.4,1.97,0.3,866,29,4.21,0,37 44 53 63 40 14 85 15 28 28 94 36 30 82 106 30 41 80,305/306/348,raw
+12b816c + patch 2aa8b42,3,sudden4,18.2,feet put back first after a stop,furthest first,whole walk,120,113,90,94,2,45,112,2.7,2.15,0.4,857,35,4,0,,513/542/546,raw
+12b816c + patch 12b816c,2,stops1,18.2,feet put back first after a stop,"nearest first, in use",whole walk,58,56,49,51,0,24,119,2,1.74,0.3,406,25,4,0,25 17 48 19 36 4 19 24 16 20 51 27 17 49 20 19 4 31,226/293/268,raw
+12b816c + patch 12b816c,2,stops4,18.2,feet put back first after a stop,"nearest first, in use",whole walk,64,61,53,55,0,25,118,2.1,1.69,0.3,411,25,3.95,0,28 29 16 35 36 32 20 3 59 34 39 37 30 30 4 14 34 28,237/306/280,raw
+12b816c + patch 12b816c,2,stops1,21.2,feet put back first after a stop,"nearest first, in use",whole walk,62,59,53,55,0,24,118,2.2,1.54,0.3,406,25,4.83,0,31 24 53 26 43 10 26 29 23 26 55 33 24 53 27 27 10 36,195/260/235,raw
+12b816c + patch 12b816c,2,sudden3,18.2,feet put back first after a stop,"nearest first, in use",whole walk,64,60,54,54,0,27,123,2.2,1.88,0.2,481,29,4,0,,265/331/342,raw
+12b816c + patch 12b816c,2,stops2,24.2,feet put back first after a stop,"nearest first, in use",whole walk,58,56,53,55,0,25,118,2.1,1.46,0.3,414,25,5.92,0,30 29 36 53 43 13 48 13 25 27 34 29 25 51 25 24 21 55,182/245/244,raw
+12b816c + patch 12b816c,2,benchmark,18.2,feet put back first after a stop,"nearest first, in use",whole walk,71,69,62,28,0,33,150,2.8,2.11,0.2,353,32,4,0,,263/425/371,raw
+12b816c + patch 2aa8b42,2,stops3,18.2,feet put back first after a stop,furthest first,whole walk,62,61,51,54,0,25,119,2.1,1.66,0.3,409,25,4,0,21 16 21 27 14 47 34 4 23 24 7 50 14 49 12 29 61 21,216/298/269,raw
+12b816c + patch 2aa8b42,2,stops1,24.2,feet put back first after a stop,furthest first,whole walk,65,63,54,59,0,24,118,2.1,1.38,0.3,406,24,5.92,0,27 21 24 24 35 13 65 41 25 29 55 41 29 49 55 23 14 31,180/239/239,raw
+12b816c + patch 2aa8b42,2,stops2,15.2,feet put back first after a stop,furthest first,whole walk,65,53,38,43,0,28,134,2.7,1.7,2.8,401,26,2.66,0,15 17 26 35 14 8 29 8 23 24 30 19 19 34 38 21 15 33,317/651/298,raw
+12b816c + patch 2aa8b42,2,sudden2,18.2,feet put back first after a stop,furthest first,whole walk,63,62,58,57,0,28,124,2.3,1.75,0.2,399,28,4,0,,316/343/339,raw
+12b816c + patch 2aa8b42,2,route,18.2,feet put back first after a stop,furthest first,whole walk,62,59,47,44,0,32,125,2.1,1.7,0.3,338,27,4,0,,261/308/275,raw
+12b816c + patch 12b816c,1,stops2,18.2,feet put back first after a stop,"nearest first, in use",whole walk,55,55,41,43,0,32,152,2.1,1.69,0.3,161,26,3.96,0,17 30 23 39 23 4 32 4 29 21 42 38 19 36 18 55 40 30,293/260/259,raw
+12b816c + patch 12b816c,1,sudden,18.2,feet put back first after a stop,"nearest first, in use",whole walk,67,66,59,56,0,36,153,2.3,1.92,0.3,150,30,3.97,0,,235/253/233,raw
+12b816c + patch 12b816c,1,stops1,15.2,feet put back first after a stop,"nearest first, in use",whole walk,71,63,48,43,0,30,149,2.3,1.51,2.5,148,24,2.66,0,22 27 29 22 31 11 31 28 38 30 44 18 18 16 25 17 10 50,357/376/262,raw
+12b816c + patch 12b816c,1,stops2,21.2,feet put back first after a stop,"nearest first, in use",whole walk,58,58,45,46,0,32,150,2.2,1.52,0.4,161,25,5.18,0,26 37 27 35 30 13 26 14 36 26 38 39 28 42 26 58 46 38,200/238/248,raw
+12b816c + patch 12b816c,1,sudden4,18.2,feet put back first after a stop,"nearest first, in use",whole walk,67,67,57,54,0,31,147,2.3,1.78,0.3,172,27,4,0,,227/255/246,raw
+12b816c + patch 2aa8b42,1,stops1,18.2,feet put back first after a stop,furthest first,whole walk,72,69,59,48,0,31,142,2.2,1.62,0.4,161,24,3.99,0,30 26 30 10 31 4 16 20 35 46 61 14 15 21 19 12 4 32,291/270/264,raw
+12b816c + patch 2aa8b42,1,stops4,18.2,feet put back first after a stop,furthest first,whole walk,64,60,48,49,0,28,156,2.5,1.68,0.8,164,24,3.95,0,17 19 10 16 58 16 45 4 29 31 17 20 30 30 5 24 26 14,295/265/272,raw
+12b816c + patch 2aa8b42,1,stops1,21.2,feet put back first after a stop,furthest first,whole walk,71,69,61,51,0,31,141,2.3,1.51,0.4,161,23,4.71,0,38 33 38 14 36 11 24 27 30 50 63 12 19 29 27 17 11 35,202/238/241,raw
+12b816c + patch 2aa8b42,1,stops2,24.2,feet put back first after a stop,furthest first,whole walk,57,56,50,51,0,32,149,2.3,1.58,0.7,161,23,6.05,0,26 19 30 23 23 15 50 15 26 37 43 36 22 47 22 31 37 24,188/230/254,raw
+12b816c + patch 2aa8b42,1,benchmark,18.2,feet put back first after a stop,furthest first,whole walk,64,64,56,21,0,31,156,2.6,1.94,0.3,136,27,4,0,,205/274/269,raw
+12b816c + patch 2aa8b42,1,sudden3,18.2,feet put back first after a stop,furthest first,whole walk,79,78,63,57,0,32,139,2.4,1.9,0.3,200,27,4,0,,248/275/271,raw

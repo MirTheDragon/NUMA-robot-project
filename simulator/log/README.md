@@ -57,6 +57,7 @@ Every test round of the walking code: what was asked, how it was tested, what ca
 | 28 Dec 03:27 | [Lower loads in the sprint](rounds/2026-12-28-0327-sprint-load.md) | Feet closer, gentler acceleration, waits for approval |
 | 28 Dec 03:33 | [Which feet to recentre first after a stop](rounds/2026-12-28-0333-stop-order.md) | Suggested for the normal walk |
 | 28 Dec 03:35 | [Peak body acceleration](rounds/2026-12-28-0335-body-acceleration.md) | Hardly matters from 0.9 m/s² up, 2 m/s² stays |
+| 28 Dec 03:45 | [Stop order, all walk cycles](rounds/2026-12-28-0345-stop-order-all-cycles.md) | Better with 3 legs and 1 leg, waits for approval |
 
 ## Versions
 

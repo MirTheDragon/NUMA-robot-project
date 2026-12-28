@@ -23,7 +23,7 @@ In use = in 12b816c on `simulated-walk-cycle-improvements`. The links name the r
 | Sprint foot places | not in the code yet | middle feet 29 to 42 cm, corner feet 11 to 28 cm to the side | Closer spares the vertical hip, but slips more and loads the knee. 35 / 19 cm chosen | Claude, waits for Mir | [28-0327](rounds/2026-12-28-0327-sprint-load.md) |
 | Sprint acceleration | not in the code yet | 70, 100, 120, 150, 200 cm/s² | Lower slips less and stops later. 120 chosen | Claude, waits for Mir | [28-0327](rounds/2026-12-28-0327-sprint-load.md) |
 | Stick follower in the sprint | same as the walk | 0.1 / 0.2 to 0.5 / 0.8 s | Slower does not lower the loads | Claude, waits for Mir | [28-0327](rounds/2026-12-28-0327-sprint-load.md) |
-| Order of recentring after a stop | nearest feet first | nearest or furthest first | Furthest first lowers the worst knee peaks | Open | [28-0333](rounds/2026-12-28-0333-stop-order.md) |
+| Order of recentring after a stop | nearest feet first | nearest or furthest first | Furthest first lowers the worst knee peaks with 3 legs and the average with 1 leg. No difference with 2 | Claude, waits for Mir | [28-0333](rounds/2026-12-28-0333-stop-order.md), [28-0345](rounds/2026-12-28-0345-stop-order-all-cycles.md) |
 
 ## Settings of the model
 
