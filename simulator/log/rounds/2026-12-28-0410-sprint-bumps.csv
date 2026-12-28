@@ -1,0 +1,12 @@
+code,legs,test,height_cm,setting,value,speed_cm_s,knee_peak_pct,hip_vertical_peak_pct,hip_horizontal_peak_pct,slip_cm_s,power_w,speed_within_step_lowest_cm_s,speed_within_step_highest_cm_s,kept
+cedda21,3,"sprint over bumps, start included",18.2,bump height,5 mm,48.2,60,132,87,3.3,41,,,raw
+cedda21,3,"sprint over bumps, start included",18.2,bump height,10 mm,47.4,70,133,95,3.2,41,,,raw
+cedda21,3,"sprint over bumps, start included",18.2,bump height,15 mm,44.2,71,138,104,83,42,,,raw
+cedda21,3,"sprint over bumps, start included",18.2,bump height,20 mm,39.1,80,174,102,85.9,42,,,raw
+cedda21,3,"steady sprint, flat floor",18.2,body speed within a step,tuned,50.0,,,,,,28.2,56.8,raw
+sprint trial on 12b816c,3,"steady sprint, flat floor",18.2,body speed within a step,first version,50.0,,,,,,33.7,53.6,raw
+cedda21,3,"steady sprint, flat floor",18.2,body speed within a step,"clear 3 ms, turnaround 20 ms",49.9,,,,,,27.9,56.8,raw
+cedda21,3,"steady sprint, flat floor",18.2,body speed within a step,"clear 5 ms, turnaround 10 ms",50.1,,,,,,28.6,56.8,raw
+cedda21,3,"steady sprint, flat floor",18.2,body speed within a step,"clear 5 ms, turnaround 20 ms",49.7,,,,,,27.3,56.8,raw
+cedda21,3,"steady sprint, flat floor",18.2,body speed within a step,"clear 10 ms, turnaround 10 ms",49.8,,,,,,27.7,56.8,raw
+cedda21,3,"steady sprint, flat floor",18.2,body speed within a step,"clear 10 ms, turnaround 20 ms",48.8,,,,,,23.7,56.8,raw
