@@ -350,9 +350,11 @@ int main() {
     
     if (!initGraphics()) return 1;
 
-    static WalkCycle walkCycle3Set({ {0, 2, 4}, {1, 3, 5} }, 2.0f, 1.0f, 1.0f);
-    static WalkCycle walkCycle2Set({ {0, 3}, {1, 4}, {2, 5} }, 3.f, 1.0f, 0.5f);
-    static WalkCycle walkCycle1Set({ {0}, {1}, {2}, {3}, {4}, {5} }, 6.f, 1.0f, 0.2f);
+    // The last number is the top speed as a fraction of the robot's top speed: 1, 1/2 and 1/5
+    static WalkCycle walkCycle3Set({ {0, 2, 4}, {1, 3, 5} }, 2.0f, 1.0f, 1.0f, 1.0f);
+    static WalkCycle walkCycle2Set({ {0, 3}, {1, 4}, {2, 5} }, 3.f, 1.0f, 0.5f, 0.5f);
+    // The legs lift in this order, so that the next one is never beside the last one
+    static WalkCycle walkCycle1Set({ {0}, {2}, {5}, {3}, {1}, {4} }, 6.f, 1.0f, 0.2f, 0.2f);
 
     walkCycles = { &walkCycle3Set, &walkCycle2Set, &walkCycle1Set };
 

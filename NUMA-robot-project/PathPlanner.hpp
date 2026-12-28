@@ -101,7 +101,7 @@ public:
     
 
     // Max robot speed in cm/s (grounded feet move this fast)
-    // IN PROGRESS: one top speed for 3 legs at a time, with 2 legs and 1 leg as simple fractions of it
+    // This is the top speed of 3 legs at a time; other walk cycles use a fraction, see WalkCycle::speedFraction_
     float maxRobotSpeedCmPerSec = 25.0f;
     float maxRobotSteeringDeltaDegperSec = 30;
     float RobotSpeedCmPerSec = 0.0f; // Current speed based on joystick input
@@ -112,22 +112,34 @@ public:
     float maxVerticalSpeed = 50.0f;     // cm/s while the foot is well clear of the ground
     float verticalAcceleration = 500.0f; // cm/s^2 when a foot starts, slows or stops its vertical move
     float touchdownSpeed = 10.0f;        // cm/s while the foot takes on or gives up its load
+    float clearHeight = 1.0f;           // cm a foot must be up before it swings. The hip suspension still
+                                        // presses it to the ground below that, and it would brake the body
     float softZone = 0.3f;              // cm above the ground where touchdownSpeed applies, because the
                                         // loaded legs and frame give a few mm
-    // IN PROGRESS: a faster swing gives a higher top speed, but the hip and knee servos are already
-    // near their rated speed here
+    // A faster swing gives a higher top speed, but the hip and knee servos are already near their rated
+    // speed here, and in the simulator the knee peaks at sudden stick moves rise quickly above it
     float maxSwingSpeed = 48.0f;        // cm/s a lifted foot may move forward, so the servos can keep up
     float swingAcceleration = 900.0f;   // cm/s^2 when a lifted foot starts and stops moving forward
-    // IN PROGRESS: only the acceleration is limited, not yet how suddenly it starts and stops (jerk)
     float bodyAcceleration = 200.0f;    // cm/s^2 when the body speeds up, slows down or stops
     float turnAcceleration = 200.0f;    // deg/s^2 when the body starts or stops turning
+
+    // Jerk: how fast an acceleration may build up. A sudden push shakes the legs and knocks the knee gears
+    float bodyJerk = 2000.0f;           // cm/s^3 for the body, so its push builds up over 0.1 s
+    float turnJerk = 2000.0f;           // deg/s^3 for turning
+    float footJerk = 36000.0f;          // cm/s^3 for a swinging foot: 900 cm/s^2 builds up in 25 ms, about
+                                        // the time a servo needs to follow
+    // The walk follows the sticks smoothly, and slows down in time to stop exactly on them
+    float stickSpeedUpTime = 0.1f;      // s for a full stick move when speeding up
+    float stickSlowDownTime = 0.2f;     // s when slowing down or changing direction
     float landingTime = 0.10f;          // s a foot needs to come down, kept free when timing a step
     float descentTime = 0.075f;         // s the body moves on while a foot that has arrived comes down
     float arrivalDistance = 0.5f;       // cm from its landing point at which a lifted foot is put down
     float liftOffTime = 0.01f;          // s the body moves on before a foot has let go of the ground
     float stepOverheadTime = 0.13f;     // s a step takes besides the swing: lifting off and landing
+    float groundDriftTime = 0.15f;      // s of that in which the body moves on, which the swing must make up for
     float queueShare = 0.8f;            // part of the time for the steps before it that a waiting group
                                         // must still have room for. Lower lifts later: longer steps
+    float rhythmTolerance = 1.0f;       // cm a group may be off its even spacing before the next steps come sooner
     float loadTransferTime = 0.016f;     // s with all feet down before the next group may lift
 
     float minStepRadius = 4.0f;         // cm, steps are never made shorter than this for lack of reach
@@ -142,7 +154,7 @@ public:
     bool clampFootTargets = true;  // Toggle clamping on/off
 
     // Update planner state with joystick input and elapsed time (seconds)
-    void update(const Vec2& joystickInput, float turningInput, float deltaTimeSeconds);
+    void update(const Vec2& stickDirection, float stickTurning, float deltaTimeSeconds);
     void requestWalkCycleSwitch(WalkCycle* newCycle) {
         nextWalkCycle_ = newCycle;
     }
@@ -164,18 +176,32 @@ private:
     RobotController& robot_; // Robot controller must have 6 legs
 
     // Configurable parameters (can expose setters if needed)
-    float stepAreaRadius_ = 12.f;   // cm max foot move radius from step center
-    float stepRadius_ = 12.f;       // cm radius in use now: shorter where a leg cannot reach that far
+    float stepAreaRadius_ = 10.f;   // cm max foot move radius from step center
+    float stepRadius_ = 10.f;       // cm radius in use now: shorter where a leg cannot reach that far
     float stepSpeed_ = 5.f;      // cm/s speed foot moves on ground plane
     float stepDuration_ = 0.5f;  // seconds for full step cycle (lift + lower)
 
     std::array<FootStatusInternal, kNumLegs> footStatuses_;
+    Vec2 followedDirection_;       // walking stick as the walk follows it, -1 to 1
+    float followedTurning_ = 0.f;  // turning input as the walk follows it, -1 to 1
+    Vec2 directionRate_;           // per s at which followedDirection_ moves now
+    float turningRate_ = 0.f;      // per s at which followedTurning_ moves now
     Vec2 commandedVelocity_;       // cm/s the sticks ask the body to move
     float commandedTurn_ = 0.f;    // deg/s the sticks ask the body to turn, + is to the left
     float commandedFootSpeed_ = 0.f; // cm/s the fastest foot moves over its step area at that motion
     float landingLead_ = 0.f;      // cm ahead of its center the fastest foot of the lifted group will land
     Vec2 bodyVelocity_;            // cm/s the grounded feet carry the body along now
     float turnRate_ = 0.f;         // deg/s the grounded feet turn the body now
+    Vec2 bodyAccelerationNow_;     // cm/s^2 at which bodyVelocity_ changes now
+    float turnAccelerationNow_ = 0.f; // deg/s^2 at which turnRate_ changes now
+    float distanceSinceLift_ = 1e6f;  // cm the fastest foot moved over the ground since a group lifted
+    bool quickSteps_ = false;      // the groups are not evenly spread yet, so the swinging one must hurry
+
+    // The last foot positions, to send their average to the robot. See smoothFootPosition()
+    static constexpr size_t kMaxSmoothing = 8;
+    std::array<std::array<Vec3, kMaxSmoothing>, kNumLegs> recentPositions_{};
+    size_t recentIndex_ = 0;
+    bool recentFilled_ = false;
     float legSpeedFactor_ = 1.f;   // below 1 when the body must wait for the lifted legs
     float allFeetDownTime_ = 0.f;  // s since the last foot reached the ground
     float stepAreaCentersDistance_ = -1.f; // cm stance for which the step area centers were worked out
@@ -193,6 +219,9 @@ private:
         return currentWalkCycle_;
     }
 
+
+    // Follow the sticks with a limited rate and a limited change of that rate
+    void followSticks(const Vec2& directionInput, float turningInput, float dt);
 
     // Calculate step area centers for each leg based on leg angle and robot heading
     void updateStepAreaCenter(size_t legIndex, float headingRad);
@@ -265,7 +294,8 @@ private:
     void computeDistanceToBackEdgePerGroup(WalkCycle& walkCycle);
 
     void selectNextGroupToLift();
-    bool isTimeToLift() const;  // must the next group lift now, for every group to keep enough room?
+    float liftSpacing() const;  // cm the fastest foot moves over the ground between two lifts, for an even rhythm
+    bool isTimeToLift();        // must the next group lift now, for every group to keep enough room?
     int pickNextResetGroup() const;
     bool needsReset(size_t legIndex) const;
 
@@ -276,19 +306,25 @@ private:
     void adjustSpeedToLegCapabilities(WalkCycle& walkCycle, const Vec2& moveDir);
 
     
+    // Average of the last few planned positions. An acceleration that starts at once then builds up
+    // evenly over that time, which limits the jerk of the swing, the lift and the landing.
+    Vec3 smoothFootPosition(size_t legIndex, size_t count) const;
+
     // Convert 3D foot target into robot controller foot targets (Vec3)
-    void pushTargetsToRobot();
+    void pushTargetsToRobot(float dt);
     
 };
 
 
 class WalkCycle {
 public:
-    WalkCycle(std::vector<std::vector<size_t>> groups, float liftedSpeedMultiplier,  float fractionAhead = 0.5f, float positionThreshold = 1.0f)
+    WalkCycle(std::vector<std::vector<size_t>> groups, float liftedSpeedMultiplier,  float fractionAhead = 0.5f, float positionThreshold = 1.0f,
+              float speedFraction = 1.0f)
         : legGroups_(std::move(groups)),
           liftedSpeedMultiplier_(liftedSpeedMultiplier),
           positionThreshold_(positionThreshold),
-          fractionAhead_(fractionAhead)
+          fractionAhead_(fractionAhead),
+          speedFraction_(speedFraction)
     {
         distToEdgePerGroup.resize(legGroups_.size(), 0.f);
     }
@@ -298,6 +334,7 @@ public:
     float liftedSpeedMultiplier_;
     float maxRobotSpeedCmPerSec = 5.f;  // max desired speed of grounded legs
     float fractionAhead_;  // fraction of step area radius for spacing
+    float speedFraction_;  // top speed of this walk cycle, as a fraction of the robot's top speed
     float earlyLiftFraction_ = 0.3f; // fraction of step duration to lift early
     float positionThreshold_ = 1.0f;  // threshold distance to switch foot states (cm)
 

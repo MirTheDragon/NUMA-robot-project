@@ -37,7 +37,47 @@ PathPlanner::PathPlanner(RobotController& robot)
 }
 
 
-void PathPlanner::update(const Vec2& directionInput, float turningInput, float deltaTimeSeconds) {
+void PathPlanner::followSticks(const Vec2& directionInput, float turningInput, float dt) {
+    if (dt <= 0.f) return;
+    const Vec2 gap = directionInput - followedDirection_;
+    const float turnGap = turningInput - followedTurning_;
+
+    // Slowing down also covers a change of direction, until the walk has let go of the old one
+    const bool slowing = gap.x * followedDirection_.x + gap.y * followedDirection_.y + turnGap * followedTurning_ < 0.f;
+    const float time = std::max(slowing ? stickSlowDownTime : stickSpeedUpTime, dt);
+    // A full stick move speeds up for a third of the time, moves on evenly and slows down for the last third
+    const float maxRate = 1.5f / time;
+    const float maxChange = maxRate / (time / 3.f) * dt;  // of the rate, in this tick
+
+    // The fastest rate from which it can still stop exactly on the stick
+    const auto rateFor = [&](float distance) {
+        const float braking = std::sqrt(maxChange * maxChange / 4.f + 2.f * maxChange / dt * distance) - maxChange / 2.f;
+        return std::min({maxRate, braking, distance / dt});
+    };
+    Vec2 change = gap.normalized() * rateFor(gap.length()) - directionRate_;
+    if (change.length() > maxChange) change = change.normalized() * maxChange;
+    directionRate_ += change;
+    followedDirection_ += directionRate_ * dt;
+
+    turningRate_ += std::clamp(std::copysign(rateFor(std::abs(turnGap)), turnGap) - turningRate_, -maxChange, maxChange);
+    followedTurning_ += turningRate_ * dt;
+
+    // Arrive exactly, so that a released stick really stops the walk
+    if ((directionInput - followedDirection_).length() < 0.005f && directionRate_.length() <= maxChange) {
+        followedDirection_ = directionInput;
+        directionRate_ = {0.f, 0.f};
+    }
+    if (std::abs(turningInput - followedTurning_) < 0.005f && std::abs(turningRate_) <= maxChange) {
+        followedTurning_ = turningInput;
+        turningRate_ = 0.f;
+    }
+}
+
+void PathPlanner::update(const Vec2& stickDirection, float stickTurning, float deltaTimeSeconds) {
+    followSticks(stickDirection, stickTurning, deltaTimeSeconds);
+    const Vec2 directionInput = followedDirection_;
+    const float turningInput = followedTurning_;
+
     // Turning on the spot is walking too: only center the feet when both sticks are idle
     const bool idle = directionInput.length() <= 0.01f && std::abs(turningInput) <= 0.01f;
     if (idle) {
@@ -75,7 +115,7 @@ void PathPlanner::update(const Vec2& directionInput, float turningInput, float d
     stepPathLogic(deltaTimeSeconds);
 
     // Push 3D foot targets (including height) to robot controller
-    pushTargetsToRobot();
+    pushTargetsToRobot(deltaTimeSeconds);
 
     /*
     std::cout << "[PathPlanner] Leg Status Summary:\n";
@@ -117,7 +157,8 @@ float PathPlanner::groupStepTime(const std::vector<size_t>& group) const {
     // In a turn the groups on the inside make shorter steps, so they are done sooner
     float longest = 0.f;
     for (size_t legIndex : group) longest = std::max(longest, footStatuses_[legIndex].stepAreaVector.length());
-    return std::min(longest, stepRadius_) * 2.f / maxSwingSpeed + maxSwingSpeed / swingAcceleration + stepOverheadTime;
+    const float distance = std::min(longest, stepRadius_) * 2.f + commandedFootSpeed_ * groundDriftTime;
+    return distance / maxSwingSpeed + maxSwingSpeed / swingAcceleration + stepOverheadTime;
 }
 
 float PathPlanner::sustainableFootSpeed() const {
@@ -135,19 +176,22 @@ void PathPlanner::updateCommandedMotion(const Vec2& directionInput, float turnin
     commandedVelocity_ = directionInput * maxRobotSpeedCmPerSec;
     commandedTurn_ = turningInput * maxRobotSteeringDeltaDegperSec;
 
-    commandedFootSpeed_ = 0.f;
+    float wantedFootSpeed = 0.f;
     for (size_t i = 0; i < kNumLegs; ++i) {
-        commandedFootSpeed_ = std::max(commandedFootSpeed_, velocityAtFoot(i, commandedVelocity_, commandedTurn_).length());
+        wantedFootSpeed = std::max(wantedFootSpeed, velocityAtFoot(i, commandedVelocity_, commandedTurn_).length());
     }
 
-    // Walking and turning add up on the outside of the curve. Slow both down equally, so the robot
-    // keeps to the same curve and no foot has to move faster than the walk cycle can keep up with.
-    const float speedLimit = std::min(maxRobotSpeedCmPerSec, sustainableFootSpeed());
-    if (commandedFootSpeed_ > speedLimit) {
-        float scale = speedLimit / commandedFootSpeed_;
+    // At full stick the fastest foot goes at the top speed of the walk cycle, at half stick at half of it.
+    // Walking and turning add up on the outside of the curve. Slow both down equally, so the robot keeps to
+    // the same curve in every walk cycle, and no foot has to move faster than the walk cycle can keep up with.
+    const float topSpeed = maxRobotSpeedCmPerSec * (currentWalkCycle_ ? currentWalkCycle_->speedFraction_ : 1.f);
+    const float stick = std::min(1.f, std::max(directionInput.length(), std::abs(turningInput)));
+    commandedFootSpeed_ = std::min(wantedFootSpeed, topSpeed * stick);
+    commandedFootSpeed_ = std::min(commandedFootSpeed_, sustainableFootSpeed());
+    if (commandedFootSpeed_ < wantedFootSpeed) {
+        const float scale = commandedFootSpeed_ / wantedFootSpeed;
         commandedVelocity_ = commandedVelocity_ * scale;
         commandedTurn_ *= scale;
-        commandedFootSpeed_ = speedLimit;
     }
 }
 
@@ -232,12 +276,22 @@ void PathPlanner::updateBodyMotion(float dt) {
     wantedVelocity = wantedVelocity * reach;
     wantedTurn *= reach;
 
-    // Every sudden change of body speed is a jolt through the knees that carry it
-    Vec2 change = wantedVelocity - bodyVelocity_;
-    float maxChange = bodyAcceleration * dt;
-    if (change.length() > maxChange) change = change.normalized() * maxChange;
-    bodyVelocity_ += change;
-    turnRate_ += std::clamp(wantedTurn - turnRate_, -turnAcceleration * dt, turnAcceleration * dt);
+    // Every sudden change of body speed is a jolt through the knees that carry it. The acceleration builds
+    // up with bodyJerk, and fades out again in time to end exactly at the wanted speed.
+    if (dt <= 0.f) return;
+    const auto fadingAcceleration = [dt](float gap, float maxAcceleration, float maxJerk) {
+        return std::min({maxAcceleration, std::sqrt(2.f * maxJerk * gap), gap / dt});
+    };
+    Vec2 gap = wantedVelocity - bodyVelocity_;
+    Vec2 change = gap.normalized() * fadingAcceleration(gap.length(), bodyAcceleration, bodyJerk) - bodyAccelerationNow_;
+    if (change.length() > bodyJerk * dt) change = change.normalized() * (bodyJerk * dt);
+    bodyAccelerationNow_ += change;
+    bodyVelocity_ += bodyAccelerationNow_ * dt;
+
+    float turnGap = wantedTurn - turnRate_;
+    float turnChange = std::copysign(fadingAcceleration(std::abs(turnGap), turnAcceleration, turnJerk), turnGap) - turnAccelerationNow_;
+    turnAccelerationNow_ += std::clamp(turnChange, -turnJerk * dt, turnJerk * dt);
+    turnRate_ += turnAccelerationNow_ * dt;
 }
 
 void PathPlanner::moveGroundedFeet(float dt) {
@@ -268,8 +322,6 @@ void PathPlanner::limitSwing(float dt) {
 
         if (foot.state == FootState::Lifted && foot.clearOfGround) {
             // Slow down in time to stop at the target
-            // IN PROGRESS: the foot then touches down while it stands still under a moving body, which
-            // probably causes the short dip in body speed at the changeover
             float speedLimit = std::min(maxSwingSpeed, 5.f + std::sqrt(2.f * swingAcceleration * (foot.landingTarget - current).length()));
             if (velocity.length() > speedLimit) velocity = velocity.normalized() * speedLimit;
 
@@ -309,7 +361,7 @@ void PathPlanner::computeFootHeights(float deltaTimeSeconds) {
             // If foot is lifted, desired height grows with distance but maxes at stepHeight
             // The farther from target, the higher the foot should lift (up to stepHeight)
             desiredHeight = std::min(distToTarget, stepHeight);
-            if (currentHeight >= std::min(softZone, desiredHeight) - 0.01f) foot.clearOfGround = true;
+            if (currentHeight >= std::min(clearHeight, desiredHeight) - 0.01f) foot.clearOfGround = true;
         } else {
             // Foot on ground → desired height is zero
             desiredHeight = 0.f;
@@ -339,7 +391,22 @@ void PathPlanner::computeFootHeights(float deltaTimeSeconds) {
 
 
 
-void PathPlanner::pushTargetsToRobot() {
+Vec3 PathPlanner::smoothFootPosition(size_t legIndex, size_t count) const {
+    Vec3 sum = {0.f, 0.f, 0.f};
+    for (size_t i = 0; i < count; ++i) {
+        const Vec3& position = recentPositions_[legIndex][(recentIndex_ + kMaxSmoothing - i) % kMaxSmoothing];
+        sum.x += position.x;
+        sum.y += position.y;
+        sum.z += position.z;
+    }
+    return {sum.x / count, sum.y / count, sum.z / count};
+}
+
+void PathPlanner::pushTargetsToRobot(float dt) {
+    // Average over the time the swing acceleration needs to build up with footJerk
+    const float ticks = dt > 0.f ? swingAcceleration / footJerk / dt : 1.f;
+    const size_t count = static_cast<size_t>(std::clamp(std::round(ticks), 1.f, float(kMaxSmoothing)));
+    recentIndex_ = (recentIndex_ + 1) % kMaxSmoothing;
     for (size_t i = 0; i < robot_.legCount_; ++i) {
         FootStatusInternal& foot = footStatuses_[i];
 
@@ -350,9 +417,12 @@ void PathPlanner::pushTargetsToRobot() {
             foot.desiredTarget.z
         };
 
-        robot_.setFootTarget(i, footTarget3d);
+        recentPositions_[i][recentIndex_] = footTarget3d;
+        if (!recentFilled_) recentPositions_[i].fill(footTarget3d);  // the first time there is no past yet
+        robot_.setFootTarget(i, smoothFootPosition(i, count));
         foot.currentPosition = foot.desiredTarget;
     }
+    recentFilled_ = true;
 }
 
 float PathPlanner::bodyFootSpeed() const {
@@ -391,6 +461,7 @@ void PathPlanner::stepPathLogic(float dt) {
     // --- 0) The body moves over the grounded feet, also while it is still braking after a stop ---
     updateBodyMotion(dt);
     moveGroundedFeet(dt);
+    distanceSinceLift_ += bodyFootSpeed() * dt;
 
     // --- 1) Where the lifted feet are going: the center when idle, otherwise ahead along the curve ---
     const PlaneMotion ahead = motionAhead(landingLead_ + descentLead());
@@ -412,6 +483,7 @@ void PathPlanner::stepPathLogic(float dt) {
         maxStep = std::max(maxStep, neededStep);
         // The servos cannot swing a leg any faster: from the next tick on the body waits for it
         float fastestStep = maxSwingSpeed * dt;
+        if (quickSteps_) maxStep = std::max(maxStep, fastestStep);
         if (neededStep > fastestStep) legSpeedFactor_ = fastestStep / neededStep;
     }
 
@@ -549,6 +621,7 @@ void PathPlanner::updateFootStateTransitionsByGroup() {
         size_t liftGroupIndex = currentWalkCycle_->optimalLiftedGroupIndex_;  // or minDistToBackGroupIndex_
 
         currentWalkCycle_->lastLiftedGroupIndex_ = liftGroupIndex;
+        distanceSinceLift_ = returnToZeroRequested_ ? 1e6f : 0.f;  // a new walk starts with a step at once
         // Land as far ahead as the spacing between the groups asks for, at most at the edge
         landingLead_ = std::min(getSynchronizedLead(*currentWalkCycle_), stepRadius_);
         const PlaneMotion ahead = motionAhead(landingLead_ + descentLead());
@@ -571,9 +644,22 @@ void PathPlanner::updateFootStateTransitionsByGroup() {
 }
 
 
-bool PathPlanner::isTimeToLift() const {
-    // Lift as late as possible, so each group uses its whole step: when a group reaches the back edge,
-    // or when a group further back in the queue would not have room left when its turn comes.
+float PathPlanner::liftSpacing() const {
+    // Until a group lifts again, the body moves over the whole step area and on during the group's own step
+    float longest = 0.f;
+    for (const auto& group : currentWalkCycle_->getLegGroups()) longest = std::max(longest, groupStepTime(group));
+    return (stepRadius_ * 2.f + commandedFootSpeed_ * longest) / currentWalkCycle_->getLegGroups().size();
+}
+
+bool PathPlanner::isTimeToLift() {
+    // Lift the groups at even distances. Then the feet that carry the robot stand around the middle of their
+    // step areas while the others swing, and share the weight evenly.
+    const float spacing = liftSpacing();
+    quickSteps_ = false;
+    if (distanceSinceLift_ >= spacing) return true;
+
+    // Lift earlier when a group reaches the back edge, or when a group further back in the queue would
+    // not have room left when its turn comes.
     const auto& distances = currentWalkCycle_->distToEdgePerGroup;
     std::array<std::pair<float, size_t>, kNumLegs> queue{};  // on the stack, so no memory is allocated
     for (size_t i = 0; i < distances.size(); ++i) queue[i] = {distances[i], i};
@@ -583,6 +669,13 @@ bool PathPlanner::isTimeToLift() const {
     for (size_t i = 0; i < distances.size(); ++i) {
         const auto& [distance, group] = queue[i];
         if (distance < roomNeeded) return true;
+        // Not spread out yet, as at the start of a walk when all feet are at their center: step quickly and
+        // without pause, or the last groups run out of room and the body has to wait for them. With only two
+        // groups this does not happen
+        if (distances.size() > 2 && distance < i * spacing - rhythmTolerance) {
+            quickSteps_ = true;
+            return true;
+        }
         roomNeeded += queueShare * commandedFootSpeed_ * groupStepTime(currentWalkCycle_->getLegGroups()[group]);
     }
     return false;
@@ -599,8 +692,6 @@ void PathPlanner::selectNextGroupToLift() {
     size_t numGroups = legGroups.size();
 
     // Use prime candidate computed by computeDistanceToBackEdgePerGroup
-    // IN PROGRESS: with 1 leg at a time this order depends on how the walk started, so neighbours can
-    // follow each other and the pauses differ. A fixed order is being tested
     size_t primeCandidate = currentWalkCycle_->minDistToBackGroupIndex_;
 
     // Find prime canndidate within 1 or -1 of last lifted group index
@@ -626,7 +717,10 @@ void PathPlanner::selectNextGroupToLift() {
 
     // Update the optimal lifted group index to adjacent candidate
     // currentWalkCycle_->optimalLiftedGroupIndex_ = adjacentPrimeCandidate; // Test without cyclical behavior for now and check repports
-    currentWalkCycle_->optimalLiftedGroupIndex_ = primeCandidate;
+    // The groups take turns in the order of the walk cycle, which keeps the rhythm even. Only when the group
+    // with the least room could not wait for that step, it goes first, for example after a change of direction.
+    const float stepDistance = commandedFootSpeed_ * (liftOffTime + groupStepTime(legGroups[nextGroup]));
+    currentWalkCycle_->optimalLiftedGroupIndex_ = distances[primeCandidate] > stepDistance ? nextGroup : primeCandidate;
 
 
     currentWalkCycle_->minDistToBackGroupIndex_ = primeCandidate;
