@@ -69,6 +69,7 @@ Every test round of the walking code: what was asked, how it was tested, what ca
 | 28 Dec 15:08 | [Front and back step circles further out](rounds/2026-12-28-1508-stretched-step-circles.md) | 2.5 cm further out: 84 cm/s with a lower knee load. Needs other gears |
 | 28 Dec 15:59 | [Middle feet further out, present gears, and servo power](rounds/2026-12-28-1559-wider-middle-feet.md) | 60 to 72 cm/s from 32 to 47 cm, slips from 44 cm. 67 cm/s at 38 cm, pushed as 068ea7c. Limited by servo speed, not power |
 | 28 Dec 16:49 | [Boot buttons and input lock](rounds/2026-12-28-1649-boot-input-lock.md) | A boots, B exits, input ignored for 1 s. Pushed as dc3ed76 |
+| 28 Dec 18:29 | [Check before the first run on the real robot](rounds/2026-12-28-1829-before-first-robot-run.md) | Walk is ready to try, sprint later. Tweaks shown to Mir |
 
 ## Versions
 
