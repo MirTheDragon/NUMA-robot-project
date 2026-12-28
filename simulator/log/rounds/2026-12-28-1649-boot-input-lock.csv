@@ -1,0 +1,5 @@
+code,legs,test,height_cm,setting,value,effect_after_ms,kept
+dc3ed76,3,buttons and stick let go within 0.9 s,12.2,boot input lock ms,1000,,summary
+dc3ed76,3,stick held from boot,12.2,boot input lock ms,1000,1000,summary
+4cdba15,3,stick held from boot,12.2,boot input lock ms,0,56,summary
+4cdba15,3,Y pressed early,12.2,boot input lock ms,0,336,summary

@@ -68,6 +68,7 @@ Every test round of the walking code: what was asked, how it was tested, what ca
 | 28 Dec 13:55 | [Normal stance with faster side joints](rounds/2026-12-28-1355-side-gearing.md) | 75 cm/s with side joints 1.4 times as fast. Needs other gears |
 | 28 Dec 15:08 | [Front and back step circles further out](rounds/2026-12-28-1508-stretched-step-circles.md) | 2.5 cm further out: 84 cm/s with a lower knee load. Needs other gears |
 | 28 Dec 15:59 | [Middle feet further out, present gears, and servo power](rounds/2026-12-28-1559-wider-middle-feet.md) | 60 to 72 cm/s from 32 to 47 cm, slips from 44 cm. 67 cm/s at 38 cm, pushed as 068ea7c. Limited by servo speed, not power |
+| 28 Dec 16:49 | [Boot buttons and input lock](rounds/2026-12-28-1649-boot-input-lock.md) | A boots, B exits, input ignored for 1 s. Pushed as dc3ed76 |
 
 ## Versions
 
@@ -88,6 +89,7 @@ Every test round of the walking code: what was asked, how it was tested, what ca
 | cf77f1d | Eyes only: squint at high speed, red eyes on double tap Minus. The walk is the same as cedda21 |
 | f19dbcd | Smoother sprint in every direction, turning 45 °/s |
 | 068ea7c | Sprint at 67 cm/s, body at 24.2 cm while the button is held, middle feet at 38 cm |
+| dc3ed76 | Boot with A, exit with B, 1 s input lock. The walk is the same as 068ea7c |
 
 "Trial" and "patch" mean code that was only tried out and is not in this repository, so it cannot be looked up.
 From 28 December 01:11 UTC on, a column `part` says which section of a walk a row covers. "whole walk" is the total.
