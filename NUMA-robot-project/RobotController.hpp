@@ -56,7 +56,8 @@ public:
 
     // Extra body and foot moves of a dance, on top of the pose the body and the walk ask for
     DancePose dancePose;
-    bool dancing = false;  // dancePose is only used while this is on
+    bool dancing = false;        // dancePose is only used while this is on
+    bool dancingOnSpot = false;  // the feet have to keep their stance meanwhile
     bool canReachDance(const DancePose& dance, bool lookFinished);  // can every leg reach this pose as the robot stands now?
 
     void setFootTarget(size_t legIndex, const Vec3& target);

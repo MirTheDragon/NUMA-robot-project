@@ -40,6 +40,7 @@ DancePlan getDancePlan(Dance dance) {
         case Dance::Bop:       return {5.0f, Emote::Cool};
         case Dance::TippyTaps: return {7.0f, Emote::Happy, 0.8f, 0.f, true};
         case Dance::Headbang:  return {6.15f, Emote::Cool, 0.5f, 0.25f};
+        case Dance::Headbob:   return {1e9f, Emote::None, 0.5f, 1.f, false, true};  // until it is switched off
         case Dance::CrabRave:  return {8.0f, Emote::Happy, 0.8f};
         case Dance::Wave:      return {5.0f, Emote::Happy};
         case Dance::Corkscrew: return {5.7f, Emote::Happy};
@@ -76,6 +77,26 @@ DancePose getDancePose(Dance dance, float t) {
             pose.dipDeg.y = 12.f * bang;
             pose.shift.y = 3.f * bang;
             pose.shift.z = -0.5f * (1.f + bang);
+            break;
+        }
+
+        case Dance::Headbob: {  // the view hops from side to side in an arc, the body follows a moment later
+            constexpr float kHopTime = 0.5f;     // s from one side to the other, with a short stop
+            constexpr float kBodyDelay = 0.08f;  // s the body is behind the head
+            // Where a hop is: side (-1 = right, 1 = left), height of the arc and the nod after landing (0 to 1)
+            struct Hop { float side, arc, nod; };
+            const auto hopAt = [](float time) {
+                const float x = std::max(0.f, time) / kHopTime, part = x - std::floor(x);
+                const float to = static_cast<int>(x) % 2 ? 1.f : -1.f;
+                return Hop{to * (2.f * ease(part / 0.65f) - 1.f), hop(part, 0.f, 0.65f), hop(part, 0.55f, 0.45f)};
+            };
+            const Hop head = hopAt(t), body = hopAt(t - kBodyDelay);
+            pose.headPanDeg = 18.f * head.side;
+            pose.headTiltDeg = 22.f * head.arc - 13.f * head.nod;
+            pose.headingDeg = 7.f * body.side;
+            pose.shift = {-3.f * body.side, 0.f, 1.7f * body.arc - 0.8f * body.nod};
+            pose.dipDeg.x = -5.f * body.side;
+            pose.dipDeg.y = 5.f * body.nod - 4.f * body.arc;  // front up over the arc, down in the nod
             break;
         }
 
@@ -134,7 +155,20 @@ DancePose Dancer::poseAt(const RobotController& robot, float t, float amount, fl
     for (Vec3& foot : pose.feet) foot = {foot.x * feetShare, foot.y * feetShare, foot.z * feetShare};
 
     const RobotBody& body = robot.Body;
-    pose.shift.z += (std::clamp(body.position.z, minHeight, maxHeight) - body.position.z) * rise;
+    if (plan.whileWalking) {
+        // Keeps the height of the walk. Close to the floor only the head moves, the belly would touch
+        const float height = body.position.z;
+        const float room = std::clamp((height - body.originStartingHeight) / (minHeight - body.originStartingHeight), 0.f, 1.f);
+        // Half as far in a walk and less when high up, the legs need their reach and strength for the steps
+        const float walkShare = 0.5f * std::clamp((kTallHeight - height) / (kTallHeight - body.standingHeight), 0.f, 1.f);
+        const float calm = room * (1.f + (walkShare - 1.f) * ease(walking_));
+        pose.shift = {pose.shift.x * calm, pose.shift.y * calm, pose.shift.z * calm};
+        pose.headingDeg *= calm;
+        pose.dipDeg.x *= std::min(room, 2.f * calm);
+        pose.dipDeg.y *= calm;
+    } else {
+        pose.shift.z += (std::clamp(body.position.z, minHeight, maxHeight) - body.position.z) * rise;
+    }
     // Take back the part of the look that the body should not join in with
     const float back = (1.f - plan.bodyLook) * amount;
     const float polar = lookFinished ? body.targetTiltPolarDeg : body.tiltPolarDeg;
@@ -171,15 +205,34 @@ void Dancer::updateSize(RobotController& robot, float dt) {
     while (size_ > 0.f && !fits(robot, 0.f, size_, amount_)) size_ = std::max(0.f, size_ - kSizeStep / 2.f);
 }
 
+void Dancer::play(Dance dance, float wait) {
+    if (isHeadbobbing()) stop();  // any other dance ends it, also when that one cannot start in a walk
+    requested_ = Dance::None;
+    wait_ = wait;
+    requested_ = dance;
+}
+
+void Dancer::toggleHeadbob() {
+    if (isHeadbobbing() && !stopping_) stop();
+    else play(Dance::Headbob);
+}
+
+void Dancer::makeWayForWalk() {
+    if (!getDancePlan(requested_).whileWalking) requested_ = Dance::None;
+    if (isStandingStill()) stopping_ = true;
+}
+
 void Dancer::update(RobotController& robot, bool standing, float dt) {
     if (playing_ == Dance::None) {
         stopping_ = false;
         robot.dancing = false;
-        if (requested_ == Dance::None || !standing) return;
+        robot.dancingOnSpot = false;
+        if (requested_ == Dance::None || (!standing && !getDancePlan(requested_).whileWalking)) return;
         if (wait_ > 0.f) { wait_ = wait_ - dt; return; }
         playing_ = requested_.exchange(Dance::None);
         if (playing_ == Dance::None) return;
         time_ = amount_ = rise_ = 0.f;
+        walking_ = standing ? 0.f : 1.f;
         fittingSize_ = 1.f;
         for (int i = 0; i < kMoments; ++i) {
             while (fittingSize_ > 0.f && !fits(robot, i * kMomentTime, fittingSize_)) fittingSize_ = std::max(0.f, fittingSize_ - kSizeStep);
@@ -201,12 +254,15 @@ void Dancer::update(RobotController& robot, bool standing, float dt) {
     const float amountStep = dt / (ending ? getDancePlan(playing_).easeOut : easeTime);
     amount_ = std::clamp(amount_ + (ending ? -amountStep : amountStep), 0.f, 1.f);
     time_ += dt;
+    walking_ = std::clamp(walking_ + (standing ? -dt : dt) / kWalkBlendTime, 0.f, 1.f);
     updateSize(robot, dt);
 
     robot.dancing = true;
+    robot.dancingOnSpot = isStandingStill();
     robot.dancePose = poseAt(robot, time_, amount_, rise_, size_, false);
     if (ending && amount_ <= 0.f && (rise_ <= 0.f || toGo < 0.05f)) {
         playing_ = Dance::None;
         robot.dancing = false;
+        robot.dancingOnSpot = false;
     }
 }

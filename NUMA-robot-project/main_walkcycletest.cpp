@@ -307,8 +307,8 @@ void ikThread(RobotController& robot) {
 
         // A dance ends when a stick is moved. The sticks work again once the robot stands as before
         const bool sticksUsed = joystickCopy.length() > 0.01f || std::abs(turnInput) > 0.01f;
-        if (sticksUsed) dancer.stop();
-        if (dancer.isPlaying()) {
+        if (sticksUsed) dancer.makeWayForWalk();
+        if (dancer.isStandingStill()) {
             joystickCopy = {0.f, 0.f};
             turnInput = 0.0f;
         }
@@ -503,16 +503,20 @@ int main() {
                     for (const auto& [buttons, dance] : doubleTapDances) if (ev.name == buttons) dancer.play(dance);
                 }
 
+                // Tap B alone: headbob on or off, also in a walk
+                if (ev.type == "click" && ev.name == "B") dancer.toggleHeadbob();
+
                 // Arrow key clicks handle stance opperations
                 if (ev.type == "combo" && ev.name == "A+Up") {
                     // Body one step higher. Double tap → default standing height
-                    changeHeight(robot.Body, robot.Body.heightStep, robot.Body.standingHeight);
+                    if (changeHeight(robot.Body, robot.Body.heightStep, robot.Body.standingHeight)) dancer.stopHeadbob();
                 }
 
                 if (ev.type == "combo" && ev.name == "A+Down") {
                     // Body one step lower. Double tap → the crouch the robot boots in
                     if (changeHeight(robot.Body, -robot.Body.heightStep, robot.Body.originStartingHeight)) {
                         pathPlanner->stanceAdjustment = 0.0f;
+                        dancer.stopHeadbob();
                     }
                 }
 
@@ -548,8 +552,8 @@ int main() {
                 }
 
                 // ── Emotes: X + Right, X + Down ──
-                if (ev.type == "combo" && ev.name == "X+Right") playEmote(Emote::Happy);
-                if (ev.type == "combo" && ev.name == "X+Down")  playEmote(Emote::Sad);
+                if (ev.type == "combo" && ev.name == "X+Right") { playEmote(Emote::Happy); dancer.stopHeadbob(); }
+                if (ev.type == "combo" && ev.name == "X+Down")  { playEmote(Emote::Sad);   dancer.stopHeadbob(); }
 
                 // ── Look lock toggle ──
                 if (ev.type == "click" && ev.name == "RB") {
