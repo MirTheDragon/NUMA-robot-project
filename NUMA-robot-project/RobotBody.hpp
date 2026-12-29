@@ -104,7 +104,7 @@ public:
             
     // Hardcoded collision geometry parameters, all in cm now
     float originStartingHeight = 12.2f;      // 12.2 cm above ground (was 0.122 m)
-    float standingHeight = 28.0f;            // default standing height, chosen on the robot
+    float standingHeight = 30.0f;            // default standing height, chosen on the robot
     float minHeight = 9.2f;                  // lowest the buttons go: the belly rests on the floor, as at the start
     float maxHeight = 45.0f;                 // highest the buttons go. The body stops where the legs are stretched, about 38 cm
     float heightStep = 3.0f;                 // cm per tap on the height buttons

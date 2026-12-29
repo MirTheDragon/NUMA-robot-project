@@ -109,7 +109,7 @@ public:
 
     // Max robot speed in cm/s (grounded feet move this fast)
     // This is the top speed of 3 legs at a time; other walk cycles use a fraction, see WalkCycle::speedFraction_
-    float maxRobotSpeedCmPerSec = 25.0f;
+    float maxRobotSpeedCmPerSec = 30.0f;
     float maxRobotSteeringDeltaDegperSec = 45; // reached with 3 legs at a time. With 2 or 1 the servos limit it to 25 or 8
     float RobotSpeedCmPerSec = 0.0f; // Current speed based on joystick input
 
@@ -123,9 +123,9 @@ public:
                                         // presses it to the ground below that, and it would brake the body
     float softZone = 0.3f;              // cm above the ground where touchdownSpeed applies, because the
                                         // loaded legs and frame give a few mm
-    // A faster swing gives a higher top speed, but the hip and knee servos are already near their rated
-    // speed here, and in the simulator the knee peaks at sudden stick moves rise quickly above it
-    float maxSwingSpeed = 48.0f;        // cm/s a lifted foot may move forward, so the servos can keep up
+    // A faster swing gives a higher top speed. At 60 the knees are overloaded when walking to the side with
+    // servos 15% slower than their datasheet, in the simulator
+    float maxSwingSpeed = 56.0f;        // cm/s a lifted foot may move forward, so the servos can keep up
     float minSwingSpeed = 25.0f;        // cm/s a lifted foot moves at least. Swinging in step with a slow walk
                                         // would leave the legs hanging in the air for seconds
     float maxAirTime = 1.5f;            // s after which a lifted group lands where it is. Safety net: whatever the
