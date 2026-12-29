@@ -46,7 +46,7 @@ std::vector<ComboEvent> comboDefs = {
 
 // Dances on the gamepad: hold B (circle) and tap an arrow
 const std::vector<std::pair<std::string, Dance>> danceButtons = {
-    {"B+Up", Dance::Bop},
+    {"B+Up", Dance::Headbang},
     {"B+Down", Dance::Corkscrew},
     {"B+Left", Dance::Wave},
     {"B+Right", Dance::TippyTaps}
@@ -54,8 +54,8 @@ const std::vector<std::pair<std::string, Dance>> danceButtons = {
 
 // The same with a double tap on the arrow
 const std::vector<std::pair<std::string, Dance>> doubleTapDances = {
-    {"B+Up", Dance::CrabRave},
-    {"B+Left", Dance::Headbang}
+    {"B+Up", Dance::Bop},
+    {"B+Left", Dance::CrabRave}
 };
 
 // s a dance waits when its arrow could still become a double tap. Just longer than DOUBLE_TAP_MS
