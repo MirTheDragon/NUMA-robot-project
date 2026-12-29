@@ -80,6 +80,7 @@ Every test round of the walking code: what was asked, how it was tested, what ca
 | 28 Dec 22:09 | [Boot screen with closed eyes](rounds/2026-12-28-2209-boot-screen.md) | Eyes open slowly at boot, walk unchanged. Pushed as 6634be3, then opening in 2 s without a jump as 6c4b414 |
 | 28 Dec 23:20 | [Standing height 28 cm, taps of 3 cm, step circles checked](rounds/2026-12-28-2320-standing-height-28.md) | Circles are 10 cm in use, shorter only where a leg cannot reach. Pushed as c296e2a |
 | 28 Dec 23:40 | [Crab rave, headbang, tippy taps with the front feet up](rounds/2026-12-28-2340-crab-rave-headbang.md) | Balance is tight in the tippy taps, 4 cm. Height and look now work in a dance. Pushed as 36bfa9b |
+| 29 Dec 00:15 | [Walk at up to 30 cm/s, standing height 30 cm](rounds/2026-12-29-0015-walk-30.md) | 27 cm/s reached ahead, curves 20% quicker. Knees stall to the side if servos are 30% slow. Pushed as d1cd962 |
 | 29 Dec 01:00 | [Headbob while standing and walking](rounds/2026-12-29-0100-headbob.md) | Body moves half as far in a walk, up to 12% more vertical hip load at 28 cm. Pushed as e56dcf7 |
 | 29 Dec 01:14 | [More aggressive bop](rounds/2026-12-29-0114-aggressive-bop.md) | Twice as deep, vertical hip 61% of the limit at 28 cm. Pushed as 5498d53 |
 
@@ -119,6 +120,7 @@ Every test round of the walking code: what was asked, how it was tested, what ca
 | e56dcf7 | Headbob on a tap of B. The walk without it is the same as c296e2a |
 | eef40ac | Dance buttons: B + Up headbang, double tap Up bop, Left hello wave, double tap Left crab rave |
 | 5498d53 | More aggressive bop. The walk is unchanged |
+| d1cd962 | Top speed 30 cm/s, foot swing 56 cm/s, double tap up to 30 cm |
 
 "Trial" and "patch" mean code that was only tried out and is not in this repository, so it cannot be looked up.
 From 28 December 01:11 UTC on, a column `part` says which section of a walk a row covers. "whole walk" is the total.
