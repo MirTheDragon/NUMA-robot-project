@@ -37,7 +37,7 @@ constexpr size_t kFrontRight = 1, kFrontLeft = 2, kMiddleRight = 0, kMiddleLeft 
 
 DancePlan getDancePlan(Dance dance) {
     switch (dance) {
-        case Dance::Bop:       return {5.0f, Emote::Cool};
+        case Dance::Bop:       return {5.0f, Emote::Cool, 0.5f, 0.25f};
         case Dance::TippyTaps: return {7.0f, Emote::Happy, 0.8f, 0.f, true};
         case Dance::Headbang:  return {6.15f, Emote::Cool, 0.5f, 0.25f};
         case Dance::Headbob:   return {1e9f, Emote::None, 0.5f, 1.f, false, true};  // until it is switched off
@@ -51,12 +51,17 @@ DancePlan getDancePlan(Dance dance) {
 DancePose getDancePose(Dance dance, float t) {
     DancePose pose;
     switch (dance) {
-        case Dance::Bop:  // down on every beat, head nodding along, half a turn of the shoulders per beat
-            pose.shift.z = -2.2f * (0.5f - 0.5f * swing(1.8f * t + 0.25f));
-            pose.headTiltDeg = -9.f * (0.5f - 0.5f * swing(1.8f * t + 0.25f));
-            pose.headingDeg = 5.f * swing(0.45f * t);
-            pose.dipDeg.x = 4.f * swing(0.9f * t);
+        case Dance::Bop: {  // slams down on every beat, front first, the shoulders swinging from side to side
+            const float beat = swing(2.f * t + 0.25f);                 // 1 = up, -1 = down, 2 beats a second
+            const float down = 0.5f - 0.5f * beat * (1.4f - 0.4f * beat * beat);  // 0 to 1, fast halfway with a short stop at both ends
+            const float side = swing(0.5f * t);                        // a new side every second beat
+            pose.shift = {3.f * side, 0.f, 1.5f - 4.5f * down};  // from above its height, so the belly stays off the floor
+            pose.headTiltDeg = 8.f - 30.f * down;
+            pose.headingDeg = -8.f * side;
+            pose.dipDeg.x = 6.f * swing(1.f * t);
+            pose.dipDeg.y = 7.f * down;
             break;
+        }
 
         case Dance::TippyTaps: {  // sit back on four legs, front feet tapping the air one after the other
             const float back = during(t, 0.f, 7.0f, 1.0f), up = during(t, 0.8f, 6.2f, 0.6f);
