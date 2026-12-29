@@ -81,6 +81,7 @@ Every test round of the walking code: what was asked, how it was tested, what ca
 | 28 Dec 23:20 | [Standing height 28 cm, taps of 3 cm, step circles checked](rounds/2026-12-28-2320-standing-height-28.md) | Circles are 10 cm in use, shorter only where a leg cannot reach. Pushed as c296e2a |
 | 28 Dec 23:40 | [Crab rave, headbang, tippy taps with the front feet up](rounds/2026-12-28-2340-crab-rave-headbang.md) | Balance is tight in the tippy taps, 4 cm. Height and look now work in a dance. Pushed as 36bfa9b |
 | 29 Dec 01:00 | [Headbob while standing and walking](rounds/2026-12-29-0100-headbob.md) | Body moves half as far in a walk, up to 12% more vertical hip load at 28 cm. Pushed as e56dcf7 |
+| 29 Dec 01:14 | [More aggressive bop](rounds/2026-12-29-0114-aggressive-bop.md) | Twice as deep, vertical hip 61% of the limit at 28 cm. Pushed as 5498d53 |
 
 ## Versions
 
@@ -116,6 +117,8 @@ Every test round of the walking code: what was asked, how it was tested, what ca
 | c296e2a | Height taps of 3 cm, double tap up to 28 cm |
 | 36bfa9b | Crab rave, headbang, new tippy taps, look and height work in a dance. The walk is the same as c296e2a |
 | e56dcf7 | Headbob on a tap of B. The walk without it is the same as c296e2a |
+| eef40ac | Dance buttons: B + Up headbang, double tap Up bop, Left hello wave, double tap Left crab rave |
+| 5498d53 | More aggressive bop. The walk is unchanged |
 
 "Trial" and "patch" mean code that was only tried out and is not in this repository, so it cannot be looked up.
 From 28 December 01:11 UTC on, a column `part` says which section of a walk a row covers. "whole walk" is the total.
