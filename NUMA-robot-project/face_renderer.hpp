@@ -22,6 +22,9 @@ void playEmote(Emote emote);
 // Keep an emote on until it is changed to None. playEmote goes before it.
 void holdEmote(Emote emote);
 
+// Flash the words of flashWords over the whole screen, one at a time. The face continues where it was.
+void playFlashWords();
+
 // Boot screen: close the eyes and show these lines of text above them. Returns false without a font.
 bool closeEyes(const std::vector<std::string>& lines);
 

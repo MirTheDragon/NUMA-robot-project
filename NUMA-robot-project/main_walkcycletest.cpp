@@ -61,7 +61,8 @@ const std::vector<std::pair<std::string, Dance>> doubleTapDances = {
 
 // Face animations on a double tap: hold X. One tap on such an arrow waits for a second one first
 const std::vector<std::pair<std::string, std::function<void()>>> doubleTapFaces = {
-    {"X+Up", [] { playEmote(Emote::Joint); }}
+    {"X+Up", [] { playEmote(Emote::Joint); }},
+    {"X+Down", playFlashWords}
 };
 
 // s a dance or face button waits when its arrow could still become a double tap. Just longer than DOUBLE_TAP_MS

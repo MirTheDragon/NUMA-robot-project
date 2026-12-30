@@ -140,6 +140,17 @@ const int bootTextSize   = 28;
 const int bootTextTop    = 44;    // top of the first line
 const int bootLineHeight = 42;
 
+// === Flashing Words ===
+// One word at a time in big fat white letters. The face stands still meanwhile and goes on after it
+const std::vector<std::string> flashWords = {"DONT", "CALL", "ME", "CLANKER", "MEAT", "PLEP"};  // A to Z, ! and '
+const int wordFrames    = 8;        // each word stays this long, 30 frames per second
+const int wordGapFrames = 2;        // black before the next one
+const float letterHeight = 280;
+const float letterGap    = 9;       // pixels between two letters
+const float maxLetterWidth = 150;   // the longest word sets the width of the letters, up to this
+const int wordMargin     = 8;       // pixels left free at the sides
+const SDL_Color wordColor = {255, 255, 255, 255};
+
 // === Red Eyes ===
 // Small red squares that look around and change size like the blue idle eyes, but never blink or squint
 const int redEyeSize = 110;          // width and height
@@ -192,6 +203,7 @@ static int highGlitchWait = 0;                            // frames until the ne
 static bool asleep = false;                               // boot screen: eyes closed
 static int wakeFrame = wakeFrames;                        // frames since the eyes began to open. Awake from wakeFrames on
 static std::vector<SDL_Texture*> bootText;                // one picture per line
+static int wordFrame = -1;                                // frames since the first flashing word. -1 = no words
 static SDL_Window* window = nullptr;
 static SDL_Renderer* renderer = nullptr;
 
@@ -820,7 +832,122 @@ void drawJoint() {
     updateAndDrawBits();
 }
 
+// === Flashing words: block letters ===
+// A letter is built from white parts and black cut-outs, in percent of its width and height
+struct LetterPart {
+    SDL_Color color;
+    float radius;          // pixels
+    EyePoint corners[4];   // clockwise
+};
+struct Letter {
+    float width;           // 1 = normal letter
+    std::vector<LetterPart> parts;
+};
+
+Letter getLetter(char c) {
+    const SDL_Color black = {0, 0, 0, 255};
+    const float stem = 36, right = 100 - stem, bar = 14, low = 100 - bar;  // thickness of the upright and the flat strokes
+    const float outer = 30, inner = 10, sharp = 3;                          // corner radius
+    auto box = [](SDL_Color color, float radius, float x1, float y1, float x2, float y2) {
+        return LetterPart{color, radius, {{x1, y1}, {x2, y1}, {x2, y2}, {x1, y2}}};
+    };
+    auto ink = [&](float x1, float y1, float x2, float y2) { return box(wordColor, sharp, x1, y1, x2, y2); };
+    auto round = [&](float x1, float y1, float x2, float y2) { return box(wordColor, outer, x1, y1, x2, y2); };
+    auto hole = [&](float x1, float y1, float x2, float y2) { return box(black, inner, x1, y1, x2, y2); };
+    auto cut = [&](float x1, float y1, float x2, float y2) { return box(black, 0, x1, y1, x2, y2); };
+    // Sloping stroke from a flat top edge to a flat bottom edge
+    auto slope = [&](float top1, float top2, float yTop, float bottom1, float bottom2, float yBottom) {
+        return LetterPart{wordColor, sharp, {{top1, yTop}, {top2, yTop}, {bottom2, yBottom}, {bottom1, yBottom}}};
+    };
+
+    switch (c) {
+        case 'A': return {1, {round(0, 0, 100, 100), ink(0, 50, 100, 100), hole(stem, bar, right, 50), cut(stem, 64, right, 101)}};
+        case 'B': return {1, {round(0, 0, 100, 51), round(0, 49, 100, 100), ink(0, 0, 50, 100), hole(stem, bar, right, 43), hole(stem, 57, right, low)}};
+        case 'C': return {1, {round(0, 0, 100, 100), hole(stem, bar, right, low), cut(right - 1, 37, 101, 63)}};
+        case 'D': return {1, {round(0, 0, 100, 100), ink(0, 0, 50, 100), hole(stem, bar, right, low)}};
+        case 'E': return {0.9f, {ink(0, 0, stem + 4, 100), ink(0, 0, 100, bar), ink(0, 43, 90, 43 + bar), ink(0, low, 100, 100)}};
+        case 'F': return {0.9f, {ink(0, 0, stem + 4, 100), ink(0, 0, 100, bar), ink(0, 43, 90, 43 + bar)}};
+        case 'G': return {1, {round(0, 0, 100, 100), hole(stem, bar, right, low), cut(right - 1, 32, 101, 48), ink(52, 48, 100, 48 + bar)}};
+        case 'H': return {1, {ink(0, 0, stem, 100), ink(right, 0, 100, 100), ink(0, 43, 100, 43 + bar)}};
+        case 'I': return {0.36f, {ink(0, 0, 100, 100)}};
+        case 'J': return {1, {round(0, 0, 100, 100), ink(right, 0, 100, 50), hole(stem, bar, right, low), cut(-1, -1, right, 66)}};
+        case 'K': return {1, {ink(0, 0, stem, 100), slope(63, 100, 0, 30, 69, 50), slope(30, 69, 50, 63, 100, 100)}};
+        case 'L': return {0.9f, {ink(0, 0, stem + 4, 100), ink(0, low, 100, 100)}};
+        case 'M': return {1.35f, {ink(0, 0, 27, 100), ink(73, 0, 100, 100), slope(0, 28, 0, 38, 62, 66), slope(72, 100, 0, 38, 62, 66)}};
+        case 'N': return {1, {ink(0, 0, stem - 3, 100), ink(right + 3, 0, 100, 100), slope(0, 36, 0, 64, 100, 100)}};
+        case 'O': return {1, {round(0, 0, 100, 100), hole(stem, bar, right, low)}};
+        case 'P': return {1, {round(0, 0, 100, 58), ink(0, 0, 50, 58), ink(0, 0, stem, 100), hole(stem, bar, right, 44)}};
+        case 'Q': return {1, {round(0, 0, 100, 100), hole(stem, bar, right, low), slope(40, 74, 76, 58, 92, 97)}};
+        case 'R': return {1, {round(0, 0, 100, 58), ink(0, 0, 50, 58), ink(0, 0, stem, 100), slope(34, 72, 54, 63, 100, 100), hole(stem, bar, right, 44)}};
+        case 'S': return {1, {round(0, 0, 100, 100), hole(stem, bar, right, 43), hole(stem, 57, right, low), cut(right - 14, 29, 101, 43), cut(-1, 57, stem + 14, 71)}};
+        case 'T': return {1, {ink(0, 0, 100, bar), ink(32, 0, 68, 100)}};
+        case 'U': return {1, {round(0, 0, 100, 100), ink(0, 0, 100, 50), hole(stem, bar, right, low), cut(stem, -1, right, 50)}};
+        case 'V': return {1, {slope(0, 36, 0, 32, 68, 100), slope(64, 100, 0, 32, 68, 100)}};
+        case 'W': return {1.35f, {ink(0, 0, 27, 100), ink(73, 0, 100, 100), slope(38, 62, 34, 0, 28, 100), slope(38, 62, 34, 72, 100, 100)}};
+        case 'X': return {1, {slope(0, 37, 0, 63, 100, 100), slope(63, 100, 0, 0, 37, 100)}};
+        case 'Y': return {1, {slope(0, 36, 0, 32, 68, 55), slope(64, 100, 0, 32, 68, 55), ink(32, 50, 68, 100)}};
+        case 'Z': return {1, {ink(0, 0, 100, bar), ink(0, low, 100, 100), slope(61, 100, 5, 0, 39, 95)}};
+        case '!': return {0.36f, {ink(0, 0, 100, 74), ink(0, 87, 100, 100)}};
+        case '\'': return {0.3f, {ink(0, 0, 100, 22)}};
+        default:  return {0.5f, {}};  // space, or a letter that is missing here
+    }
+}
+
+// Width of a word in normal letters, without the gaps
+float getWordWidth(const std::string& word) {
+    float width = 0;
+    for (char c : word) width += getLetter(c).width;
+    return width;
+}
+
+// Width of a normal letter, the same for all words: the longest one just fits
+float getLetterWidth() {
+    float width = maxLetterWidth;
+    for (const std::string& word : flashWords) {
+        if (!word.empty()) width = std::min(width, (SCREEN_WIDTH - 2 * wordMargin - (word.size() - 1) * letterGap) / getWordWidth(word));
+    }
+    return width;
+}
+
+void drawWord(const std::string& word) {
+    if (word.empty()) return;
+    static const float letterWidth = getLetterWidth();
+    float left = (SCREEN_WIDTH - getWordWidth(word) * letterWidth - (word.size() - 1) * letterGap) / 2;
+    const float top = (SCREEN_HEIGHT - letterHeight) / 2;
+    for (char c : word) {
+        const Letter letter = getLetter(c);
+        const float width = letter.width * letterWidth;
+        for (const LetterPart& part : letter.parts) {
+            EyePoint corners[4];
+            for (int i = 0; i < 4; ++i) corners[i] = {left + part.corners[i].x * width / 100, top + part.corners[i].y * letterHeight / 100};
+            drawRoundedShape(corners, part.radius, part.radius * 1.5f, part.color);
+        }
+        left += width + letterGap;
+    }
+}
+
+void playFlashWords() {
+    if (!isDozing()) wordFrame = 0;
+}
+
+// Draw the word of this frame. Returns false when there are none, then the face is drawn
+bool drawFlashWords() {
+    if (wordFrame < 0) return false;
+    const size_t word = wordFrame / (wordFrames + wordGapFrames);
+    if (word >= flashWords.size()) {
+        wordFrame = -1;
+        return false;
+    }
+    SDL_SetRenderDrawColor(getRenderer(), 0, 0, 0, 255);
+    SDL_RenderClear(getRenderer());
+    if (wordFrame % (wordFrames + wordGapFrames) < wordFrames) drawWord(flashWords[word]);
+    SDL_RenderPresent(getRenderer());
+    ++wordFrame;
+    return true;
+}
+
 void updateAndDrawEyes() {
+    if (drawFlashWords()) return;  // nothing of the face moves on until they are over
     const bool dozing = isDozing();
     updateJoint();
     updateEyeShape();
