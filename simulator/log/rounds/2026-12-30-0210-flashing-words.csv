@@ -1,0 +1,5 @@
+code,legs,test,height_cm,setting,value,word_flashes,sad,kept
+177539d,,Down once,,flashing words button,X + double tap Down,0,1,summary
+177539d,,Down twice,,flashing words button,X + double tap Down,1,0,summary
+177539d,,Up once,,flashing words button,X + double tap Down,0,0,summary
+177539d,,Up twice,,flashing words button,X + double tap Down,0,0,summary
