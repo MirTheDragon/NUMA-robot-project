@@ -1,0 +1,5 @@
+code,legs,test,height_cm,setting,value,face_changes,joints,kept
+3b771ee,,Up once,,joint button,X + double tap Up,1,0,summary
+3b771ee,,Up once again,,joint button,X + double tap Up,1,0,summary
+3b771ee,,Up twice,,joint button,X + double tap Up,0,1,summary
+3b771ee,,Up then Right,,joint button,X + double tap Up,1,0,summary

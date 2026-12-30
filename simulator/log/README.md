@@ -83,6 +83,7 @@ Every test round of the walking code: what was asked, how it was tested, what ca
 | 29 Dec 00:15 | [Walk at up to 30 cm/s, standing height 30 cm](rounds/2026-12-29-0015-walk-30.md) | 27 cm/s reached ahead, curves 20% quicker. Knees stall to the side if servos are 30% slow. Pushed as d1cd962 |
 | 29 Dec 01:00 | [Headbob while standing and walking](rounds/2026-12-29-0100-headbob.md) | Body moves half as far in a walk, up to 12% more vertical hip load at 28 cm. Pushed as e56dcf7 |
 | 29 Dec 01:14 | [More aggressive bop](rounds/2026-12-29-0114-aggressive-bop.md) | Twice as deep, vertical hip 61% of the limit at 28 cm. Pushed as 5498d53 |
+| 30 Dec 01:52 | [Joint emote on X + double tap Up](rounds/2026-12-30-0152-joint-button.md) | One tap still changes the face, 0.45 s later. Pushed as 3b771ee |
 
 ## Versions
 
