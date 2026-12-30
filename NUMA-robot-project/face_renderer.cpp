@@ -92,6 +92,44 @@ EmotePlan getEmote(Emote emote) {
     }
 }
 
+// === Joint ===
+// A big joint swings up under the eyes, gets lit, is gone in one pull, and leaves in a cloud of smoke.
+// Lengths of the parts in frames, 30 per second
+const int jointRaiseFrames  = 24;
+const int jointLightFrames  = 24;
+const int jointBurnFrames   = 90;   // the one long pull
+const int jointHoldFrames   = 18;   // holds its breath, the stub flies off
+const int jointExhaleFrames = 75;
+const int jointBurnStart   = jointRaiseFrames + jointLightFrames;
+const int jointHoldStart   = jointBurnStart + jointBurnFrames;
+const int jointExhaleStart = jointHoldStart + jointHoldFrames;
+const int jointEnd         = jointExhaleStart + jointExhaleFrames;
+
+const float jointMouthX = 318, jointMouthY = 430;  // the end it is smoked from
+const float jointLength = 436, jointStubLength = 40;   // the stub is what is left after the pull
+const float jointHalfThin = 17, jointHalfThick = 46;  // half the thickness at the mouth and at the tip
+const float jointAngle = -0.19f;                      // radians, the tip points up to the right
+
+const SDL_Color jointPaperColor  = {236, 246, 250, 255};
+const SDL_Color jointShadeColor  = {176, 208, 220, 255};
+const SDL_Color jointWeedColor   = {158, 188, 142, 255};  // green that shows through the paper
+const SDL_Color jointAshColor    = {122, 134, 142, 255};
+const SDL_Color jointEmberColor  = {255, 96, 20, 255};
+const SDL_Color jointHotColor    = {255, 214, 96, 255};
+const SDL_Color smokeColor       = {186, 214, 226, 255};
+const SDL_Color smokeDarkColor   = {92, 124, 142, 255};
+
+// === High ===
+// After the joint: heavy lids, pink eyes that slowly turn white again, a dark red outline and now and then a short glitch.
+// Other expressions still work, and have the same colours
+const int highFrames = 30 * 30;            // 30 s
+const int highFadeFrames = 45;             // the outline takes this long to turn red, and blue again
+const int highGlitchMinFrames = 5,  highGlitchMaxFrames = 13;   // length of a glitch
+const int highGlitchMinWait   = 60, highGlitchMaxWait   = 170;  // time between two
+const EyeShape highShape = {0.48f, 0.38f, 0.10f, 1.05f, 0.6f, 0.0f, 8.0f};
+const SDL_Color highGlowColor = {215, 26, 20, 8};
+const SDL_Color highPupilColor = {255, 200, 215, 245};  // the white of the blue eyes turns light pink during the pull, and slowly back
+
 // === Boot Screen ===
 // The eyes are closed under the instructions. When the robot starts the text fades and the eyes open slowly
 const int wakeFrames     = 60;    // time to open the eyes, 30 frames per second
@@ -145,6 +183,12 @@ static EmotePlan emote = getEmote(Emote::None);           // emote playing now
 static std::atomic<Emote> heldEmote{Emote::None};         // stays on, set from the walking thread
 static int emoteFrame = 0;                                // frames since it began. Over from emote.frames on
 static float redLevel = 0;                                // 0 = blue eyes, 1 = red eyes, glitching in between
+static int jointFrame = jointEnd;                         // frames since the joint came up. Over from jointEnd on
+static int highFrame = highFrames;                        // frames since it began to breathe out. Sober from highFrames on
+static float highLevel = 0;                               // 0 = normal outline, 1 = dark red
+static float pinkLevel = 0;                               // 0 = white pupils, 1 = light pink
+static int highGlitchFrame = 0;                           // frames left of the glitch now
+static int highGlitchWait = 0;                            // frames until the next one
 static bool asleep = false;                               // boot screen: eyes closed
 static int wakeFrame = wakeFrames;                        // frames since the eyes began to open. Awake from wakeFrames on
 static std::vector<SDL_Texture*> bootText;                // one picture per line
@@ -215,6 +259,12 @@ void setEyeMode(EyeMode mode) {
 }
 
 void playEmote(Emote chosen) {
+    if (chosen == Emote::Joint) {
+        if (!asleep && wakeFrame >= wakeFrames) jointFrame = 0;
+        emoteFrame = emote.frames;
+        return;
+    }
+    if (jointFrame < jointExhaleStart) jointFrame = jointEnd;  // another emote takes the joint away
     emote = getEmote(chosen);
     emoteFrame = 0;
 }
@@ -289,6 +339,21 @@ void drawBootText() {
     }
 }
 
+// The joint is in the picture. While it breathes out the eyes are free again
+bool isSmoking() {
+    return jointFrame < jointExhaleStart;
+}
+
+// What the eyes do with the joint in the picture
+EyeShape getJointShape() {
+    if (jointFrame < jointBurnStart) return {0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, -34.0f};  // make room and look at it
+    if (jointFrame < jointHoldStart) {                                                      // squeeze harder and harder
+        const float t = (float)(jointFrame - jointBurnStart) / jointBurnFrames;
+        return {0.12f + 0.20f * t, 0.16f + 0.26f * t, 0.10f + 0.16f * t, 1.0f + 0.08f * t, 1.0f, 0.0f, -38.0f};
+    }
+    return {0.0f, 0.0f, 0.0f, 1.16f, 0.2f, 0.0f, -14.0f};  // wide open, holding its breath
+}
+
 // Move the shape on screen a step towards the shape of the emote, or else of the chosen mode
 void updateEyeShape() {
     if (isDozing()) {
@@ -297,8 +362,9 @@ void updateEyeShape() {
     }
     if (emoteFrame < emote.frames) ++emoteFrame;
     if (eyeMode == EyeMode::Red && redLevel < 1.0f) return;  // keep the shape the blue eyes had
-    const EyeShape target = emoteFrame < emote.frames ? emote.shape
-                          : heldEmote != Emote::None ? getEmote(heldEmote).shape : getEyeShape(eyeMode);
+    const EyeShape target = isSmoking() ? getJointShape() : emoteFrame < emote.frames ? emote.shape
+                          : heldEmote != Emote::None ? getEmote(heldEmote).shape
+                          : highFrame < highFrames && eyeMode != EyeMode::Sprint ? highShape : getEyeShape(eyeMode);
     for (float EyeShape::*part : {&EyeShape::topLidOuter, &EyeShape::topLidInner, &EyeShape::bottomLid,
                                   &EyeShape::widthScale, &EyeShape::gazeScale, &EyeShape::closed,
                                   &EyeShape::lower}) {
@@ -397,20 +463,13 @@ void drawClosedEye(float x, float y, float halfWidth, float bent, float size, SD
     drawSmile(x, y, halfWidth - rimX - (pen - rimY), path, bend, pen - rimY, pupil);
 }
 
-// Rounded box with a sloping top: like roundedBoxRGBA, with a top height for each side
-void drawSlopedBox(float x1, float yTopLeft, float yTopRight, float x2, float yBottom, float radius, SDL_Color color,
-                  const GlitchBand* band = nullptr) {
-    yTopLeft  = std::min(yTopLeft, yBottom);   // stays closed in the middle of a blink
-    yTopRight = std::min(yTopRight, yBottom);
-    const EyePoint corners[4] = {{x1, yTopLeft}, {x2, yTopRight}, {x2, yBottom}, {x1, yBottom}};
+// Shape with four rounded corners, given clockwise. A corner may not use more than maxCut of its sides
+void drawRoundedShape(const EyePoint (&corners)[4], float radius, float maxCut, SDL_Color color, const GlitchBand* band = nullptr) {
     const int arcSteps = 8;  // points per rounded corner
     Sint16 px[4 * (arcSteps + 1)], py[4 * (arcSteps + 1)];
     int n = 0;
 
-    // The rounding may not use more than half of the shortest side
-    const float shortest = std::min({x2 - x1, yBottom - yTopLeft, yBottom - yTopRight});
-    const float maxCut = std::max(0.0f, shortest / 2);
-
+    maxCut = std::max(0.0f, maxCut);
     for (int k = 0; k < 4; ++k) {
         const EyePoint c = corners[k], before = corners[(k + 3) % 4], after = corners[(k + 1) % 4];
         const float lenIn = std::max(1.0f, std::hypot(before.x - c.x, before.y - c.y));
@@ -438,6 +497,44 @@ void drawSlopedBox(float x1, float yTopLeft, float yTopRight, float x2, float yB
     fillOutline(px, py, n, color, band);
 }
 
+// Rounded box with a sloping top: like roundedBoxRGBA, with a top height for each side
+void drawSlopedBox(float x1, float yTopLeft, float yTopRight, float x2, float yBottom, float radius, SDL_Color color,
+                  const GlitchBand* band = nullptr) {
+    yTopLeft  = std::min(yTopLeft, yBottom);   // stays closed in the middle of a blink
+    yTopRight = std::min(yTopRight, yBottom);
+    const EyePoint corners[4] = {{x1, yTopLeft}, {x2, yTopRight}, {x2, yBottom}, {x1, yBottom}};
+    // The rounding may not use more than half of the shortest side
+    drawRoundedShape(corners, radius, std::min({x2 - x1, yBottom - yTopLeft, yBottom - yTopRight}) / 2, color, band);
+}
+
+// While high: count down to the next glitch, and through the one now
+void updateHigh(bool blinking) {
+    if (highFrame < highFrames) ++highFrame;
+    const bool high = highFrame < highFrames;
+    highLevel = std::clamp(highLevel + (high ? 1.0f : -1.0f) / highFadeFrames, 0.0f, 1.0f);
+    // Pink grows with the pull and then slowly returns to white over the whole time, in every blue expression
+    const bool pulling = jointFrame > jointBurnStart && isSmoking();
+    const float pink = pulling ? 1.0f : 1.0f - (float)highFrame / highFrames;
+    pinkLevel += std::clamp(pink - pinkLevel, -1.0f / highFadeFrames, 1.0f / jointBurnFrames);
+    if (!high || isSmoking()) highGlitchFrame = 0;
+    else if (highGlitchFrame > 0) --highGlitchFrame;
+    else if (--highGlitchWait <= 0 && !blinking && eyeShape.closed == 0) {
+        highGlitchFrame = randRange(highGlitchMinFrames, highGlitchMaxFrames);
+        highGlitchWait = randRange(highGlitchMinWait, highGlitchMaxWait);
+    }
+}
+
+// Bands for a glitch while high: the eyes keep their shape, some bands jump and a few have the other eyes' colour
+void cutHighGlitch(std::vector<GlitchBand>& bands, float eyes) {
+    bands.clear();
+    for (int top = 0; top < SCREEN_HEIGHT; top = bands.back().bottom + 1) {
+        GlitchBand band{top, std::min(top + randRange(12, 54), SCREEN_HEIGHT - 1), 0, eyes, eyes, 1};
+        if (randRange(0, 99) < 60) band.jump = randRange(-glitchMaxJump, glitchMaxJump) * 2 / 3;
+        if (randRange(0, 99) < 22) band.color = 1.0f - eyes;
+        bands.push_back(band);
+    }
+}
+
 // Move towards the chosen eyes and cut the screen into new bands. Empty while the blue eyes are on
 const std::vector<GlitchBand>& updateGlitch() {
     static std::vector<GlitchBand> bands;
@@ -452,7 +549,13 @@ const std::vector<GlitchBand>& updateGlitch() {
     }
     if (redLevel > 0.0f && redLevel < 1.0f) emoteFrame = emote.frames;
 
-    if (redLevel <= 0.0f) bands.clear();
+    if ((redLevel <= 0.0f || redLevel >= 1.0f) && highGlitchFrame > 0) {
+        if (--holdFrames <= 0 || bands.size() < 2) {
+            holdFrames = glitchHoldFrames;
+            cutHighGlitch(bands, redLevel);
+        }
+    }
+    else if (redLevel <= 0.0f) bands.clear();
     else if (redLevel >= 1.0f) bands = {{0, SCREEN_HEIGHT - 1, 0, 1.0f, 1.0f, 1.0f}};  // steady red eyes
     else {
         if (before <= 0.0f || before >= 1.0f || --holdFrames <= 0) {
@@ -475,8 +578,251 @@ const std::vector<GlitchBand>& updateGlitch() {
     return bands;
 }
 
+SDL_Color mixColor(SDL_Color a, SDL_Color b, float t) {
+    auto mix = [t](Uint8 from, Uint8 to) { return static_cast<Uint8>(std::lround(from + (to - from) * t)); };
+    return {mix(a.r, b.r), mix(a.g, b.g), mix(a.b, b.b), mix(a.a, b.a)};
+}
+
+float randFloat(float minVal, float maxVal) {
+    return minVal + (maxVal - minVal) * (rng() % 1001) / 1000.0f;
+}
+
+// === Joint: smoke, ash and sparks ===
+enum class BitKind { Smoke, Ash, Spark };
+
+// A loose rounded square that drifts, turns and fades
+struct Bit {
+    BitKind kind;
+    float x, y, speedX, speedY;
+    float size, growth;    // pixels, and pixels per frame
+    float angle, spin;     // radians, and radians per frame
+    int age, life;         // frames
+    float strength;        // 1 = solid when it is most visible
+    float tone = 0;        // smoke: 0 = light, 1 = dark
+};
+static std::vector<Bit> bits;
+const size_t maxBits = 90;  // keeps the drawing time in check
+
+void addBit(const Bit& bit) {
+    if (bits.size() < maxBits) bits.push_back(bit);
+}
+
+// Smoke that rises from a point
+void addSmoke(float x, float y, float size, float strength) {
+    addBit({BitKind::Smoke, x + randFloat(-8, 8), y, randFloat(-0.9f, 0.9f), randFloat(-4.6f, -2.8f), size, size * 0.045f,
+            randFloat(0, 1.5f), randFloat(-0.04f, 0.04f), 0, randRange(26, 42), strength, randFloat(0, 0.7f)});
+}
+
+void drawTurnedBox(float x, float y, float halfW, float halfH, float angle, float radius, SDL_Color color) {
+    const float c = std::cos(angle), s = std::sin(angle);
+    auto corner = [&](float u, float v) { return EyePoint{x + u * c - v * s, y + u * s + v * c}; };
+    const EyePoint corners[4] = {corner(-halfW, -halfH), corner(halfW, -halfH), corner(halfW, halfH), corner(-halfW, halfH)};
+    drawRoundedShape(corners, radius, std::min(halfW, halfH), color);
+}
+
+void updateAndDrawBits() {
+    for (Bit& bit : bits) {
+        ++bit.age;
+        bit.x += bit.speedX;
+        bit.y += bit.speedY;
+        bit.size += bit.growth;
+        bit.angle += bit.spin;
+        if (bit.kind == BitKind::Smoke) {  // slows down in the air
+            bit.speedX *= 0.965f;
+            bit.speedY = bit.speedY * 0.965f - 0.06f;
+            bit.growth *= 0.97f;
+        }
+        else bit.speedY += bit.kind == BitKind::Ash ? 0.75f : 0.35f;  // falls
+
+        const float t = std::min(1.0f, (float)bit.age / bit.life);
+        if (bit.kind == BitKind::Smoke) {
+            const float visible = bit.strength * std::min(1.0f, bit.age / 4.0f) * (1 - t) * (1 + t);
+            SDL_Color color = mixColor(smokeColor, smokeDarkColor, bit.tone);
+            color.a = static_cast<Uint8>(80 * visible);
+            drawTurnedBox(bit.x, bit.y, bit.size * 1.18f, bit.size * 1.18f, bit.angle, bit.size * 0.62f, color);
+            color.a = static_cast<Uint8>(120 * visible);
+            drawTurnedBox(bit.x, bit.y, bit.size, bit.size, bit.angle, bit.size * 0.5f, color);
+        } else {
+            SDL_Color color = bit.kind == BitKind::Ash ? jointAshColor : mixColor(jointHotColor, jointEmberColor, t);
+            color.a = static_cast<Uint8>(255 * (1 - t * t));
+            drawTurnedBox(bit.x, bit.y, bit.size, bit.size, bit.angle, bit.size * 0.5f, color);
+        }
+    }
+    bits.erase(std::remove_if(bits.begin(), bits.end(), [](const Bit& bit) {
+        return bit.age >= bit.life || bit.y > SCREEN_HEIGHT + 60;
+    }), bits.end());
+}
+
+// === Joint: the thing itself ===
+// Where the joint is now. Points on it are given by the distance from the mouth end and from its middle line
+struct JointPlace {
+    float x, y, angle;
+    EyePoint at(float along, float across) const {
+        const float c = std::cos(angle), s = std::sin(angle);
+        return {x + along * c - across * s, y + along * s + across * c};
+    }
+};
+
+float getJointHalfWidth(float along) {
+    return jointHalfThin + (jointHalfThick - jointHalfThin) * along / jointLength;
+}
+
+// Length that is left. The pull starts gently and gets greedy
+float getJointLeft() {
+    const float t = std::clamp((float)(jointFrame - jointBurnStart) / jointBurnFrames, 0.0f, 1.0f);
+    return jointLength - (jointLength - jointStubLength) * std::pow(t, 1.35f);
+}
+
+JointPlace getJointPlace() {
+    JointPlace place{jointMouthX, jointMouthY, jointAngle};
+    if (jointFrame < jointRaiseFrames) {  // swings up from below, a little too far, and settles
+        const float t = (float)jointFrame / jointRaiseFrames - 1;
+        const float away = -(2.4f * t * t * t + 1.4f * t * t);
+        place.y += 330 * away;
+        place.angle += 0.95f * away;
+    }
+    else if (jointFrame >= jointHoldStart) {  // the stub is spat out
+        const float t = jointFrame - jointHoldStart;
+        place.x -= 15 * t;
+        place.y += -13 * t + 1.1f * t * t;
+        place.angle -= 0.42f * t;
+    }
+    else if (jointFrame >= jointBurnStart) {  // trembles with the pull
+        const float pull = (float)(jointFrame - jointBurnStart) / jointBurnFrames;
+        place.y += 3.5f * pull * std::sin(jointFrame * 2.4f);
+        place.angle += 0.008f * pull * std::sin(jointFrame * 1.9f);
+    }
+    return place;
+}
+
+// Piece of the joint between two distances from the mouth end. grow makes it thicker
+void drawJointPart(const JointPlace& place, float from, float to, float grow, float radius, SDL_Color color) {
+    const float h1 = getJointHalfWidth(from) + grow, h2 = getJointHalfWidth(to) + grow;
+    const EyePoint corners[4] = {place.at(from, -h1), place.at(to, -h2), place.at(to, h2), place.at(from, h1)};
+    drawRoundedShape(corners, radius, std::min({(to - from) / 2, h1, h2}), color);
+}
+
+// Soft light around a point
+void drawJointGlow(EyePoint centre, float size, SDL_Color color) {
+    const int layers = 14;
+    for (int i = layers; i > 0; --i) {
+        const float half = size * i / layers;
+        drawTurnedBox(centre.x, centre.y, half, half, jointAngle, half * 0.7f, {color.r, color.g, color.b, 11});
+    }
+}
+
+// Lighter that comes up under the tip
+void drawLighter(EyePoint tip) {
+    const float t = (float)(jointFrame - jointRaiseFrames) / jointLightFrames;
+    const float up = std::sin(static_cast<float>(M_PI) * std::clamp(t * 1.05f, 0.0f, 1.0f));
+    const float x = tip.x - 8, top = SCREEN_HEIGHT - 62 * std::min(1.0f, up * 1.7f);
+    if (t > 0.18f && t < 0.88f) {
+        const float flicker = 1 + 0.12f * std::sin(jointFrame * 2.7f);
+        const EyePoint flame[4] = {{x - 3, top - 74 * flicker}, {x + 5, top - 74 * flicker}, {x + 17, top - 6}, {x - 17, top - 6}};
+        const EyePoint core[4]  = {{x - 2, top - 44 * flicker}, {x + 2, top - 44 * flicker}, {x + 9, top - 6}, {x - 9, top - 6}};
+        drawJointGlow({x, top - 34}, 74, jointEmberColor);
+        drawRoundedShape(flame, 12, 14, jointEmberColor);
+        drawRoundedShape(core, 7, 8, jointHotColor);
+    }
+    drawTurnedBox(x, top + 2, 15, 9, 0, 4, jointAshColor);
+    drawTurnedBox(x, top + 64, 25, 58, 0, 10, eyeFillColor);
+    drawTurnedBox(x, top + 66, 19, 52, 0, 8, pupilColor);
+}
+
+// One frame further: the eyes follow the glow, and smoke, sparks and ash come loose
+void updateJoint() {
+    if (jointFrame >= jointEnd) return;
+    ++jointFrame;
+    if (jointFrame == jointExhaleStart) {
+        highFrame = 0;
+        highGlitchWait = jointExhaleFrames + randRange(0, highGlitchMinWait);  // the first glitch once the smoke is gone
+    }
+
+    const JointPlace place = getJointPlace();
+    const float left = getJointLeft();
+    const EyePoint tip = place.at(left, 0);
+
+    if (isSmoking()) {
+        // Look at the burning end, at the size the idle eyes have most of the time
+        const EyePoint look = {(tip.x - SCREEN_WIDTH / 2) * 0.17f, 34.0f};
+        eyeMotion.gazeOffset.x += static_cast<int>((look.x - eyeMotion.gazeOffset.x) * 0.3f);
+        eyeMotion.gazeOffset.y += static_cast<int>((look.y - eyeMotion.gazeOffset.y) * 0.3f);
+        eyeMotion.gazeTarget = eyeMotion.gazeOffset;
+        eyeMotion.transitionFrame = 0;
+        eyeMotion.gazeWaitTimer = jointHoldFrames;
+        eyeMotion.dilationFactor += (minDilation - eyeMotion.dilationFactor) * 0.25f;
+        const int shake = jointFrame > jointBurnStart && jointFrame < jointHoldStart ? 4 * (jointFrame - jointBurnStart) / jointBurnFrames : 0;
+        eyeMotion.jitterOffset = {randRange(-shake, shake), randRange(-shake, shake)};
+    }
+
+    if (jointFrame > jointBurnStart && jointFrame < jointHoldStart) {
+        if (jointFrame % 2 == 0) addSmoke(tip.x, tip.y - 20, randFloat(13, 22), 0.8f);
+        addBit({BitKind::Spark, tip.x, tip.y + randFloat(-30, 30), randFloat(-2, 7), randFloat(-8, 1), randFloat(2.5f, 5), 0,
+                randFloat(0, 1.5f), 0.2f, 0, randRange(12, 24), 1});
+        if (jointFrame % 5 == 0) {  // a piece of ash breaks off
+            const EyePoint end = place.at(left + 34, randFloat(-26, 26));
+            addBit({BitKind::Ash, end.x, end.y, randFloat(-1, 3), randFloat(-3, 0), randFloat(8, 17), 0,
+                    randFloat(0, 1.5f), randFloat(-0.2f, 0.2f), 0, 34, 1});
+        }
+    }
+    const int out = jointFrame - jointExhaleStart;  // breathe out: a cloud that fills the picture
+    if (out >= 0 && out < 26) {
+        for (int i = 0; i < 3; ++i) {
+            const float angle = randFloat(-2.85f, -0.3f), speed = randFloat(8, 19);
+            addBit({BitKind::Smoke, SCREEN_WIDTH / 2 + randFloat(-20, 20), jointMouthY + 10, speed * std::cos(angle), speed * std::sin(angle) * 0.75f,
+                    randFloat(24, 40), randFloat(2.2f, 3.8f), randFloat(0, 1.5f), randFloat(-0.04f, 0.04f), 0, randRange(34, 54), 1, randFloat(0, 1)});
+        }
+    }
+}
+
+void drawJoint() {
+    if (jointFrame < jointExhaleStart) {
+        const JointPlace place = getJointPlace();
+        const float left = getJointLeft();
+        const bool lit = jointFrame > jointRaiseFrames + jointLightFrames * 2 / 3;
+
+        // Dark edge, so that it stands out from the eyes
+        drawJointPart(place, -7, left + 7, 7, 14, {0, 0, 0, 255});
+
+        // Rolled paper from end to end, with a shadow along the lower side
+        drawJointPart(place, 0, left, 0, 7, jointPaperColor);
+        const EyePoint shade[4] = {place.at(3, getJointHalfWidth(3) * 0.45f), place.at(left, getJointHalfWidth(left) * 0.45f),
+                                   place.at(left, getJointHalfWidth(left)), place.at(3, getJointHalfWidth(3))};
+        drawRoundedShape(shade, 4, 6, jointShadeColor);
+        for (int i = 0; i < 26; ++i) {  // the weed shows through here and there
+            const float along = 48 + i * 14.6f, across = std::sin(i * 2.4f) * 0.68f * getJointHalfWidth(along);
+            if (along + 14 > left) break;
+            const EyePoint fleck = place.at(along, across);
+            drawTurnedBox(fleck.x, fleck.y, 5 + i % 3 * 1.5f, 3.5f + i % 2 * 1.5f, place.angle + i * 0.9f, 3, jointWeedColor);
+        }
+        for (float seam = 64; seam + 34 < left; seam += 88) {  // seams of the paper
+            const float h1 = getJointHalfWidth(seam), h2 = getJointHalfWidth(seam + 30);
+            const EyePoint line[4] = {place.at(seam + 26, -h2), place.at(seam + 31, -h2), place.at(seam + 5, h1), place.at(seam, h1)};
+            drawRoundedShape(line, 1, 1, jointShadeColor);
+        }
+        for (int i = -1; i <= 1; ++i)  // creases where it is pinched at the mouth
+            drawTurnedBox(place.at(15, i * 9.0f).x, place.at(15, i * 9.0f).y, 11, 1.5f, place.angle + i * 0.08f, 1, jointShadeColor);
+
+        if (!lit) {  // twisted end of a fresh one
+            const float h = getJointHalfWidth(jointLength);
+            const EyePoint twist[4] = {place.at(left - 4, -h * 0.85f), place.at(left + 30, -9), place.at(left + 34, 7), place.at(left - 4, h * 0.85f)};
+            drawRoundedShape(twist, 6, 8, jointShadeColor);
+        }
+        else {
+            const float heat = jointFrame > jointBurnStart && jointFrame < jointHoldStart ? 1.0f : 0.5f, flicker = randFloat(0.88f, 1.0f);
+            drawJointGlow(place.at(left, 0), 115 * heat * flicker, jointEmberColor);
+            if (jointFrame > jointBurnStart && jointFrame < jointHoldStart) drawJointPart(place, left, left + 24 + 10 * std::sin(jointFrame * 1.26f), -5, 12, jointAshColor);
+            drawJointPart(place, left - 12, left + 9, 1, 7, jointEmberColor);
+            drawJointPart(place, left - 6, left + 4, -7, 5, mixColor(jointEmberColor, jointHotColor, heat * flicker));
+        }
+        if (jointFrame >= jointRaiseFrames && jointFrame < jointBurnStart) drawLighter(place.at(jointLength, 0));
+    }
+    updateAndDrawBits();
+}
+
 void updateAndDrawEyes() {
     const bool dozing = isDozing();
+    updateJoint();
     updateEyeShape();
     eyeMotion.dilationFactor = std::clamp(eyeMotion.dilationFactor, minDilation, 1.0f);
     int eyeW = static_cast<int>(eyeBaseWidth * eyeShape.widthScale * eyeMotion.dilationFactor);
@@ -486,7 +832,7 @@ void updateAndDrawEyes() {
 
     SDL_Point maxOffset = { maxGazeOffsetX, maxGazeOffsetY };
 
-    if (!dozing && --eyeMotion.gazeWaitTimer <= 0 && eyeMotion.transitionFrame == 0) {
+    if (!dozing && !isSmoking() && --eyeMotion.gazeWaitTimer <= 0 && eyeMotion.transitionFrame == 0) {
         eyeMotion.gazeTarget = (centerChance(rng) == 0) ? SDL_Point{0, 0}
             : SDL_Point{ randRange(-maxOffset.x, maxOffset.x), randRange(-maxOffset.y, maxOffset.y) };
         eyeMotion.dilationFactor = getRandomDilation();
@@ -494,7 +840,7 @@ void updateAndDrawEyes() {
         eyeMotion.gazeWaitTimer = gazeWaitDist(rng);
     }
 
-    if (!dozing && --eyeMotion.jitterTimer <= 0) {
+    if (!dozing && !isSmoking() && --eyeMotion.jitterTimer <= 0) {
         eyeMotion.jitterOffset = {
             randRange(-jitterMaxOffset, jitterMaxOffset),
             randRange(-jitterMaxOffset, jitterMaxOffset)
@@ -538,10 +884,13 @@ void updateAndDrawEyes() {
         }
     }
 
+    updateHigh(blinkingL || blinkingR);
     const std::vector<GlitchBand>& glitchBands = updateGlitch();
+    const SDL_Color outline = mixColor(glowColor, highGlowColor, highLevel);
+    const SDL_Color pupil = mixColor(pupilColor, highPupilColor, pinkLevel);
 
-    // The red eyes never blink, and no eyes blink in the middle of an emote
-    if (!dozing && redLevel <= 0.0f && emoteFrame >= emote.frames && heldEmote == Emote::None && --blinkTimer <= 0 && !blinkingL && !blinkingR) {
+    // The red eyes never blink, and no eyes blink in the middle of an emote, with the joint or in a glitch
+    if (!dozing && !isSmoking() && highGlitchFrame <= 0 && redLevel <= 0.0f && emoteFrame >= emote.frames && heldEmote == Emote::None && --blinkTimer <= 0 && !blinkingL && !blinkingR) {
         blinkingL = blinkingR = true;
         blinkFrame = 0;
         blinkTimer = blinkTimerDist(rng) * 60;
@@ -567,7 +916,7 @@ void updateAndDrawEyes() {
         const bool isBar = closed >= 0.5f, isRed = redLevel >= 1.0f;
         if (isBar && glitchBands.empty()) {
             const float bent = dozing ? 1 - closed * 2 : closed * 2 - 1;
-            drawClosedEye(center.x, center.y, w / 2.0f, bent, 1.0f, glowColor, eyeFillColor, pupilColor);
+            drawClosedEye(center.x, center.y, w / 2.0f, bent, 1.0f, outline, eyeFillColor, pupil);
             return;
         }
         auto closeTo = [&](float height, float bar) { return height + (bar - height) * std::min(closed * 2, 1.0f); };
@@ -617,7 +966,7 @@ void updateAndDrawEyes() {
                 };
 
                 const int step = redLevel < 1.0f ? glitchGlowStep : 1;
-                SDL_Color blueGlow = glowColor, redGlow = redGlowColor;
+                SDL_Color blueGlow = outline, redGlow = redGlowColor;
                 blueGlow.a *= step;  // fewer layers, each stronger
                 redGlow.a *= step;
                 for (int i = glowPadding - step; i >= 0; i -= step)
@@ -629,7 +978,7 @@ void updateAndDrawEyes() {
                 const float rimY = std::round(std::max(halfH * (1.0f - pupilHeightRatio) * open, rimX * band.height * (isRed ? redHeight / redSize : 1.0f)));
                 box(std::round(mix(gaze.x, eyeMotion.gazeOffset.x * redGaze * redEyeMovement) * pupilGazeFollowRatio),
                     std::round(mix(gaze.y, eyeMotion.gazeOffset.y * redGaze * redEyeMovement) * pupilGazeFollowRatio),
-                    -rimX, -rimY, rounding * pupilWidthRatio, pupilColor, redPupilColor, 1.0f);
+                    -rimX, -rimY, rounding * pupilWidthRatio, pupil, redPupilColor, 1.0f);
             }
             return;
         }
@@ -646,10 +995,10 @@ void updateAndDrawEyes() {
             // Simulated exponential decay in brightness (not alpha)
             float brightness = std::pow(1.0f - normalized, 2.2f);
 
-            Uint8 r = static_cast<Uint8>(glowColor.r * brightness);
-            Uint8 g = static_cast<Uint8>(glowColor.g * brightness);
-            Uint8 b = static_cast<Uint8>(glowColor.b * brightness);
-            Uint8 a = static_cast<Uint8>(glowColor.a);  // Always max (opaque), since we're not blending
+            Uint8 r = static_cast<Uint8>(outline.r * brightness);
+            Uint8 g = static_cast<Uint8>(outline.g * brightness);
+            Uint8 b = static_cast<Uint8>(outline.b * brightness);
+            Uint8 a = static_cast<Uint8>(outline.a);  // Always max (opaque), since we're not blending
 
             drawBox(x1 - i, y1 - i, x2 + i, y2 + i, r + i * 2, SDL_Color{r, g, b, a});
         }
@@ -673,11 +1022,12 @@ void updateAndDrawEyes() {
             py2 = pupilY + h / 2 - static_cast<int>(rim);
         }
 
-        drawBox(px1, py1, px2, py2, std::min(pupilW, pupilH) / 4, pupilColor);
+        drawBox(px1, py1, px2, py2, std::min(pupilW, pupilH) / 4, pupil);
     };
 
     drawEye(leftCenter, blinkingL, true);
     drawEye(rightCenter, blinkingR, false);
+    drawJoint();
     drawBootText();
     SDL_RenderPresent(getRenderer());
 }

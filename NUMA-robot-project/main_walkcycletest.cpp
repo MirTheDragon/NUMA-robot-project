@@ -2,6 +2,7 @@
 #include "gamepad.hpp"
 #include "PathPlanner.hpp"
 #include "Dancer.hpp"
+#include <functional>
 #include <vector>
 #include <string>
 #include <SDL2/SDL.h>
@@ -58,8 +59,13 @@ const std::vector<std::pair<std::string, Dance>> doubleTapDances = {
     {"B+Left", Dance::CrabRave}
 };
 
-// s a dance waits when its arrow could still become a double tap. Just longer than DOUBLE_TAP_MS
-constexpr float kDanceDoubleTapWait = 0.45f;
+// Face animations on a double tap: hold X. One tap on such an arrow waits for a second one first
+const std::vector<std::pair<std::string, std::function<void()>>> doubleTapFaces = {
+    {"X+Up", [] { playEmote(Emote::Joint); }}
+};
+
+// s a dance or face button waits when its arrow could still become a double tap. Just longer than DOUBLE_TAP_MS
+constexpr float kDoubleTapWait = 0.45f;
 
 std::atomic<bool> running(true);
 std::atomic<bool> redEyes(false);  // red eyes chosen on the gamepad
@@ -418,6 +424,18 @@ int main() {
     std::thread padThread(gamepadPollingThread);
     std::thread ikWorkerThread(ikThread, std::ref(robot));
 
+    // What one tap on X + an arrow does to the face
+    auto pressFaceButton = [&](const std::string& buttons) {
+        if (buttons == "X+Up") {
+            redEyes = !redEyes;
+            std::cout << "[Eyes] " << (redEyes ? "Red\n" : "Blue\n");
+        }
+        if (buttons == "X+Right") { playEmote(Emote::Happy); dancer.stopHeadbob(); }
+        if (buttons == "X+Down")  { playEmote(Emote::Sad);   dancer.stopHeadbob(); }
+    };
+    std::string waitingFace;  // tapped once, could still become a double tap
+    std::chrono::steady_clock::time_point waitingFaceSince;
+
     while (running) {
         auto loopStart = std::chrono::steady_clock::now();
 
@@ -496,7 +514,7 @@ int main() {
                     bool hasDouble = false;
                     for (const auto& [buttons, dance] : doubleTapDances) hasDouble |= ev.name == buttons;
                     for (const auto& [buttons, dance] : danceButtons) {
-                        if (ev.name == buttons) dancer.play(dance, hasDouble ? kDanceDoubleTapWait : 0.f);
+                        if (ev.name == buttons) dancer.play(dance, hasDouble ? kDoubleTapWait : 0.f);
                     }
                 }
                 if (ev.type == "double") {
@@ -545,15 +563,25 @@ int main() {
                     }
                 }
 
-                // ── Face change: X + Up. The arrow cancels the click of X, so this never stops the robot ──
-                if (ev.type == "combo" && ev.name == "X+Up") {
-                    redEyes = !redEyes;
-                    std::cout << "[Eyes] " << (redEyes ? "Red\n" : "Blue\n");
+                // ── Face: X + arrows. The arrow cancels the click of X, so this never stops the robot ──
+                if (ev.type == "combo") {
+                    if (ev.name != waitingFace) pressFaceButton(waitingFace);  // another arrow: do not wait any longer
+                    waitingFace.clear();
+                    bool hasDouble = false;
+                    for (const auto& [buttons, play] : doubleTapFaces) hasDouble |= ev.name == buttons;
+                    if (hasDouble) {
+                        waitingFace = ev.name;
+                        waitingFaceSince = std::chrono::steady_clock::now();
+                    }
+                    else pressFaceButton(ev.name);
                 }
-
-                // ── Emotes: X + Right, X + Down ──
-                if (ev.type == "combo" && ev.name == "X+Right") { playEmote(Emote::Happy); dancer.stopHeadbob(); }
-                if (ev.type == "combo" && ev.name == "X+Down")  { playEmote(Emote::Sad);   dancer.stopHeadbob(); }
+                if (ev.type == "double") {
+                    for (const auto& [buttons, play] : doubleTapFaces) {
+                        if (ev.name != buttons) continue;
+                        waitingFace.clear();
+                        play();
+                    }
+                }
 
                 // ── Look lock toggle ──
                 if (ev.type == "click" && ev.name == "RB") {
@@ -575,6 +603,12 @@ int main() {
             }
         }
 
+
+        // No second tap came: do what one tap on this arrow does
+        if (!waitingFace.empty() && std::chrono::steady_clock::now() - waitingFaceSince > std::chrono::duration<float>(kDoubleTapWait)) {
+            pressFaceButton(waitingFace);
+            waitingFace.clear();
+        }
 
         // Drawing at ~30 Hz
         auto now = std::chrono::steady_clock::now();

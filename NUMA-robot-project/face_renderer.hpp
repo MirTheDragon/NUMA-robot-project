@@ -14,7 +14,7 @@ enum class EyeMode { Normal, Sprint, Red };  // Sprint: squint at high speed. Re
 void setEyeMode(EyeMode mode);
 
 // Short emotes in the blue or the red eyes. A new one needs a name here and a line in getEmote().
-enum class Emote { None, Happy, Sad, Cool };  // Cool: relaxed squint
+enum class Emote { None, Happy, Sad, Cool, Joint };  // Cool: relaxed squint. Joint: smokes a big one, then is high for 30 s
 
 // Play an emote once. The eyes go back to their mode by themselves.
 void playEmote(Emote emote);
