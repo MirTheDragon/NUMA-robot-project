@@ -199,6 +199,7 @@ static int highFrame = highFrames;                        // frames since it beg
 static float highLevel = 0;                               // 0 = normal outline, 1 = dark red
 static float pinkLevel = 0;                               // 0 = white pupils, 1 = light pink
 static int highGlitchFrame = 0;                           // frames left of the glitch now
+static int jointSteps = 1;                                // frames of 1/30 s the joint, the smoke and the high go on in this picture
 static int highGlitchWait = 0;                            // frames until the next one
 static bool asleep = false;                               // boot screen: eyes closed
 static int wakeFrame = wakeFrames;                        // frames since the eyes began to open. Awake from wakeFrames on
@@ -404,10 +405,56 @@ struct EyePoint { float x, y; };
 
 const int maxOutlinePoints = 72;
 
+// Fill an outline. It covers the same pixels as filledPolygonRGBA, but that sends every row on its own, which is
+// too slow for many large shapes on the Pi. Here equal rows become one box, and all boxes of a shape go together
+void fillShape(const Sint16* px, const Sint16* py, int n, SDL_Color color) {
+#ifdef SDL_VERSION_ATLEAST
+    const int first = std::max<int>(*std::min_element(py, py + n), 0), end = *std::max_element(py, py + n);
+    const int last = std::min(end, SCREEN_HEIGHT - 1);
+    const int maxCrossings = 8;  // a bent bar has 4
+    static int crossings[SCREEN_HEIGHT][maxCrossings];  // where the outline crosses each row, in 1/65536 pixel
+    static int count[SCREEN_HEIGHT];
+    for (int y = first; y <= last; ++y) count[y] = 0;
+    for (int i = 0; i < n; ++i) {
+        int a = (i + n - 1) % n, b = i;
+        if (py[a] == py[b]) continue;
+        if (py[a] > py[b]) std::swap(a, b);
+        for (int y = std::max<int>(py[a], first); y <= last && (y < py[b] || (y == end && y == py[b])); ++y) {
+            if (count[y] < maxCrossings) crossings[y][count[y]++] = 65536 * (y - py[a]) / (py[b] - py[a]) * (px[b] - px[a]) + 65536 * px[a];
+        }
+    }
+
+    static SDL_Rect boxes[SCREEN_HEIGHT * maxCrossings / 2];
+    int m = 0, before = 0;  // boxes so far, and how many of them the row above has
+    for (int y = first; y <= last; ++y) {
+        std::sort(crossings[y], crossings[y] + count[y]);
+        const int spans = count[y] / 2;
+        SDL_Rect row[maxCrossings / 2];
+        bool same = spans == before;
+        for (int i = 0; i < spans; ++i) {
+            const int from = (crossings[y][2 * i] + 1 + 32768) >> 16, to = (crossings[y][2 * i + 1] - 1 + 32768) >> 16;
+            row[i] = {std::min(from, to), y, std::abs(to - from) + 1, 1};
+            same = same && boxes[m - before + i].x == row[i].x && boxes[m - before + i].w == row[i].w;
+        }
+        if (same) {
+            for (int i = 0; i < spans; ++i) ++boxes[m - before + i].h;
+        } else {
+            for (int i = 0; i < spans; ++i) boxes[m++] = row[i];
+            before = spans;
+        }
+    }
+    SDL_SetRenderDrawBlendMode(getRenderer(), color.a == 255 ? SDL_BLENDMODE_NONE : SDL_BLENDMODE_BLEND);
+    SDL_SetRenderDrawColor(getRenderer(), color.r, color.g, color.b, color.a);
+    if (m > 0) SDL_RenderFillRects(getRenderer(), boxes, m);
+#else  // the simulator draws outlines itself
+    filledPolygonRGBA(getRenderer(), px, py, n, color.r, color.g, color.b, color.a);
+#endif
+}
+
 // Fill an outline. With a band only the part inside it, moved sideways
 void fillOutline(const Sint16* px, const Sint16* py, int n, SDL_Color color, const GlitchBand* band) {
     if (!band) {
-        filledPolygonRGBA(getRenderer(), px, py, n, color.r, color.g, color.b, color.a);
+        fillShape(px, py, n, color);
         return;
     }
 
@@ -427,7 +474,7 @@ void fillOutline(const Sint16* px, const Sint16* py, int n, SDL_Color color, con
         add(from);
         if (to != from) add(to);
     }
-    if (m > 2) filledPolygonRGBA(getRenderer(), cx, cy, m, color.r, color.g, color.b, color.a);
+    if (m > 2) fillShape(cx, cy, m, color);
 }
 
 // Bar with round ends, bent up in the middle: the outline of a round pen drawn along a curve.
@@ -456,7 +503,7 @@ void drawSmile(float x, float y, float halfLength, float curveHalf, float bend, 
         py[k] = static_cast<Sint16>(std::lround(y + top));
         py[2 * columns + 1 - k] = static_cast<Sint16>(std::lround(y + bottom));
     }
-    fillOutline(px, py, 2 * columns + 2, color, nullptr);
+    fillShape(px, py, 2 * columns + 2, color);
 }
 
 // A closed eye with its glow and rim. bent: 0 = straight bar, 1 = smile, -1 = hanging down, asleep. size: 1 = blue eyes, less for the red ones
@@ -517,6 +564,19 @@ void drawSlopedBox(float x1, float yTopLeft, float yTopRight, float x2, float yB
     const EyePoint corners[4] = {{x1, yTopLeft}, {x2, yTopRight}, {x2, yBottom}, {x1, yBottom}};
     // The rounding may not use more than half of the shortest side
     drawRoundedShape(corners, radius, std::min({x2 - x1, yBottom - yTopLeft, yBottom - yTopRight}) / 2, color, band);
+}
+
+// Frames of 1/30 s that passed since the last picture. Slow pictures then do not slow the joint down
+int getPassedFrames() {
+    static Uint32 last = 0;  // ms
+    static int rest = 0;     // part of a frame that is not used yet, in 1/1000
+    const Uint32 now = SDL_GetTicks();
+    const Uint32 passedMs = std::min<Uint32>(now - last, 150);  // after a longer break it goes on where it was
+    last = now;
+    rest += passedMs * 30;
+    const int frames = rest / 1000;
+    rest -= frames * 1000;
+    return frames;
 }
 
 // While high: count down to the next glitch, and through the one now
@@ -632,7 +692,7 @@ void drawTurnedBox(float x, float y, float halfW, float halfH, float angle, floa
     drawRoundedShape(corners, radius, std::min(halfW, halfH), color);
 }
 
-void updateAndDrawBits() {
+void updateBits() {
     for (Bit& bit : bits) {
         ++bit.age;
         bit.x += bit.speedX;
@@ -645,7 +705,14 @@ void updateAndDrawBits() {
             bit.growth *= 0.97f;
         }
         else bit.speedY += bit.kind == BitKind::Ash ? 0.75f : 0.35f;  // falls
+    }
+    bits.erase(std::remove_if(bits.begin(), bits.end(), [](const Bit& bit) {
+        return bit.age >= bit.life || bit.y > SCREEN_HEIGHT + 60;
+    }), bits.end());
+}
 
+void drawBits() {
+    for (const Bit& bit : bits) {
         const float t = std::min(1.0f, (float)bit.age / bit.life);
         if (bit.kind == BitKind::Smoke) {
             const float visible = bit.strength * std::min(1.0f, bit.age / 4.0f) * (1 - t) * (1 + t);
@@ -660,9 +727,6 @@ void updateAndDrawBits() {
             drawTurnedBox(bit.x, bit.y, bit.size, bit.size, bit.angle, bit.size * 0.5f, color);
         }
     }
-    bits.erase(std::remove_if(bits.begin(), bits.end(), [](const Bit& bit) {
-        return bit.age >= bit.life || bit.y > SCREEN_HEIGHT + 60;
-    }), bits.end());
 }
 
 // === Joint: the thing itself ===
@@ -779,10 +843,10 @@ void updateJoint() {
     }
     const int out = jointFrame - jointExhaleStart;  // breathe out: a cloud that fills the picture
     if (out >= 0 && out < 26) {
-        for (int i = 0; i < 3; ++i) {
+        for (int i = 0; i < 2; ++i) {
             const float angle = randFloat(-2.85f, -0.3f), speed = randFloat(8, 19);
             addBit({BitKind::Smoke, SCREEN_WIDTH / 2 + randFloat(-20, 20), jointMouthY + 10, speed * std::cos(angle), speed * std::sin(angle) * 0.75f,
-                    randFloat(24, 40), randFloat(2.2f, 3.8f), randFloat(0, 1.5f), randFloat(-0.04f, 0.04f), 0, randRange(34, 54), 1, randFloat(0, 1)});
+                    randFloat(28, 46), randFloat(2.6f, 4.2f), randFloat(0, 1.5f), randFloat(-0.04f, 0.04f), 0, randRange(34, 54), 1, randFloat(0, 1)});
         }
     }
 }
@@ -829,7 +893,7 @@ void drawJoint() {
         }
         if (jointFrame >= jointRaiseFrames && jointFrame < jointBurnStart) drawLighter(place.at(jointLength, 0));
     }
-    updateAndDrawBits();
+    drawBits();
 }
 
 // === Flashing words: block letters ===
@@ -949,7 +1013,11 @@ bool drawFlashWords() {
 void updateAndDrawEyes() {
     if (drawFlashWords()) return;  // nothing of the face moves on until they are over
     const bool dozing = isDozing();
-    updateJoint();
+    jointSteps = getPassedFrames();
+    for (int i = 0; i < jointSteps; ++i) {
+        updateBits();
+        updateJoint();
+    }
     updateEyeShape();
     eyeMotion.dilationFactor = std::clamp(eyeMotion.dilationFactor, minDilation, 1.0f);
     int eyeW = static_cast<int>(eyeBaseWidth * eyeShape.widthScale * eyeMotion.dilationFactor);
@@ -1011,7 +1079,7 @@ void updateAndDrawEyes() {
         }
     }
 
-    updateHigh(blinkingL || blinkingR);
+    for (int i = 0; i < jointSteps; ++i) updateHigh(blinkingL || blinkingR);
     const std::vector<GlitchBand>& glitchBands = updateGlitch();
     const SDL_Color outline = mixColor(glowColor, highGlowColor, highLevel);
     const SDL_Color pupil = mixColor(pupilColor, highPupilColor, pinkLevel);
