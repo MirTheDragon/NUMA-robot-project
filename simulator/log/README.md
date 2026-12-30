@@ -85,6 +85,7 @@ Every test round of the walking code: what was asked, how it was tested, what ca
 | 29 Dec 01:14 | [More aggressive bop](rounds/2026-12-29-0114-aggressive-bop.md) | Twice as deep, vertical hip 61% of the limit at 28 cm. Pushed as 5498d53 |
 | 30 Dec 01:52 | [Joint emote on X + double tap Up](rounds/2026-12-30-0152-joint-button.md) | One tap still changes the face, 0.45 s later. Pushed as 3b771ee |
 | 30 Dec 02:10 | [Flashing words on X + double tap Down](rounds/2026-12-30-0210-flashing-words.md) | One tap still plays sad, 0.45 s later. The face goes on where it was. Pushed as 177539d |
+| 30 Dec 02:21 | [Drawing time of the joint on the Pi](rounds/2026-12-30-0221-joint-drawing-time.md) | Thickest smoke 16 ms per picture, was 61. Pushed as d05d6d8 |
 
 ## Versions
 
@@ -140,7 +141,7 @@ Only with the same test, height and model. The model of the robot changed along 
 | 28 Dec, 00:50 | Servos get slower under load, 1 ms steps |
 
 100% load is half of a servo's stall torque. `_load_pct` and `_99_pct` leave out the highest 1% of the time, `_peak_pct` does not.
-All figures come from the simulator. **Nothing here was measured on the real robot.**
+All figures come from the simulator, except the drawing times of 30 December, which were measured on the Pi of the robot.
 
 ## Adding a round
 

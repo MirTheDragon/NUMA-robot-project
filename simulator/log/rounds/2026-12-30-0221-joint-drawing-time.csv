@@ -1,0 +1,8 @@
+code,legs,test,height_cm,setting,value,mean_ms,max_ms,kept
+f093ce8,,normal eyes,,drawing,polygons per row,13.3,14.0,summary
+f093ce8,,joint 0-4 s,,drawing,polygons per row,41.8,87.1,summary
+f093ce8,,joint 4-8 s,,drawing,polygons per row,61.1,121.9,summary
+d05d6d8,,normal eyes,,drawing,boxes together,13.8,23.0,summary
+d05d6d8,,joint 0-4 s,,drawing,boxes together,14.3,18.7,summary
+d05d6d8,,joint 4-8 s,,drawing,boxes together,15.9,25.9,summary
+d05d6d8,,joint 8-20 s,,drawing,boxes together,11.4,19.8,summary
